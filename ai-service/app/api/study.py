@@ -20,7 +20,7 @@ from app.services.study_service import (
     generate_flashcards,
     generate_quiz,
 )
-from app.services.topic_service import normalize_topic
+from app.services.topic_service import normalize_topics
 
 router = APIRouter(tags=["study"])
 
@@ -114,11 +114,12 @@ def create_quiz(
         str(course_id)
     )
 
-    for question in questions:
-        question["topic"] = normalize_topic(
-            question["topic"],
-            canonical_topics,
-        )
+    normalized_topics = normalize_topics(
+        [question["topic"] for question in questions],
+        canonical_topics,
+    )
+    for question, topic in zip(questions, normalized_topics):
+        question["topic"] = topic
 
     saved = save_quiz_questions(
         str(course_id),
