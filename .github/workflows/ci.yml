@@ -11,6 +11,20 @@ jobs:
     name: Backend tests
     runs-on: ubuntu-latest
 
+    services:
+      benchmark-db:
+        image: pgvector/pgvector:0.8.1-pg16
+        env:
+          POSTGRES_DB: campusai_eval
+          POSTGRES_USER: campusai_eval
+          POSTGRES_PASSWORD: campusai_eval
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U campusai_eval -d campusai_eval"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     defaults:
       run:
         working-directory: ai-service
@@ -42,12 +56,23 @@ jobs:
 
       - name: Compile Python source
         run: |
-          python -m compileall app tests
+          python -m compileall app tests evaluation/phase3
 
       - name: Run CI-safe tests
         run: |
           pytest -q \
             --ignore=tests/test_database.py
+
+      - name: Benchmark real retrieval on isolated pgvector
+        run: python -m evaluation.phase3.run --repeats 2 --report benchmark-report.json
+
+      - name: Upload retrieval benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: campusai-retrieval-benchmark
+          path: ai-service/benchmark-report.json
+          if-no-files-found: error
+          retention-days: 30
 
   web:
     name: Web build

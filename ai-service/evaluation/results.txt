@@ -1,6 +1,11 @@
 CampusAI Retrieval Evaluation
 =============================
 
+Historical results (not rerun in Phase 3).
+The original script called its binary any-relevant-source metric Recall@K;
+these values are correctly labeled Hit@K below. Do not compare directly with
+chunk-level recall on the new synthetic corpus. Source PDFs are not bundled.
+
 Benchmark:
 - 42 labeled questions
 - 3 course documents
@@ -8,23 +13,23 @@ Benchmark:
 - Multiple valid sources supported where appropriate
 
 Vector retrieval
-Recall@1: 64.29%
-Recall@3: 83.33%
-Recall@5: 92.86%
-MRR:      0.745
+Hit@1: 64.29%
+Hit@3: 83.33%
+Hit@5: 92.86%
+MRR@5:      0.745
 
 Hybrid retrieval
-Recall@1: 66.67%
-Recall@3: 85.71%
-Recall@5: 95.24%
-MRR:      0.769
+Hit@1: 66.67%
+Hit@3: 85.71%
+Hit@5: 95.24%
+MRR@5:      0.769
 
 Hybrid + reranker
-Recall@1: 85.71%
-Recall@3: 92.86%
-Recall@5: 97.62%
-MRR:      0.900
+Hit@1: 85.71%
+Hit@3: 92.86%
+Hit@5: 97.62%
+MRR@5:      0.900
 
 Improvement over vector-only retrieval:
-- Recall@1: +21.42 percentage points
-- MRR: 0.745 -> 0.900
+- Hit@1: +21.42 percentage points
+- MRR@5: 0.745 -> 0.900
