@@ -16,3 +16,5 @@ Run the existing web build and regression tests, backend tests, and verify the l
 ## Design comparison
 
 Use the preview-only selector to compare A (Studio, original sage sidebar), B (Library, editorial typography and top navigation), and C (Index, compact monochrome-blue list-first layout). All three share the same sample state, course actions, and theme toggle. The real workspace remains Studio until the design is selected. These options change the dashboard only; the chosen visual system will be applied to the study and authentication screens after review.
+
+D (Scholar) is the default design-review variant, not the production default. It combines a compact sidebar and course list, warm paper-like colors, serif headings, and a recent-course resume section instead of aggregate statistics. All four alternatives remain selectable; course-level counts and quiz accuracy stay factual. The selected design will be applied to the rest of the app after approval.

@@ -253,3 +253,48 @@ button:disabled { cursor: not-allowed; }
 .workspace[data-design="index"] .workspace-help {margin-top:23px;}
 @media(max-width:980px){.workspace[data-design="index"] .index-meter {display:none;}.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-meta {gap:9px;}}
 @media(max-width:760px){.workspace[data-design="index"] .workspace-content {padding:23px 16px 40px;}.workspace[data-design="index"] .workspace-topbar {padding:0 16px;}.workspace[data-design="index"] .workspace-stat {display:block;padding:10px;}.workspace[data-design="index"] .workspace-stat-value {margin:5px 0;}.workspace[data-design="index"] .workspace-stat-note {font-size:10px;}.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-accuracy {display:none;}}
+
+/* D — Scholar: an editorial academic workspace, built around returning to study. */
+.workspace[data-design="scholar"] {
+  --background:#faf9f6;--foreground:#292c27;--panel:#fffefa;--sidebar:#f2f0e9;--border:#e1ded5;--border-strong:#c7c1b3;--muted:#6d7065;--subtle:#f0eee7;--hover:#eae8df;--brand:#355744;--brand-hover:#284735;--on-brand:#fff;--accent:#355744;--accent-soft:#e3e9df;--focus:#68836f;
+  grid-template-columns:218px minmax(0,1fr);background:var(--background);color:var(--foreground);
+}
+[data-theme="dark"] .workspace[data-design="scholar"] {--background:#1d201c;--foreground:#e9e8df;--panel:#232620;--sidebar:#20231e;--border:#383d34;--border-strong:#555d4f;--muted:#a8ad9e;--subtle:#2b3028;--hover:#333a30;--brand:#b6c9ad;--brand-hover:#ccd9c4;--on-brand:#263b2a;--accent:#b6c9ad;--accent-soft:#344333;--focus:#b6c9ad;}
+.workspace[data-design="scholar"] .workspace-sidebar {padding:23px 12px 15px;}
+.workspace[data-design="scholar"] .workspace-brand {font-size:19px;letter-spacing:-.045em;padding:1px 8px 29px;}
+.workspace[data-design="scholar"] .campus-mark {background:#355744;border-radius:5px;width:30px;height:30px;}
+.workspace[data-design="scholar"] .workspace-nav-heading {text-transform:none;letter-spacing:0;font-size:11px;font-weight:600;}
+.workspace[data-design="scholar"] .workspace-nav-item {font-size:13px;min-height:34px;padding:8px 9px;border-radius:4px;}
+.workspace[data-design="scholar"] .workspace-topbar {min-height:52px;padding:0 32px;font-size:12px;}
+.workspace[data-design="scholar"] .workspace-content {max-width:1100px;padding:36px 38px 55px;}
+.workspace[data-design="scholar"] .workspace-heading {align-items:flex-end;margin-bottom:27px;}
+.workspace[data-design="scholar"] .workspace-kicker {font-size:11px;font-weight:550;color:var(--muted);margin-bottom:6px;}
+.workspace[data-design="scholar"] .workspace-title {font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(35px,4vw,46px);letter-spacing:-.045em;}
+.workspace[data-design="scholar"] .workspace-description {font-size:13px;margin-top:8px;}
+.workspace[data-design="scholar"] .workspace-primary,.workspace[data-design="scholar"] .workspace-secondary {border-radius:4px;}
+.workspace[data-design="scholar"] .workspace-section-title,.scholar-resume h2 {font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:23px;letter-spacing:-.025em;}
+.scholar-resume {margin-bottom:31px;}
+.scholar-resume h2 {margin-bottom:11px;}
+.scholar-resume-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.scholar-resume-row {border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--panel);display:flex;align-items:center;gap:12px;padding:15px 13px;min-width:0;}
+.scholar-book {display:grid;place-items:center;flex:none;width:33px;height:39px;background:var(--accent-soft);color:var(--accent);border-radius:2px;}
+.scholar-resume-text {min-width:0;flex:1;}
+.scholar-resume-text h3 {font-weight:600;font-size:13px;line-height:1.45;overflow-wrap:anywhere;}
+.scholar-resume-text p {font-size:11px;color:var(--muted);margin-top:4px;}
+.scholar-resume-link {display:flex;align-items:center;gap:4px;color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;}
+.scholar-resume-link:hover {text-decoration:underline;}
+.workspace[data-design="scholar"] .workspace-controls {margin:12px 0 13px;}
+.workspace[data-design="scholar"] .workspace-courses[data-view="list"] {gap:0;border-top:1px solid var(--border-strong);border-bottom:1px solid var(--border-strong);}
+.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-tile {border:0;border-radius:0;background:transparent;min-height:69px;padding:12px 8px;gap:14px;}
+.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-tile+.course-tile {border-top:1px solid var(--border);}
+.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-tile:hover {background:var(--subtle);}
+.workspace[data-design="scholar"] .course-symbol {background:var(--subtle);color:var(--accent);width:33px;height:37px;border-radius:3px;border-left:2px solid var(--border-strong);}
+.workspace[data-design="scholar"] .course-code {font-size:11px;min-height:0;margin-bottom:3px;letter-spacing:.01em;}
+.workspace[data-design="scholar"] .course-name {font-size:14px;font-weight:570;}
+.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-meta {gap:18px;}
+.workspace[data-design="scholar"] .course-accuracy {gap:7px;white-space:nowrap;}
+.workspace[data-design="scholar"] .workspace-help {margin-top:24px;}
+.workspace[data-design="scholar"] .course-tile {border-radius:4px;}
+@media(max-width:1050px){.scholar-resume-list {grid-template-columns:1fr;gap:8px;}.workspace[data-design="scholar"] .index-meter {display:none;}.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-meta {gap:10px;}}
+@media(max-width:760px){.workspace[data-design="scholar"] .workspace-topbar {padding:0 16px;}.workspace[data-design="scholar"] .workspace-content {padding:25px 16px 40px;}.workspace[data-design="scholar"] .workspace-heading {margin-bottom:24px;}.workspace[data-design="scholar"] .workspace-title {font-size:36px;}.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-accuracy {display:none;}.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-tile {gap:8px;padding:10px 4px;}.scholar-resume-row {padding:12px 10px;gap:9px;}.scholar-resume {margin-bottom:25px;}}
+@media(max-width:440px){.design-options {flex-wrap:wrap;}.design-options button {flex:1 1 44%;}.workspace[data-design="scholar"] .workspace-courses[data-view="list"] .course-tile-top {gap:3px;}.workspace[data-design="scholar"] .course-symbol {width:29px;height:33px;}.workspace[data-design="scholar"] .course-name {font-size:13px;}}
