@@ -19,7 +19,8 @@ from evaluation.phase3.dataset import load_corpus
 from evaluation.phase3.metrics import score_ranking, summarize
 
 DSN = "postgresql://campusai_eval:campusai_eval@127.0.0.1:55432/campusai_eval"
-METHODS = ("vector", "keyword", "hybrid", "hybrid_reranked")
+METHODS = ("vector", "keyword_strict", "keyword", "hybrid_legacy", "hybrid",
+           "reranked_legacy", "hybrid_reranked", "reranked_10")
 KS = (1, 3, 5)
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -110,11 +111,15 @@ def run(repeats: int):
             question = item["question"]
             if method == "vector":
                 return repository.retrieve_vector_chunks(course_id, vector, limit=5)
-            if method == "keyword":
-                return repository.retrieve_keyword_chunks(course_id, question, limit=5)
-            if method == "hybrid":
-                return repository.retrieve_hybrid_chunks(course_id, question, vector, limit=5)
-            return repository.retrieve_reranked_chunks(course_id, question, vector, limit=5)
+            if method in ("keyword_strict", "keyword"):
+                return repository.retrieve_keyword_chunks(course_id, question, limit=5,
+                                                          relaxed=method == "keyword")
+            if method in ("hybrid_legacy", "hybrid"):
+                return repository.retrieve_hybrid_chunks(course_id, question, vector, limit=5,
+                                                         relaxed_keyword=method == "hybrid")
+            return repository.retrieve_reranked_chunks(course_id, question, vector, limit=5,
+                                                        relaxed_keyword=method != "reranked_legacy",
+                                                        candidate_limit=10 if method == "reranked_10" else None)
 
         with patch.object(repository, "get_connection", local_connection):
             # Exclude model load and one warm-up retrieval per method from latency.
@@ -142,7 +147,7 @@ def run(repeats: int):
                             raise RuntimeError(f"Duplicate result or cross-course leakage: {item['id']}")
                         row = measurements[method]
                         row["retrieval_ms"].append(elapsed)
-                        row["total_ms"].append(elapsed + (0 if method == "keyword" else embedding_ms))
+                        row["total_ms"].append(elapsed + (0 if method.startswith("keyword") else embedding_ms))
                         if rep == 0:
                             row["ranked_ids"] = ids
                             row["metrics"] = {str(k): score_ranking(ids, set(item["relevant_ids"]), k) for k in KS}
@@ -156,7 +161,7 @@ def run(repeats: int):
     except (OSError, subprocess.CalledProcessError):
         commit = "unavailable"
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "git_commit": commit,
         "corpus_version": data["version"], "corpus_sha256": checksum,
@@ -191,6 +196,14 @@ def main():
               f"{m['mrr@5']:5.3f} {m['ndcg@5']:6.3f} {m['with_embedding_p50_ms']:7.1f} {m['with_embedding_p95_ms']:7.1f}")
     print("*Warm retrieval + local query embedding when required; excludes generation, model load and connection creation.")
     print(f"Report: {args.report}")
+    # Compare within the same run and model revision, not across runner hardware.
+    baseline = report["summary"]
+    if baseline["keyword"]["recall@5"] <= baseline["keyword_strict"]["recall@5"]:
+        raise SystemExit("Regression gate: relaxed keyword search failed to improve recall")
+    for new, old in (("hybrid", "hybrid_legacy"), ("hybrid_reranked", "reranked_legacy")):
+        if baseline[new]["recall@5"] + 1e-9 < baseline[old]["recall@5"]:
+            raise SystemExit(f"Regression gate: {new} reduced Recall@5 against {old}")
+    print("Phase 4 retrieval regression gates passed.")
 
 
 if __name__ == "__main__":

@@ -62,11 +62,21 @@ def retrieve_keyword_chunks(
     course_id: str,
     question: str,
     limit: int = 5,
+    *,
+    relaxed: bool = True,
 ):
+    # Convert natural-language text to normalized lexemes before relaxing AND to OR.
+    # Never interpret user punctuation as tsquery operators. Both SQL fragments are constants.
+    query_expression = (
+        "replace(plainto_tsquery('english', %s)::text, ' & ', ' | ')::tsquery"
+        if relaxed else "websearch_to_tsquery('english', %s)"
+    )
+    rank_expression = "ts_rank" if relaxed else "ts_rank_cd"
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """
+                f"""
+                WITH search AS (SELECT {query_expression} AS query)
                 SELECT
                     dc.id,
                     dc.document_id,
@@ -74,27 +84,18 @@ def retrieve_keyword_chunks(
                     dc.page_number,
                     dc.chunk_index,
                     dc.content,
-                    ts_rank_cd(
-                        to_tsvector('english', dc.content),
-                        websearch_to_tsquery('english', %s)
-                    ) AS score
+                    {rank_expression}(to_tsvector('english', dc.content), search.query) AS score
                 FROM document_chunks dc
-                JOIN documents d
-                    ON d.id = dc.document_id
+                JOIN documents d ON d.id = dc.document_id
+                CROSS JOIN search
                 WHERE dc.course_id = %s
-                  AND to_tsvector('english', dc.content)
-                      @@ websearch_to_tsquery('english', %s)
-                ORDER BY score DESC
+                  AND numnode(search.query) > 0
+                  AND to_tsvector('english', dc.content) @@ search.query
+                ORDER BY score DESC, dc.id
                 LIMIT %s
                 """,
-                (
-                    question,
-                    course_id,
-                    question,
-                    limit,
-                ),
+                (question, course_id, limit),
             )
-
             rows = cur.fetchall()
 
     return [_serialize_row(row) for row in rows]
@@ -105,6 +106,7 @@ def reciprocal_rank_fusion(
     keyword_results: list[dict],
     limit: int = 5,
     k: int = 60,
+    keyword_weight: float = 1.0,
 ):
     fused = {}
 
@@ -133,7 +135,7 @@ def reciprocal_rank_fusion(
                 "keyword_rank": None,
             }
 
-        fused[chunk_id]["rrf_score"] += 1 / (k + rank)
+        fused[chunk_id]["rrf_score"] += keyword_weight / (k + rank)
         fused[chunk_id]["keyword_rank"] = rank
 
     ranked = sorted(
@@ -150,6 +152,8 @@ def retrieve_hybrid_chunks(
     question: str,
     query_embedding: list[float],
     limit: int = 5,
+    *,
+    relaxed_keyword: bool = True,
 ):
     candidate_limit = max(limit * 2, 20)
 
@@ -163,12 +167,16 @@ def retrieve_hybrid_chunks(
         course_id=course_id,
         question=question,
         limit=candidate_limit,
+        relaxed=relaxed_keyword,
     )
 
     return reciprocal_rank_fusion(
         vector_results=vector_results,
         keyword_results=keyword_results,
         limit=limit,
+        # Broad keyword matching is noisier; let semantic matches lead.
+        k=10 if relaxed_keyword else 60,
+        keyword_weight=0.15 if relaxed_keyword else 1.0,
     )
 
 
@@ -190,16 +198,20 @@ def retrieve_reranked_chunks(
     question: str,
     query_embedding: list[float],
     limit: int = 5,
+    *,
+    relaxed_keyword: bool = True,
+    candidate_limit: int | None = None,
 ):
     from app.services.reranker_service import rerank_chunks
 
-    candidate_limit = max(limit * 4, 20)
+    candidate_limit = max(limit, candidate_limit) if candidate_limit is not None else max(limit * 4, 20)
 
     candidates = retrieve_hybrid_chunks(
         course_id=course_id,
         question=question,
         query_embedding=query_embedding,
         limit=candidate_limit,
+        relaxed_keyword=relaxed_keyword,
     )
 
     return rerank_chunks(

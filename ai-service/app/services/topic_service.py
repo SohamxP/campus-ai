@@ -1,115 +1,76 @@
+"""Subject-independent, batched quiz-topic normalization."""
+import logging
+import unicodedata
+
 import numpy as np
+from openai import APIError
 
-from app.services.embedding_service import create_embedding
+from app.services.embedding_service import create_embeddings
 
-
-KEYWORD_RULES = {
-    "Linear Regression": [
-        "linear regression",
-        "bias term",
-        "identity activation",
-        "mean squared error",
-        "mse",
-        "regression neuron",
-    ],
-    "Gradient Descent": [
-        "gradient descent",
-        "learning rate",
-        "overshoot",
-        "overshooting",
-        "minimum",
-        "minimization",
-        "gradient update",
-        "convergence",
-    ],
-    "Perceptron": [
-        "perceptron",
-        "step function",
-        "heaviside",
-        "decision boundary",
-        "linearly separable",
-    ],
-    "Logistic Regression": [
-        "logistic regression",
-        "sigmoid",
-        "binary classification",
-        "cross entropy binary",
-    ],
-    "Multiclass & Softmax": [
-        "multiclass",
-        "softmax",
-        "one-hot",
-        "one hot",
-        "multiclass logistic regression",
-    ],
-}
+logger = logging.getLogger(__name__)
+# Conservative defaults, not calibrated across providers. Leave uncertain labels intact.
+MIN_SIMILARITY = 0.65
+MIN_MARGIN = 0.05
+BATCH_SIZE = 64
 
 
-def _keyword_match(raw_topic: str) -> str | None:
-    normalized = raw_topic.lower().strip()
-
-    for canonical_topic, keywords in KEYWORD_RULES.items():
-        for keyword in keywords:
-            if keyword in normalized:
-                return canonical_topic
-
-    return None
+def _key(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
 
 
-def normalize_topic(
-    raw_topic: str,
-    canonical_topics: list[str],
-) -> str:
-    if not canonical_topics:
-        return raw_topic
+def normalize_topics(raw_topics: list[str], canonical_topics: list[str]) -> list[str]:
+    """Resolve exact labels without API calls; batch unique unmatched labels and candidates.
 
-    keyword_topic = _keyword_match(raw_topic)
-
-    if (
-        keyword_topic is not None
-        and keyword_topic in canonical_topics
-    ):
-        print(
-            f'TOPIC MAP RULE: "{raw_topic}" '
-            f'→ "{keyword_topic}"'
-        )
-        return keyword_topic
-
-    raw_vector = np.array(
-        create_embedding(raw_topic),
-        dtype=np.float32,
-    )
-
-    best_topic = raw_topic
-    best_score = -1.0
-
+    Scope work to one course/request, preserve unmapped topics, and never change stored
+    mastery history. An optional embedding failure does not discard generated quizzes.
+    """
+    if not raw_topics or not canonical_topics:
+        return list(raw_topics)
+    canonical = {}
     for topic in canonical_topics:
-        topic_vector = np.array(
-            create_embedding(topic),
-            dtype=np.float32,
-        )
+        if _key(topic):
+            canonical.setdefault(_key(topic), topic)
+    if not canonical:
+        return list(raw_topics)
+    result = [canonical.get(_key(topic), topic) for topic in raw_topics]
+    unmatched = {}
+    for topic in raw_topics:
+        key = _key(topic)
+        if key and key not in canonical:
+            unmatched.setdefault(key, topic)
+    if not unmatched:
+        return result
+    candidates = list(canonical.values())
+    inputs = candidates + list(unmatched.values())
+    try:
+        vectors = []
+        for offset in range(0, len(inputs), BATCH_SIZE):
+            vectors.extend(create_embeddings(inputs[offset:offset + BATCH_SIZE]))
+        matrix = np.asarray(vectors, dtype=np.float32)
+        if matrix.ndim != 2 or matrix.shape[0] != len(inputs) or not np.isfinite(matrix).all():
+            raise ValueError("Invalid topic embedding matrix")
+        norms = np.linalg.norm(matrix, axis=1)
+        unit = np.divide(matrix, norms[:, None], out=np.zeros_like(matrix),
+                         where=norms[:, None] > 0)
+        similarities = unit[len(candidates):] @ unit[:len(candidates)].T
+        resolved = {}
+        for (key, raw), scores, norm in zip(unmatched.items(), similarities, norms[len(candidates):]):
+            if not norm:
+                continue
+            valid = [i for i in range(len(candidates)) if norms[i] > 0]
+            if not valid:
+                continue
+            ranked = sorted(valid, key=lambda i: (-float(scores[i]), i))
+            best = float(scores[ranked[0]])
+            runner_up = float(scores[ranked[1]]) if len(ranked) > 1 else -1.0
+            if best >= MIN_SIMILARITY and best - runner_up >= MIN_MARGIN:
+                resolved[key] = candidates[ranked[0]]
+        return [resolved.get(_key(raw), label) for raw, label in zip(raw_topics, result)]
+    except (APIError, ValueError):
+        # Do not log private topics, credentials, provider response bodies or vectors.
+        logger.warning("Topic normalization unavailable; retaining original labels")
+        return result
 
-        denominator = (
-            np.linalg.norm(raw_vector)
-            * np.linalg.norm(topic_vector)
-        )
 
-        if denominator == 0:
-            continue
-
-        score = float(
-            np.dot(raw_vector, topic_vector)
-            / denominator
-        )
-
-        if score > best_score:
-            best_score = score
-            best_topic = topic
-
-    print(
-        f'TOPIC MAP SEMANTIC: "{raw_topic}" '
-        f'→ "{best_topic}" '
-        f'({best_score:.3f})'
-    )
-
-    return best_topic
+def normalize_topic(raw_topic: str, canonical_topics: list[str]) -> str:
+    return normalize_topics([raw_topic], canonical_topics)[0]
