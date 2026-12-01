@@ -1,5 +1,12 @@
+from openai import OpenAI
+
 from app.core_config import settings
 
+
+def _embedding_client():
+    if not settings.openai_api_key:
+        raise ValueError("OpenAI embedding credentials are missing.")
+    return OpenAI(api_key=settings.openai_api_key)
 
 _local_model = None
 
@@ -18,8 +25,17 @@ def _get_local_model():
 
 
 def create_embedding(text: str) -> list[float]:
+    if settings.embedding_provider == "openai":
+        response = _embedding_client().embeddings.create(
+            model=settings.openai_embedding_model,
+            input=text,
+            dimensions=settings.embedding_dimensions,
+        )
+
+        return response.data[0].embedding
+
     if settings.embedding_provider != "local":
-        raise ValueError("Local embeddings must be verified before migration; paid embeddings are disabled.")
+        raise ValueError("Unknown embedding provider.")
     model = _get_local_model()
 
     embedding = model.encode(
@@ -36,8 +52,25 @@ def create_embeddings(
     if not texts:
         return []
 
+    if settings.embedding_provider == "openai":
+        response = _embedding_client().embeddings.create(
+            model=settings.openai_embedding_model,
+            input=texts,
+            dimensions=settings.embedding_dimensions,
+        )
+
+        ordered = sorted(
+            response.data,
+            key=lambda item: item.index,
+        )
+
+        return [
+            item.embedding
+            for item in ordered
+        ]
+
     if settings.embedding_provider != "local":
-        raise ValueError("Local embeddings must be verified before migration; paid embeddings are disabled.")
+        raise ValueError("Unknown embedding provider.")
     model = _get_local_model()
 
     embeddings = model.encode(

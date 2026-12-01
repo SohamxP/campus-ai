@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     gemini_requests_per_day: int = Field(default=60, ge=1, le=1000)
     gemini_user_requests_per_day: int = Field(default=12, ge=1, le=1000)
 
+    # Existing indexes must retain their original embedding model and dimensions.
+    openai_api_key: str = ""
+    openai_embedding_model: str = "text-embedding-3-small"
     embedding_provider: str = "local"
     embedding_dimensions: int = 384
 

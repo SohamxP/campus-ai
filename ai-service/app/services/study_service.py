@@ -3,7 +3,7 @@ import json
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, ValidationError
 
-from app.services.gemini_service import generate
+from app.services.generation_provider import generate
 
 
 class Flashcard(BaseModel):

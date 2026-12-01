@@ -1,4 +1,4 @@
-from app.services.gemini_service import generate
+from app.services.generation_provider import generate
 
 
 def generate_grounded_answer(question: str, chunks: list[dict], user_id: str) -> str:
