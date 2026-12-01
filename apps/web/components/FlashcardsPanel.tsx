@@ -7,19 +7,23 @@ import {
   getFlashcards,
 } from "@/lib/api";
 
+import { previewCards } from "@/lib/preview-study";
+
 type Props = {
   courseId: string;
+  demo?: boolean;
 };
 
-export default function FlashcardsPanel({ courseId }: Props) {
-  const [cards, setCards] = useState<Flashcard[]>([]);
+export default function FlashcardsPanel({ courseId, demo = false }: Props) {
+  const [cards, setCards] = useState<Flashcard[]>(demo?previewCards:[]);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(!demo);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (demo) return;
     setInitialLoading(true);
     setError("");
 
@@ -31,14 +35,14 @@ export default function FlashcardsPanel({ courseId }: Props) {
       .finally(() => {
         setInitialLoading(false);
       });
-  }, [courseId]);
+  }, [courseId, demo]);
 
   async function handleGenerate() {
     setLoading(true);
     setError("");
 
     try {
-      const generated = await generateFlashcards(courseId, 5);
+      const generated = demo ? previewCards : await generateFlashcards(courseId, 5);
       setCards(generated);
       setIndex(0);
       setFlipped(false);
@@ -56,7 +60,7 @@ export default function FlashcardsPanel({ courseId }: Props) {
   const card = cards[index];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold">Flashcards</h2>
@@ -67,7 +71,7 @@ export default function FlashcardsPanel({ courseId }: Props) {
 
         <button
           onClick={handleGenerate}
-          disabled={loading}
+          disabled={loading || initialLoading}
           className="rounded-md bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating cards..." : "Generate 5"}
@@ -81,7 +85,7 @@ export default function FlashcardsPanel({ courseId }: Props) {
       )}
 
       {(initialLoading || loading) && !card && (
-        <div className="flex min-h-64 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--subtle)]">
+        <div className="flex min-h-64 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--subtle)]">
           <div className="text-center">
             <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--accent)]" />
             <p className="mt-3 text-sm text-[var(--muted)]">
@@ -94,7 +98,7 @@ export default function FlashcardsPanel({ courseId }: Props) {
       )}
 
       {!card && !initialLoading && !loading && (
-        <div className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--subtle)] p-10 text-center">
+        <div className="rounded-md border border-dashed border-[var(--border)] bg-[var(--subtle)] p-10 text-center">
           <p className="font-medium text-[var(--foreground)]">
             No flashcards yet
           </p>
@@ -106,12 +110,13 @@ export default function FlashcardsPanel({ courseId }: Props) {
 
       {card && (
         <>
-          <div
-            className="group relative min-h-72 cursor-pointer"
+          <button type="button"
+            className="group block w-full text-center"
+            aria-label={flipped ? "Show question" : "Show answer"}
             onClick={() => setFlipped(!flipped)}
           >
             <div
-              className={`absolute inset-0 flex min-h-72 flex-col items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] p-8 text-center  transition-all duration-300 ${
+              className={`flex min-h-64 flex-col items-center justify-center rounded-md border border-[var(--border)] bg-[var(--panel)] p-8 text-center  transition-all duration-300 ${
                 flipped
                   ? "scale-[0.985]"
                   : "scale-100"
@@ -132,10 +137,10 @@ export default function FlashcardsPanel({ courseId }: Props) {
               </p>
 
               <p className="mt-6 text-xs text-[var(--muted)]">
-                Click card to flip
+                Click or press Enter to flip
               </p>
             </div>
-          </div>
+          </button>
 
           <div className="flex flex-col gap-4 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <span className="w-fit rounded-full bg-[var(--subtle)] px-3 py-1 text-xs font-medium text-[var(--foreground)]">
@@ -149,7 +154,7 @@ export default function FlashcardsPanel({ courseId }: Props) {
                   setIndex(index - 1);
                   setFlipped(false);
                 }}
-                className="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm transition hover:border-[var(--focus)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
+                className="rounded-md border border-[var(--border-strong)] px-4 py-2 text-sm transition hover:border-[var(--focus)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
               >
                 Previous
               </button>
@@ -164,7 +169,7 @@ export default function FlashcardsPanel({ courseId }: Props) {
                   setIndex(index + 1);
                   setFlipped(false);
                 }}
-                className="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm transition hover:border-[var(--focus)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
+                className="rounded-md border border-[var(--border-strong)] px-4 py-2 text-sm transition hover:border-[var(--focus)] hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
               >
                 Next
               </button>

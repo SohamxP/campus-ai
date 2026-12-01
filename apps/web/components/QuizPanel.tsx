@@ -9,22 +9,26 @@ import {
   submitQuizAnswer,
 } from "@/lib/api";
 
+import { previewQuestions, previewGrade } from "@/lib/preview-study";
+
 type Props = {
   courseId: string;
+  demo?: boolean;
 };
 
-export default function QuizPanel({ courseId }: Props) {
-  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+export default function QuizPanel({ courseId, demo = false }: Props) {
+  const [questions, setQuestions] = useState<QuizQuestion[]>(demo?previewQuestions:[]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState("");
   const [result, setResult] =
     useState<QuizAnswerResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(!demo);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (demo) return;
     setInitialLoading(true);
     setError("");
 
@@ -36,14 +40,14 @@ export default function QuizPanel({ courseId }: Props) {
       .finally(() => {
         setInitialLoading(false);
       });
-  }, [courseId]);
+  }, [courseId, demo]);
 
   async function handleGenerate() {
     setLoading(true);
     setError("");
 
     try {
-      const data = await generateQuiz(courseId, 5);
+      const data = demo ? previewQuestions : await generateQuiz(courseId, 5);
       setQuestions(data);
       setIndex(0);
       setSelected("");
@@ -70,7 +74,7 @@ export default function QuizPanel({ courseId }: Props) {
       setSubmitting(true);
       setError("");
 
-      const answerResult = await submitQuizAnswer(
+      const answerResult = demo ? previewGrade(question, selected) : await submitQuizAnswer(
         question.id,
         selected,
       );
@@ -115,7 +119,7 @@ export default function QuizPanel({ courseId }: Props) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold">Quiz</h2>
@@ -126,7 +130,7 @@ export default function QuizPanel({ courseId }: Props) {
 
         <button
           onClick={handleGenerate}
-          disabled={loading}
+          disabled={loading || initialLoading || submitting}
           className="rounded-md bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating quiz..." : "Generate Quiz"}
@@ -140,7 +144,7 @@ export default function QuizPanel({ courseId }: Props) {
       )}
 
       {(initialLoading || loading) && !question && (
-        <div className="flex min-h-56 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--subtle)]">
+        <div className="flex min-h-56 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--subtle)]">
           <div className="text-center">
             <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--accent)]" />
             <p className="mt-3 text-sm text-[var(--muted)]">
@@ -153,7 +157,7 @@ export default function QuizPanel({ courseId }: Props) {
       )}
 
       {!question && !initialLoading && !loading && (
-        <div className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--subtle)] p-10 text-center">
+        <div className="rounded-md border border-dashed border-[var(--border)] bg-[var(--subtle)] p-10 text-center">
           <p className="font-medium text-[var(--foreground)]">
             No quiz questions yet
           </p>
@@ -164,7 +168,7 @@ export default function QuizPanel({ courseId }: Props) {
       )}
 
       {question && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div>
             <div className="mb-2 flex items-center justify-between text-sm">
               <span className="text-[var(--muted)]">
@@ -200,7 +204,8 @@ export default function QuizPanel({ courseId }: Props) {
             {question.options.map((option, optionIndex) => (
               <button
                 key={option}
-                disabled={result !== null}
+                disabled={result !== null || submitting}
+                aria-pressed={selected === option}
                 onClick={() => setSelected(option)}
                 className={`flex w-full items-start gap-3 rounded-md border p-4 text-left transition ${optionClasses(
                   option,
@@ -227,7 +232,7 @@ export default function QuizPanel({ courseId }: Props) {
 
           {result && (
             <div
-              className={`rounded-lg border p-5 ${
+              className={`rounded-md border p-5 ${
                 result.is_correct
                   ? "border-[var(--success-border)] bg-[var(--success-bg)]"
                   : "border-[var(--danger-border)] bg-[var(--danger-bg)]"
@@ -265,7 +270,7 @@ export default function QuizPanel({ courseId }: Props) {
 
           {result && index === questions.length - 1 && (
             <div className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-4 text-sm text-[var(--muted)]">
-              Quiz complete. Open Progress to review your mastery.
+              {demo ? "Sample quiz complete. Progress displays example results." : "Quiz complete. Open Progress to review your mastery."}
             </div>
           )}
         </div>
