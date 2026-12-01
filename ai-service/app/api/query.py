@@ -135,6 +135,7 @@ def answer(
     generated_answer = generate_grounded_answer(
         question=request.question,
         chunks=chunks,
+        user_id=user_id,
     )
 
     sources = [

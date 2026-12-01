@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,11 +7,14 @@ class Settings(BaseSettings):
     supabase_anon_key: str
     database_url: str
 
-    openai_api_key: str
-    openai_model: str = "gpt-5.6-luna"
+    gemini_api_key: str = ""
+    gemini_free_tier_confirmed: bool = False
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_requests_per_minute: int = Field(default=5, ge=1, le=60)
+    gemini_requests_per_day: int = Field(default=60, ge=1, le=1000)
+    gemini_user_requests_per_day: int = Field(default=12, ge=1, le=1000)
 
     embedding_provider: str = "local"
-    openai_embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int = 384
 
     enable_reranker: bool = True

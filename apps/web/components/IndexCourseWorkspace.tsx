@@ -67,7 +67,7 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
    event.preventDefault();if(!question.trim()||pending.current||!ready)return;
    pending.current=true;setAsking(true);setError("");setAnswer("");setSources([]);
    try{if(demo){setAnswer(previewAnswer);setSources(previewSources);}else{const response=await askCampusAI(courseId,question.trim());setAnswer(response.answer);setSources(response.sources);}}
-   catch{setError("Could not generate an answer. Please try again.");}finally{pending.current=false;setAsking(false);}
+   catch(e){setError(e instanceof Error?e.message:"Could not generate an answer. Please try again.");}finally{pending.current=false;setAsking(false);}
  }
  const nav=(mobile=false)=><nav aria-label="Study tools" className={mobile?"index-course-mobile-tabs":""}>{tabs.map(tab=><button key={tab.id} type="button" className="workspace-nav-item" data-active={activeTab===tab.id} aria-current={activeTab===tab.id?"page":undefined} onClick={()=>setActiveTab(tab.id)}><WorkspaceIcon name={tab.icon}/><span>{tab.label}</span></button>)}</nav>;
  return <main className="index-course-shell">
@@ -92,15 +92,16 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
            {activeTab==="ask"&&<>
              <h2 className="font-semibold">Ask CampusAI</h2>
              <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{demo?"Try the example below. This is a fixed sample response, not a live AI answer.":"Ask questions grounded in the documents uploaded to this course."}</p>
+             {!demo&&<p className="mt-2 text-xs text-[var(--muted)]">AI requests send relevant course excerpts to Google Gemini. Free-tier content may be used to improve Google products; avoid sensitive or confidential material.</p>}
              <form onSubmit={handleQuestion} className="mt-5">
                <label className="sr-only" htmlFor="study-question">Question</label>
                <textarea id="study-question" value={question} readOnly={demo} onChange={event=>setQuestion(event.target.value)} placeholder="Ask about your course material…" rows={4} className="w-full resize-y rounded-md border border-[var(--border-strong)] bg-[var(--panel)] px-3 py-2.5 text-sm leading-6 outline-none focus:border-[var(--focus)]"/>
-               <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[var(--muted)]">{!ready?"Upload a ready document to ask questions.":demo?"Example question":"Uses course sources"}</span><button className="workspace-primary" disabled={!question.trim()||asking||!ready}>{asking?"Generating…":demo?"Show sample answer":"Ask CampusAI"}<WorkspaceIcon name="arrow" width={15} height={15}/></button></div>
+               <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[var(--muted)]">{!ready?"Upload a ready document to ask questions.":demo?"Example question":"Gemini Flash-Lite · course sources"}</span><button className="workspace-primary" disabled={!question.trim()||asking||!ready}>{asking?"Generating…":demo?"Show sample answer":"Ask CampusAI"}<WorkspaceIcon name="arrow" width={15} height={15}/></button></div>
              </form>
              {answer&&<div className="mt-6 border-t border-[var(--border)] pt-5" aria-live="polite"><h3 className="text-sm font-semibold">{demo?"Sample answer":"Answer"}</h3><p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7">{answer}</p>{sources.length>0&&<section className="mt-6"><h3 className="text-xs font-semibold text-[var(--muted)]">Sources · {sources.length}</h3><div className="mt-2">{sources.map((source,i)=><div key={source.chunk_id} className="index-source-row"><span className="index-source-number">{i+1}</span><div className="min-w-0"><p className="break-words text-sm font-medium">{source.filename}</p><p className="mt-1 text-xs text-[var(--muted)]">Page {source.page_number}{demo?" · fictional reference":""}</p></div></div>)}</div></section>}</div>}
            </>}
-           {activeTab==="flashcards"&&<FlashcardsPanel courseId={courseId} demo={demo}/>}
-           {activeTab==="quiz"&&<QuizPanel courseId={courseId} demo={demo}/>}
+           {activeTab==="flashcards"&&<FlashcardsPanel courseId={courseId} demo={demo} ready={ready>0}/>}
+           {activeTab==="quiz"&&<QuizPanel courseId={courseId} demo={demo} ready={ready>0}/>}
            {activeTab==="progress"&&<ProgressPanel courseId={courseId} demo={demo}/>}
          </section>
          <aside className="index-docs" aria-label="Course materials">

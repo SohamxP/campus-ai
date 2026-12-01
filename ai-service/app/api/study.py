@@ -55,15 +55,16 @@ def create_flashcards(
     flashcards = generate_flashcards(
         chunks,
         request.count,
+        user_id,
     )
 
-    save_flashcards(
+    saved = save_flashcards(
         str(course_id),
         flashcards,
     )
 
     return {
-        "flashcards": flashcards,
+        "flashcards": saved,
     }
 
 
@@ -166,10 +167,13 @@ def answer_question(
         user_id,
     )
 
-    result = submit_quiz_answer(
-        str(question_id),
-        request.selected_answer,
-    )
+    try:
+        result = submit_quiz_answer(
+            str(question_id),
+            request.selected_answer,
+        )
+    except ValueError:
+        raise HTTPException(400, "Choose one of the available answer options.") from None
 
     if result is None:
         raise HTTPException(

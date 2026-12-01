@@ -18,6 +18,13 @@ async function authHeaders(): Promise<Record<string, string>> {
   };
 }
 
+async function studyError(response: Response, fallback: string): Promise<never> {
+  let detail: unknown;
+  try { detail = (await response.json()).detail; } catch {}
+  if ([400,401,404,429,502,503].includes(response.status) && typeof detail === "string" && detail.length <= 300) throw new Error(detail);
+  throw new Error(fallback + " (HTTP " + response.status + ").");
+}
+
 export type Course = {
   id: string;
   user_id: string;
@@ -203,7 +210,7 @@ export async function askCampusAI(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to generate answer");
+    return studyError(response, "Failed to generate answer");
   }
 
   return response.json();
@@ -221,7 +228,7 @@ export type QuizQuestion = {
   id: string;
   question: string;
   options: string[];
-  explanation: string;
+  explanation?: string;
   topic: string;
   source_page: number;
 };
@@ -259,7 +266,7 @@ export async function generateFlashcards(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to generate flashcards.");
+    return studyError(response, "Failed to generate flashcards");
   }
 
   const data = await response.json();
@@ -279,7 +286,7 @@ export async function getFlashcards(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to load flashcards.");
+    return studyError(response, "Failed to load flashcards");
   }
 
   const data = await response.json();
@@ -305,7 +312,7 @@ export async function generateQuiz(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to generate quiz.");
+    return studyError(response, "Failed to generate quiz");
   }
 
   const data = await response.json();
@@ -325,7 +332,7 @@ export async function getQuiz(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to load quiz.");
+    return studyError(response, "Failed to load quiz");
   }
 
   const data = await response.json();
@@ -353,7 +360,7 @@ export async function submitQuizAnswer(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to submit quiz answer.");
+    return studyError(response, "Failed to submit quiz answer");
   }
 
   return response.json();
@@ -372,7 +379,7 @@ export async function getMastery(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to load mastery data.");
+    return studyError(response, "Failed to load mastery data");
   }
 
   const data = await response.json();

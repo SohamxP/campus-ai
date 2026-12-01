@@ -26,5 +26,5 @@ export const previewQuestions: QuizQuestion[] = [
  {id:"q5",question:"What is the complexity of accessing an array element by index?",options:["O(1)","O(n)","O(n log n)","O(n²)"],explanation:"The address can be computed directly from the index.",topic:"Arrays",source_page:2},
 ];
 const correctOptions: Record<string,string> = {q1:"Queue",q2:"O(n log n)",q3:"Pop",q4:"Dynamic programming",q5:"O(1)"};
-export function previewGrade(question:QuizQuestion,selected:string):QuizAnswerResult {const correct=correctOptions[question.id];return {is_correct:selected===correct,correct_answer:correct,explanation:question.explanation,topic:question.topic};}
+export function previewGrade(question:QuizQuestion,selected:string):QuizAnswerResult {const correct=correctOptions[question.id];return {is_correct:selected===correct,correct_answer:correct,explanation:question.explanation??"",topic:question.topic};}
 export const previewMastery: MasteryItem[] = [{topic:"Graph traversal",attempts:5,correct:4,mastery_score:.8},{topic:"Sorting",attempts:4,correct:3,mastery_score:.75},{topic:"Stacks",attempts:3,correct:3,mastery_score:1}];

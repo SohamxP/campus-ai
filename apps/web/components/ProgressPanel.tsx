@@ -37,8 +37,8 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
 
       const data = demo ? previewMastery : await getMastery(courseId);
       setMastery(data);
-    } catch {
-      setError("Could not load mastery data.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load mastery data.");
     } finally {
       setLoading(false);
     }
@@ -130,7 +130,7 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
         </div>
       )}
 
-      {!loading && mastery.length === 0 && (
+      {!loading && !error && mastery.length === 0 && (
         <div className="rounded-md border border-dashed border-[var(--border)] bg-[var(--subtle)] p-10 text-center">
           <p className="font-medium text-[var(--foreground)]">
             No mastery data yet

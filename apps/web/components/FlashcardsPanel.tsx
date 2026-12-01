@@ -12,9 +12,10 @@ import { previewCards } from "@/lib/preview-study";
 type Props = {
   courseId: string;
   demo?: boolean;
+  ready?: boolean;
 };
 
-export default function FlashcardsPanel({ courseId, demo = false }: Props) {
+export default function FlashcardsPanel({ courseId, demo = false, ready = true }: Props) {
   const [cards, setCards] = useState<Flashcard[]>(demo?previewCards:[]);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -29,8 +30,8 @@ export default function FlashcardsPanel({ courseId, demo = false }: Props) {
 
     getFlashcards(courseId)
       .then(setCards)
-      .catch(() => {
-        setError("Could not load flashcards.");
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : "Could not load flashcards.");
       })
       .finally(() => {
         setInitialLoading(false);
@@ -71,13 +72,15 @@ export default function FlashcardsPanel({ courseId, demo = false }: Props) {
 
         <button
           onClick={handleGenerate}
-          disabled={loading || initialLoading}
+          disabled={!ready || loading || initialLoading}
           className="rounded-md bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating cards..." : "Generate 5"}
         </button>
       </div>
 
+      {!demo && !ready && <p className="text-xs text-[var(--muted)]">Upload a readable PDF before generating study material.</p>}
+      {!demo && ready && <p className="text-xs text-[var(--muted)]">Generation sends course excerpts to Google Gemini. Existing saved material can be reviewed without AI requests.</p>}
       {error && (
         <div className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger)]">
           {error}
