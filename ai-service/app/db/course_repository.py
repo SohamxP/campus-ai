@@ -117,3 +117,27 @@ def delete_course(course_id: str) -> bool:
         conn.commit()
 
     return deleted
+
+def update_course(course_id: str, user_id: str, name: str, code: str | None) -> dict | None:
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE courses SET name = %s, code = %s
+                WHERE id = %s AND user_id = %s
+                RETURNING id, user_id, name, code, created_at
+                """,
+                (name, code, course_id, user_id),
+            )
+            row = cur.fetchone()
+        conn.commit()
+
+    if row is None:
+        return None
+    return {
+        "id": str(row[0]),
+        "user_id": str(row[1]),
+        "name": row[2],
+        "code": row[3],
+        "created_at": row[4],
+    }

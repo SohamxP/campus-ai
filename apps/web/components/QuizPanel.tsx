@@ -9,22 +9,26 @@ import {
   submitQuizAnswer,
 } from "@/lib/api";
 
+import { previewQuestions, previewGrade } from "@/lib/preview-study";
+
 type Props = {
   courseId: string;
+  demo?: boolean;
 };
 
-export default function QuizPanel({ courseId }: Props) {
-  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+export default function QuizPanel({ courseId, demo = false }: Props) {
+  const [questions, setQuestions] = useState<QuizQuestion[]>(demo?previewQuestions:[]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState("");
   const [result, setResult] =
     useState<QuizAnswerResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(!demo);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (demo) return;
     setInitialLoading(true);
     setError("");
 
@@ -36,14 +40,14 @@ export default function QuizPanel({ courseId }: Props) {
       .finally(() => {
         setInitialLoading(false);
       });
-  }, [courseId]);
+  }, [courseId, demo]);
 
   async function handleGenerate() {
     setLoading(true);
     setError("");
 
     try {
-      const data = await generateQuiz(courseId, 5);
+      const data = demo ? previewQuestions : await generateQuiz(courseId, 5);
       setQuestions(data);
       setIndex(0);
       setSelected("");
@@ -70,7 +74,7 @@ export default function QuizPanel({ courseId }: Props) {
       setSubmitting(true);
       setError("");
 
-      const answerResult = await submitQuizAnswer(
+      const answerResult = demo ? previewGrade(question, selected) : await submitQuizAnswer(
         question.id,
         selected,
       );
@@ -96,54 +100,54 @@ export default function QuizPanel({ courseId }: Props) {
   function optionClasses(option: string) {
     if (!result) {
       return selected === option
-        ? "border-white bg-zinc-800 text-white"
-        : "border-zinc-800 bg-zinc-950/30 hover:border-zinc-600 hover:bg-zinc-900";
+        ? "border-[var(--accent)] bg-[var(--subtle)] text-[var(--foreground)]"
+        : "border-[var(--border)] bg-[var(--subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--panel)]";
     }
 
     if (option === result.correct_answer) {
-      return "border-emerald-700 bg-emerald-950/40 text-emerald-100";
+      return "border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]";
     }
 
     if (
       option === selected &&
       option !== result.correct_answer
     ) {
-      return "border-red-800 bg-red-950/40 text-red-100";
+      return "border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger)]";
     }
 
-    return "border-zinc-800 bg-zinc-950/20 text-zinc-500";
+    return "border-[var(--border)] bg-[var(--subtle)] text-[var(--muted)]";
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold">Quiz</h2>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Test your understanding of the material.
           </p>
         </div>
 
         <button
           onClick={handleGenerate}
-          disabled={loading}
-          className="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={loading || initialLoading || submitting}
+          className="rounded-md bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating quiz..." : "Generate Quiz"}
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-900 bg-red-950/30 p-4 text-sm text-red-300">
+        <div className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger)]">
           {error}
         </div>
       )}
 
       {(initialLoading || loading) && !question && (
-        <div className="flex min-h-56 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-950/40">
+        <div className="flex min-h-56 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--subtle)]">
           <div className="text-center">
-            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-zinc-600 border-t-white" />
-            <p className="mt-3 text-sm text-zinc-400">
+            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--accent)]" />
+            <p className="mt-3 text-sm text-[var(--muted)]">
               {loading
                 ? "Generating your quiz..."
                 : "Loading quiz..."}
@@ -153,41 +157,41 @@ export default function QuizPanel({ courseId }: Props) {
       )}
 
       {!question && !initialLoading && !loading && (
-        <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/30 p-10 text-center">
-          <p className="font-medium text-zinc-300">
+        <div className="rounded-md border border-dashed border-[var(--border)] bg-[var(--subtle)] p-10 text-center">
+          <p className="font-medium text-[var(--foreground)]">
             No quiz questions yet
           </p>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-[var(--muted)]">
             Generate a quiz from your uploaded material.
           </p>
         </div>
       )}
 
       {question && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div>
             <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="text-zinc-400">
+              <span className="text-[var(--muted)]">
                 Question {index + 1} of {questions.length}
               </span>
-              <span className="text-zinc-600">
+              <span className="text-[var(--muted)]">
                 {Math.round(progress)}%
               </span>
             </div>
 
-            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800">
+            <div className="h-1.5 overflow-hidden rounded-full bg-[var(--subtle)]">
               <div
-                className="h-full rounded-full bg-white transition-all duration-300"
+                className="h-full rounded-full bg-[var(--brand)] transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-300">
+            <span className="rounded-full bg-[var(--subtle)] px-3 py-1 text-xs font-medium text-[var(--foreground)]">
               {question.topic}
             </span>
-            <span className="rounded-full border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs text-zinc-500">
+            <span className="rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-xs text-[var(--muted)]">
               Page {question.source_page}
             </span>
           </div>
@@ -200,9 +204,10 @@ export default function QuizPanel({ courseId }: Props) {
             {question.options.map((option, optionIndex) => (
               <button
                 key={option}
-                disabled={result !== null}
+                disabled={result !== null || submitting}
+                aria-pressed={selected === option}
                 onClick={() => setSelected(option)}
-                className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition ${optionClasses(
+                className={`flex w-full items-start gap-3 rounded-md border p-4 text-left transition ${optionClasses(
                   option,
                 )}`}
               >
@@ -219,7 +224,7 @@ export default function QuizPanel({ courseId }: Props) {
             <button
               onClick={handleSubmit}
               disabled={!selected || submitting}
-              className="rounded-xl bg-white px-5 py-2.5 font-medium text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-30"
+              className="rounded-md bg-[var(--brand)] px-5 py-2.5 font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-30"
             >
               {submitting ? "Submitting..." : "Submit answer"}
             </button>
@@ -227,10 +232,10 @@ export default function QuizPanel({ courseId }: Props) {
 
           {result && (
             <div
-              className={`rounded-2xl border p-5 ${
+              className={`rounded-md border p-5 ${
                 result.is_correct
-                  ? "border-emerald-800 bg-emerald-950/30"
-                  : "border-red-900 bg-red-950/30"
+                  ? "border-[var(--success-border)] bg-[var(--success-bg)]"
+                  : "border-[var(--danger-border)] bg-[var(--danger-bg)]"
               }`}
             >
               <div className="font-semibold">
@@ -238,13 +243,13 @@ export default function QuizPanel({ courseId }: Props) {
               </div>
 
               {!result.is_correct && (
-                <div className="mt-2 text-sm text-zinc-200">
+                <div className="mt-2 text-sm text-[var(--foreground)]">
                   Correct answer:{" "}
                   <strong>{result.correct_answer}</strong>
                 </div>
               )}
 
-              <p className="mt-3 text-sm leading-6 text-zinc-300">
+              <p className="mt-3 text-sm leading-6 text-[var(--foreground)]">
                 {result.explanation}
               </p>
             </div>
@@ -257,15 +262,15 @@ export default function QuizPanel({ courseId }: Props) {
                 setSelected("");
                 setResult(null);
               }}
-              className="rounded-xl border border-zinc-700 px-5 py-2.5 text-sm transition hover:bg-zinc-800"
+              className="rounded-md border border-[var(--border-strong)] px-5 py-2.5 text-sm transition hover:bg-[var(--hover)]"
             >
               Next question
             </button>
           )}
 
           {result && index === questions.length - 1 && (
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 text-sm text-zinc-400">
-              Quiz complete. Open Progress to review your mastery.
+            <div className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-4 text-sm text-[var(--muted)]">
+              {demo ? "Sample quiz complete. Progress displays example results." : "Quiz complete. Open Progress to review your mastery."}
             </div>
           )}
         </div>
