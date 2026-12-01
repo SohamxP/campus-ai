@@ -4,8 +4,10 @@ The web client uses Supabase email/password auth with implicit-flow email links.
 
 ## Supabase configuration (verify before deployment)
 
-In Authentication → URL Configuration, set Site URL to the canonical production origin (`https://campus-ai-peach.vercel.app`, if still current), and allow these exact redirect URLs:
+In Authentication → URL Configuration, set Site URL to the canonical production origin (`https://campus.sohampanchal.dev`), and allow these exact redirect URLs:
 
+- `https://campus.sohampanchal.dev/auth`
+- `https://campus.sohampanchal.dev/auth/reset-password`
 - `https://campus-ai-peach.vercel.app/auth`
 - `https://campus-ai-peach.vercel.app/auth/reset-password`
 - `http://localhost:3000/auth`
