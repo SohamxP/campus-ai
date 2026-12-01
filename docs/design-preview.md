@@ -12,3 +12,7 @@ The preview is an independent Vercel deployment of the feature branch, not the p
 
 ## Test before merge
 Run the existing web build and regression tests, backend tests, and verify the layout at mobile and desktop widths, both themes, keyboard dialog controls, real login and course listing. Verify rename authorization against the deployed backend before production release.
+
+## Design comparison
+
+Use the preview-only selector to compare A (Studio, original sage sidebar), B (Library, editorial typography and top navigation), and C (Index, compact monochrome-blue list-first layout). All three share the same sample state, course actions, and theme toggle. The real workspace remains Studio until the design is selected. These options change the dashboard only; the chosen visual system will be applied to the study and authentication screens after review.

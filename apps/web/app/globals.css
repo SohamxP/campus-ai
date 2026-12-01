@@ -165,3 +165,91 @@ button:disabled { cursor: not-allowed; }
 @media(max-width:760px) { .workspace {display:block;} .workspace-sidebar {display:none;} .workspace-topbar {padding:0 16px;min-height:58px;} .workspace-mobile-brand {display:flex;color:var(--foreground);font-weight:650;} .workspace-mobile-brand .campus-mark {height:28px;width:28px;} .workspace-mobile-brand .campus-mark svg {height:20px;width:20px;} .workspace-breadcrumb {display:none;} .workspace-mobile-nav {display:flex;gap:5px;padding:7px 13px;border-bottom:1px solid var(--border);background:var(--sidebar);} .workspace-mobile-nav .workspace-nav-item {width:auto;} .workspace-content {padding:26px 16px 40px;} .workspace-heading {align-items:flex-start;margin-bottom:23px;} .workspace-heading .workspace-primary {margin-top:4px;} .workspace-title {font-size:30px;} .workspace-summary {margin-bottom:27px;} .workspace-stat {padding:12px 10px;} .workspace-stat-value {font-size:24px;} .workspace-stat-label {font-size:10px;gap:4px;} .workspace-stat-note {font-size:10px;} .workspace-courses {gap:9px;} .course-tile {padding:13px;gap:12px;} .workspace-preview-note {padding:8px 16px;} .workspace-controls {gap:6px;} .workspace-search {max-width:none;} .workspace-view {margin-left:0;} }
 @media(max-width:440px) { .workspace-heading {flex-wrap:wrap;} .workspace-courses {grid-template-columns:1fr;} .workspace-courses[data-view="list"] .course-meta {gap:8px;} .workspace-courses[data-view="list"] .course-meta > span {display:none;} .workspace-stat-label svg {display:none;} .workspace-view {display:none;} }
 @media(prefers-reduced-motion:reduce) { *, *::before, *::after {scroll-behavior:auto!important; transition:none!important;} }
+
+/* Preview-only design chooser: the selected variant never changes production. */
+.design-switcher {display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:12px 22px; border-bottom:1px solid var(--border); background:var(--panel); color:var(--foreground); font-size:12px;}
+.design-switcher-intro {display:grid; gap:2px; min-width:120px;}
+.design-switcher-intro strong {font-size:12px; font-weight:650;}
+.design-switcher-intro span {font-size:11px; color:var(--muted);}
+.design-options {display:flex; gap:3px; padding:3px; background:var(--subtle); border:1px solid var(--border); border-radius:7px;}
+.design-options button {padding:7px 12px; border-radius:4px; font-weight:550; color:var(--muted); white-space:nowrap;}
+.design-options button[aria-pressed="true"] {color:var(--foreground); background:var(--panel); box-shadow:0 1px 2px #0002;}
+.design-real-link {margin-left:auto; display:flex; align-items:center; gap:5px; color:var(--muted);}
+.design-real-link:hover {text-decoration:underline;}
+.workspace-mobile-signout {display:none;}
+@media(max-width:760px) {.workspace-mobile-signout {display:inline-flex;} .design-switcher {padding:10px 16px; gap:9px;} .design-real-link {margin-left:0;} }
+@media(max-width:440px) {.design-options {width:100%;} .design-options button {flex:1;padding:7px 5px;} .design-switcher-intro {flex:1;}}
+/* B — Library: editorial academic journal, header navigation, flat shelves. */
+.workspace[data-design="library"] {
+  --background:#faf8f3; --foreground:#2e2924; --panel:#fffdf8; --sidebar:#f5f1e9; --border:#e3ddd2; --border-strong:#c7baaa; --muted:#746b60; --subtle:#f0ebe2; --hover:#ece5d8; --brand:#803f31; --brand-hover:#653125; --on-brand:#fff; --accent:#803f31; --accent-soft:#f2e5dc; --focus:#a16b57;
+  display:block; background:var(--background); color:var(--foreground);
+}
+[data-theme="dark"] .workspace[data-design="library"] {--background:#201e1b;--foreground:#eee8de;--panel:#292521;--sidebar:#292521;--border:#403931;--border-strong:#675a4e;--muted:#b6aa9a;--subtle:#332d27;--hover:#40372e;--brand:#e1ab95;--brand-hover:#edbfae;--on-brand:#38251e;--accent:#e1ab95;--accent-soft:#493127;--focus:#d6a68f;}
+.workspace[data-design="library"] .workspace-sidebar {display:none;}
+.workspace[data-design="library"] .workspace-topbar {max-width:none; padding:0 max(24px,calc((100% - 1080px)/2)); height:76px; gap:30px; background:var(--panel);}
+.workspace[data-design="library"] .workspace-mobile-brand {display:flex; font-size:21px; font-weight:650; color:var(--foreground); letter-spacing:-.04em;}
+.workspace[data-design="library"] .campus-mark {background:#803f31;}
+.workspace[data-design="library"] .workspace-breadcrumb, .workspace[data-design="library"] .workspace-mobile-nav {display:none;}
+.library-nav {display:flex; align-items:center; gap:25px; align-self:stretch;}
+.library-nav button {color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap; padding:0 2px; font-size:13px;}
+.library-nav button[data-active="true"] {color:var(--accent); border-color:var(--accent); font-weight:650;}
+.workspace[data-design="library"] .workspace-content {max-width:1128px;padding:55px 24px 70px;}
+.workspace[data-design="library"] .workspace-kicker {text-transform:uppercase; letter-spacing:.15em; font-size:10px; font-weight:650; color:var(--accent);}
+.workspace[data-design="library"] .workspace-title {font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(38px,5vw,57px); letter-spacing:-.045em;}
+.workspace[data-design="library"] .workspace-description {font-size:15px;}
+.workspace[data-design="library"] .workspace-summary {background:transparent; border:none; border-top:1px solid var(--border); border-bottom:1px solid var(--border); border-radius:0; margin-bottom:28px;}
+.workspace[data-design="library"] .workspace-stat {padding:18px 25px 18px 0;}
+.workspace[data-design="library"] .workspace-stat + .workspace-stat {padding-left:25px;}
+.workspace[data-design="library"] .workspace-stat-value {font-family:Georgia,serif;font-size:34px;font-weight:400;}
+.library-resume {border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--panel);padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:33px;}
+.library-resume-kicker {font-size:10px; color:var(--accent); text-transform:uppercase; letter-spacing:.12em;font-weight:650;}
+.library-resume h2 {font-family:Georgia,serif;font-size:24px;font-weight:400;margin:5px 0;}
+.library-resume p {color:var(--muted);font-size:12px;}
+.workspace[data-design="library"] .workspace-section-title {font-family:Georgia,serif;font-size:24px;font-weight:400;}
+.workspace[data-design="library"] .workspace-courses {gap:19px;}
+.workspace[data-design="library"] .course-tile {border-radius:2px;border-top:3px solid var(--border-strong);padding:20px;gap:17px;min-height:170px;}
+.workspace[data-design="library"] .course-tile[data-tone="sand"] {border-top-color:#b38c58;}
+.workspace[data-design="library"] .course-name {font-family:Georgia,serif;font-size:21px;font-weight:400;line-height:1.2;letter-spacing:-.02em;}
+.workspace[data-design="library"] .course-symbol {background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;}
+.workspace[data-design="library"] .course-meta {font-size:11px;flex-wrap:wrap;}
+.workspace[data-design="library"] .workspace-courses[data-view="list"] .course-tile {min-height:0;border-top:1px solid var(--border);}
+.workspace[data-design="library"] .design-switcher {padding-left:max(24px,calc((100% - 1080px)/2));padding-right:max(24px,calc((100% - 1080px)/2));}
+@media(max-width:760px){.workspace[data-design="library"] .workspace-topbar {padding:0 16px;gap:15px;height:64px;}.workspace[data-design="library"] .workspace-mobile-brand {font-size:17px;}.library-nav {gap:12px;}.library-nav button {font-size:12px;}.workspace[data-design="library"] .workspace-content {padding:28px 16px 45px;}.workspace[data-design="library"] .workspace-stat {padding:12px 8px 12px 0;}.workspace[data-design="library"] .workspace-stat + .workspace-stat {padding-left:10px;}.workspace[data-design="library"] .workspace-stat-value {font-size:27px;}.workspace[data-design="library"] .course-tile {padding:14px;}.library-resume {padding:16px;}.library-resume h2 {font-size:20px;}}
+@media(max-width:440px){.workspace[data-design="library"] .workspace-topbar {gap:9px;}.workspace[data-design="library"] .workspace-mobile-brand {font-size:15px;}.library-nav {gap:8px;}.library-nav button {font-size:11px;}.library-resume {align-items:flex-start;flex-direction:column;}.workspace[data-design="library"] .workspace-title {font-size:40px;}}
+/* C — Index: dense, quiet productivity tool, list first and minimal chrome. */
+.workspace[data-design="index"] {
+ --background:#fff;--foreground:#20242b;--panel:#fff;--sidebar:#f6f7f8;--border:#e3e6ea;--border-strong:#c9cfd6;--muted:#646d78;--subtle:#f1f3f5;--hover:#e9edf1;--brand:#25549a;--brand-hover:#1d447e;--on-brand:#fff;--accent:#25549a;--accent-soft:#e8effa;--focus:#537db9;
+ grid-template-columns:208px minmax(0,1fr);background:var(--background);color:var(--foreground);
+}
+[data-theme="dark"] .workspace[data-design="index"] {--background:#181b20;--foreground:#e5e9ef;--panel:#1b1e24;--sidebar:#1f2229;--border:#353a44;--border-strong:#505965;--muted:#a7afbd;--subtle:#282d36;--hover:#303744;--brand:#a7c4f2;--brand-hover:#c1d5fa;--on-brand:#182f53;--accent:#a7c4f2;--accent-soft:#29364c;--focus:#a7c4f2;}
+.workspace[data-design="index"] .campus-mark {background:#25549a;border-radius:5px;width:30px;height:30px;}
+.workspace[data-design="index"] .workspace-brand {font-size:17px;gap:8px;padding-bottom:24px;}
+.workspace[data-design="index"] .workspace-sidebar {padding:20px 11px 13px;}
+.workspace[data-design="index"] .workspace-nav-item {min-height:33px;padding:7px 8px;font-size:12px;}
+.workspace[data-design="index"] .workspace-topbar {min-height:50px;padding:0 28px;font-size:12px;}
+.workspace[data-design="index"] .workspace-content {max-width:1160px;padding:32px 30px 50px;}
+.workspace[data-design="index"] .workspace-heading {margin-bottom:22px;}
+.workspace[data-design="index"] .workspace-title {font-size:31px;letter-spacing:-.04em;}
+.workspace[data-design="index"] .workspace-description {font-size:13px;margin-top:5px;}
+.workspace[data-design="index"] .workspace-summary {border:none;border-radius:0;background:var(--subtle);margin-bottom:26px;}
+.workspace[data-design="index"] .workspace-stat {padding:12px 16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;}
+.workspace[data-design="index"] .workspace-stat-label {font-size:12px;}
+.workspace[data-design="index"] .workspace-stat-value {font-size:22px;margin:0;grid-column:2;grid-row:1/3;}
+.workspace[data-design="index"] .workspace-stat-note {font-size:10px;margin:0;}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] {gap:0;border:1px solid var(--border);border-radius:6px;}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-tile {border:0;border-radius:0;padding:12px 13px;min-height:66px;gap:11px;}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-tile + .course-tile {border-top:1px solid var(--border);}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-tile:hover {background:var(--subtle);}
+.workspace[data-design="index"] .course-symbol {background:var(--subtle);color:var(--muted);border-radius:5px;width:32px;height:32px;}
+.workspace[data-design="index"] .course-code {font-family:var(--font-geist-mono),monospace;font-size:10px;min-height:0;margin-bottom:3px;}
+.workspace[data-design="index"] .course-name {font-size:13px;font-weight:580;}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-meta {gap:16px;}
+.workspace[data-design="index"] .course-accuracy {display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.index-meter {width:42px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.index-meter i {height:100%;background:var(--accent);display:block;border-radius:2px;}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-tile-top {order:0;gap:3px;}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-title-link {min-width:0;}
+.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-meta {min-width:0;}
+.workspace[data-design="index"] .workspace-help {margin-top:23px;}
+@media(max-width:980px){.workspace[data-design="index"] .index-meter {display:none;}.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-meta {gap:9px;}}
+@media(max-width:760px){.workspace[data-design="index"] .workspace-content {padding:23px 16px 40px;}.workspace[data-design="index"] .workspace-topbar {padding:0 16px;}.workspace[data-design="index"] .workspace-stat {display:block;padding:10px;}.workspace[data-design="index"] .workspace-stat-value {margin:5px 0;}.workspace[data-design="index"] .workspace-stat-note {font-size:10px;}.workspace[data-design="index"] .workspace-courses[data-view="list"] .course-accuracy {display:none;}}
