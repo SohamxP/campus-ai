@@ -107,6 +107,7 @@ def create_quiz(
     questions = generate_quiz(
         chunks,
         request.count,
+        user_id,
     )
 
     canonical_topics = get_course_topics(
