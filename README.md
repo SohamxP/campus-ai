@@ -7,7 +7,7 @@ Students can upload course PDFs, ask questions grounded in their own material, g
 ## Live Demo
 
 **Try CampusAI:**
-https://campus.sohampanchal.dev
+https://campusai.sohampanchal.dev
 
 ---
 
