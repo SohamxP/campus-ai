@@ -23,7 +23,7 @@ def is_relevant(result: dict, expected_sources: list[dict]) -> bool:
     return False
 
 
-def recall_at_k(
+def hit_at_k(
     results: list[dict],
     expected_sources: list[dict],
     k: int,
@@ -48,20 +48,22 @@ def reciprocal_rank(
 
 
 def evaluate(course_id: str):
+    # Legacy evaluation uses the configured database and embedding provider.
+    # For a credential-free benchmark, use evaluation.phase3.run instead.
     with open(DATASET_PATH) as file:
         questions = json.load(file)
 
     systems = {
         "Vector retrieval": {
-            "recall": {1: [], 3: [], 5: []},
+            "hit": {1: [], 3: [], 5: []},
             "rr": [],
         },
         "Hybrid retrieval": {
-            "recall": {1: [], 3: [], 5: []},
+            "hit": {1: [], 3: [], 5: []},
             "rr": [],
         },
         "Hybrid + reranker": {
-            "recall": {1: [], 3: [], 5: []},
+            "hit": {1: [], 3: [], 5: []},
             "rr": [],
         },
     }
@@ -106,8 +108,8 @@ def evaluate(course_id: str):
 
         for system_name, results in results_by_system.items():
             for k in [1, 3, 5]:
-                systems[system_name]["recall"][k].append(
-                    recall_at_k(
+                systems[system_name]["hit"][k].append(
+                    hit_at_k(
                         results,
                         expected_sources,
                         k,
@@ -148,11 +150,11 @@ def evaluate(course_id: str):
         print(system_name)
 
         for k in [1, 3, 5]:
-            scores = metrics["recall"][k]
+            scores = metrics["hit"][k]
             value = sum(scores) / len(scores)
 
             print(
-                f"Recall@{k}: {value:.2%}"
+                f"Hit@{k}: {value:.2%}"
             )
 
         mrr = sum(metrics["rr"]) / len(metrics["rr"])

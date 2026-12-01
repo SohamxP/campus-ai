@@ -112,7 +112,7 @@ Answer + Source Context
                         pgvector
                             │
                             ▼
-                          Ollama
+                      Gemini Flash-Lite
                     Grounded Generation
 ```
 
@@ -153,9 +153,15 @@ The **Python/FastAPI service** handles document ingestion, embeddings, retrieval
 * Cross-Encoder reranking
 * PostgreSQL
 * pgvector
-* Ollama
+* Gemini Flash-Lite generation (provider interface)
 
-### Testing
+### Retrieval evaluation and benchmarking
+
+CampusAI includes a reproducible, credential-free benchmark comparing vector search, keyword search, RRF hybrid search and cross-encoder reranking on 48 synthetic chunks and 24 labeled questions across algorithms and databases. It runs the actual retrieval code against an isolated PostgreSQL + pgvector instance and records Recall@K, Hit@K, MRR, nDCG, precision, warm p50/p95 latency, model revisions and per-question rankings. GitHub Actions publishes the report as a build artifact. See [benchmark protocol and reproduction steps](ai-service/evaluation/phase3/README.md).
+
+Historical course-specific results remain in [evaluation/results.txt](ai-service/evaluation/results.txt); the old any-hit metric is now correctly labeled Hit@K. Benchmark measurements are not claims about live production quality or latency.
+
+## Testing
 
 * Pytest
 * Retrieval tests
@@ -180,13 +186,7 @@ Extracted text is divided into smaller page-aware chunks suitable for semantic r
 
 ### 3. Embedding Generation
 
-CampusAI uses the Sentence Transformers model:
-
-```text
-sentence-transformers/all-MiniLM-L6-v2
-```
-
-to convert document chunks into semantic vector representations.
+CampusAI supports local Sentence Transformers embeddings (`sentence-transformers/all-MiniLM-L6-v2`) or OpenAI embeddings. The active deployment must use the same embedding model and dimensionality for document indexing and query retrieval. The benchmark uses the local model without paid API calls.
 
 ### 4. Vector Retrieval
 
@@ -285,15 +285,15 @@ DELETE /documents/{document_id}
 ### Retrieval
 
 ```http
-POST /retrieve
-POST /retrieve-hybrid
-POST /retrieve-reranked
+POST /query/retrieve
+POST /query/retrieve-hybrid
+POST /query/retrieve-reranked
 ```
 
 ### Question Answering
 
 ```http
-POST /answer
+POST /query/answer
 ```
 
 ### Study Tools
@@ -456,16 +456,16 @@ Configure:
 
 ```env
 DATABASE_URL=your_postgresql_connection_string
-
-OLLAMA_BASE_URL=http://127.0.0.1:11434
-OLLAMA_MODEL=llama3.2:3b
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your_anon_key
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FREE_TIER_CONFIRMED=false
+EMBEDDING_PROVIDER=local
+EMBEDDING_DIMENSIONS=384
 ```
 
-Install the configured Ollama model:
-
-```bash
-ollama pull llama3.2:3b
-```
+For generation, follow [the Gemini configuration guide](docs/gemini-migration.md) and confirm your Google project has no paid billing before enabling generation. Existing deployments using OpenAI embeddings must preserve their embedding configuration.
 
 Start the AI service:
 

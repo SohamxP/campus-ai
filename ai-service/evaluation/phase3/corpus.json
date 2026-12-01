@@ -1,0 +1,503 @@
+{
+  "version": "1.0.0",
+  "description": "Original synthetic academic mini-corpus; hand-labeled chunk relevance. Two courses, no private PDFs or user data.",
+  "courses": [
+    {
+      "course_id": "algorithms",
+      "chunks": [
+        {
+          "id": "bfs",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 1,
+          "content": "Breadth-first search uses a FIFO queue to visit vertices in layers. In an unweighted graph, the first visit to each vertex gives a shortest path measured by edge count."
+        },
+        {
+          "id": "bfs-complexity",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 2,
+          "content": "With adjacency lists, BFS examines each reachable vertex once and each outgoing edge once. Its time complexity is O(V + E), with O(V) auxiliary space."
+        },
+        {
+          "id": "dfs",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 3,
+          "content": "Depth-first search explores a branch before backtracking. A recursion stack or explicit LIFO stack stores unfinished vertices. DFS supports reachability and cycle detection."
+        },
+        {
+          "id": "topological",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 4,
+          "content": "A topological ordering of a directed acyclic graph places each predecessor before its successors. Kahn's algorithm starts with zero-indegree vertices and removes outgoing edges."
+        },
+        {
+          "id": "dijkstra",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 5,
+          "content": "Dijkstra's algorithm finds shortest paths from a source in a graph with nonnegative edge weights. A min-priority queue chooses the vertex with the smallest tentative distance."
+        },
+        {
+          "id": "bellman",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 6,
+          "content": "Bellman-Ford relaxes edges repeatedly to find single-source shortest paths even when edge weights are negative. An extra relaxation after V-1 rounds detects reachable negative-weight cycles."
+        },
+        {
+          "id": "heap",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 7,
+          "content": "A binary heap maintains a complete binary tree with parent-child ordering. Inserting or removing the root takes O(log n); reading the root takes O(1)."
+        },
+        {
+          "id": "union-find",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 8,
+          "content": "Disjoint-set union tracks connected components using parent pointers. Path compression and union by rank make operations nearly constant amortized time."
+        },
+        {
+          "id": "kruskal",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 9,
+          "content": "Kruskal's minimum spanning tree algorithm sorts edges by weight and greedily accepts an edge if its endpoints are in different disjoint-set components."
+        },
+        {
+          "id": "prim",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 10,
+          "content": "Prim's minimum spanning tree algorithm grows one connected tree by selecting a minimum-weight edge crossing from the tree to an unvisited vertex."
+        },
+        {
+          "id": "binary-search",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 11,
+          "content": "Binary search halves a sorted search interval after comparing its midpoint with the target. It needs O(log n) comparisons and relies on a monotonic ordering."
+        },
+        {
+          "id": "merge-sort",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 12,
+          "content": "Merge sort recursively splits a sequence into halves and merges sorted halves. It is stable when equal keys retain input order, uses O(n) extra array space and O(n log n) time."
+        },
+        {
+          "id": "quick-sort",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 13,
+          "content": "Quicksort partitions around a pivot. Balanced partitions give O(n log n) expected time; repeatedly choosing an extreme pivot can produce O(n squared) time."
+        },
+        {
+          "id": "hash",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 14,
+          "content": "A hash table maps keys to buckets. Collisions are handled by chaining or open addressing. With a suitable hash function and controlled load factor, lookup is expected O(1)."
+        },
+        {
+          "id": "prefix",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 15,
+          "content": "A prefix sum stores the cumulative sum through each position. Subtracting two prefix values answers an interval sum in O(1) after O(n) preprocessing."
+        },
+        {
+          "id": "sliding",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 16,
+          "content": "A sliding window keeps a contiguous interval and updates state when either endpoint moves. It avoids recomputing a statistic for every overlapping subarray."
+        },
+        {
+          "id": "dynamic",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 17,
+          "content": "Dynamic programming stores answers to overlapping subproblems. A recurrence defines how smaller solved states combine into a larger result."
+        },
+        {
+          "id": "knapsack",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 18,
+          "content": "The zero-one knapsack recurrence chooses between excluding an item and including it once when capacity permits. Descending capacity iteration prevents reusing that item in a one-dimensional DP array."
+        },
+        {
+          "id": "lcs",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 19,
+          "content": "Longest common subsequence uses a two-dimensional dynamic program over prefixes of two sequences. Matching characters extend the shorter-prefix result; mismatches take the maximum of two alternatives."
+        },
+        {
+          "id": "backtracking",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 20,
+          "content": "Backtracking constructs partial solutions and abandons a branch when constraints fail. It restores mutable state before considering the next choice."
+        },
+        {
+          "id": "trie",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 21,
+          "content": "A trie stores strings as paths whose edges are characters. Prefix lookup follows the corresponding path and is proportional to the prefix length."
+        },
+        {
+          "id": "monotonic",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 22,
+          "content": "A monotonic stack maintains increasing or decreasing keys. Each element is pushed and popped at most once, enabling linear-time next-greater-element queries."
+        },
+        {
+          "id": "floyd",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 23,
+          "content": "Floyd-Warshall computes all-pairs shortest paths by considering each vertex as a possible intermediate. Its time complexity is O(V cubed)."
+        },
+        {
+          "id": "astar",
+          "filename": "algorithms-notes.pdf",
+          "page_number": 24,
+          "content": "A-star ranks frontier vertices using known path cost plus a heuristic estimate of remaining cost. An admissible heuristic never overestimates the optimal remaining path cost."
+        }
+      ]
+    },
+    {
+      "course_id": "databases",
+      "chunks": [
+        {
+          "id": "acid",
+          "filename": "databases-notes.pdf",
+          "page_number": 1,
+          "content": "Atomicity means a transaction's changes are all applied or none are applied. Consistency preserves declared invariants. Isolation governs concurrent effects, and durability retains committed changes after failure."
+        },
+        {
+          "id": "wal",
+          "filename": "databases-notes.pdf",
+          "page_number": 2,
+          "content": "Write-ahead logging records changes before corresponding data pages are written. Recovery can replay log records to reconstruct committed state following a crash."
+        },
+        {
+          "id": "mvcc",
+          "filename": "databases-notes.pdf",
+          "page_number": 3,
+          "content": "Multiversion concurrency control keeps multiple row versions so readers can use a snapshot without necessarily blocking writers. Visibility rules determine which version a transaction sees."
+        },
+        {
+          "id": "read-committed",
+          "filename": "databases-notes.pdf",
+          "page_number": 4,
+          "content": "Read committed isolation prevents dirty reads. In PostgreSQL, each statement normally receives a new snapshot, so consecutive statements may see different committed values."
+        },
+        {
+          "id": "serializable",
+          "filename": "databases-notes.pdf",
+          "page_number": 5,
+          "content": "Serializable isolation requires committed concurrent transactions to have an outcome equivalent to some serial ordering. A serialization conflict can force a transaction to abort and retry."
+        },
+        {
+          "id": "deadlock",
+          "filename": "databases-notes.pdf",
+          "page_number": 6,
+          "content": "A deadlock occurs when transactions wait on locks held by one another in a cycle. A database may abort a victim transaction to break that cycle."
+        },
+        {
+          "id": "btree",
+          "filename": "databases-notes.pdf",
+          "page_number": 7,
+          "content": "A B-tree index maintains ordered keys in a balanced tree. It supports equality lookups, range predicates and ordered scans, unlike a typical hash index."
+        },
+        {
+          "id": "hash-index",
+          "filename": "databases-notes.pdf",
+          "page_number": 8,
+          "content": "A hash index is designed for equality lookup. It does not maintain key order and therefore cannot directly support range predicates or ordered traversal."
+        },
+        {
+          "id": "composite",
+          "filename": "databases-notes.pdf",
+          "page_number": 9,
+          "content": "A multicolumn B-tree index orders entries lexicographically. Equality on leading columns and a range on the next column often narrow the scanned index interval."
+        },
+        {
+          "id": "covering",
+          "filename": "databases-notes.pdf",
+          "page_number": 10,
+          "content": "A covering index includes the columns a query needs, potentially allowing an index-only scan when visibility requirements are satisfied."
+        },
+        {
+          "id": "gin",
+          "filename": "databases-notes.pdf",
+          "page_number": 11,
+          "content": "A generalized inverted index maps individual keys or terms to matching rows. It can accelerate full-text searches and containment queries over supported data types."
+        },
+        {
+          "id": "fts",
+          "filename": "databases-notes.pdf",
+          "page_number": 12,
+          "content": "PostgreSQL full-text search converts documents to tsvector lexemes and queries to tsquery expressions. Matching uses the @@ operator; ranking can score matching documents."
+        },
+        {
+          "id": "vector",
+          "filename": "databases-notes.pdf",
+          "page_number": 13,
+          "content": "Vector similarity search compares numerical embeddings. Cosine similarity measures directional alignment, while cosine distance is one minus that similarity."
+        },
+        {
+          "id": "hnsw",
+          "filename": "databases-notes.pdf",
+          "page_number": 14,
+          "content": "Hierarchical navigable small world indexes use a multilayer proximity graph for approximate nearest-neighbor search. Search breadth trades query time for recall."
+        },
+        {
+          "id": "ivfflat",
+          "filename": "databases-notes.pdf",
+          "page_number": 15,
+          "content": "IVFFlat partitions vectors into lists around centroids. Searching more lists generally improves nearest-neighbor recall but increases query work."
+        },
+        {
+          "id": "normalization",
+          "filename": "databases-notes.pdf",
+          "page_number": 16,
+          "content": "Third normal form reduces redundant data and update anomalies by constraining functional dependencies. Decomposing relations can require additional joins."
+        },
+        {
+          "id": "foreign-key",
+          "filename": "databases-notes.pdf",
+          "page_number": 17,
+          "content": "A foreign key requires a referencing value to match a key in another relation, unless a permitted null applies. It enforces referential integrity."
+        },
+        {
+          "id": "unique",
+          "filename": "databases-notes.pdf",
+          "page_number": 18,
+          "content": "A unique constraint prevents duplicate values for its key columns, subject to the database's null semantics. A primary key additionally requires non-null values."
+        },
+        {
+          "id": "join",
+          "filename": "databases-notes.pdf",
+          "page_number": 19,
+          "content": "An inner join returns combinations satisfying its join predicate. A left outer join also retains unmatched rows from the left relation, filling right-side columns with nulls."
+        },
+        {
+          "id": "query-plan",
+          "filename": "databases-notes.pdf",
+          "page_number": 20,
+          "content": "EXPLAIN displays the optimizer's execution plan and estimated costs. EXPLAIN ANALYZE executes the statement and reports observed timing and row counts."
+        },
+        {
+          "id": "pooling",
+          "filename": "databases-notes.pdf",
+          "page_number": 21,
+          "content": "A connection pool reuses database sessions rather than creating one connection for every request. Bounded pool size limits concurrent connections and acquisition may wait."
+        },
+        {
+          "id": "replication",
+          "filename": "databases-notes.pdf",
+          "page_number": 22,
+          "content": "Streaming replication sends changes from a primary database to replicas. An asynchronous replica may lag behind, so reading it immediately after a write can return older data."
+        },
+        {
+          "id": "partition",
+          "filename": "databases-notes.pdf",
+          "page_number": 23,
+          "content": "Table partitioning divides a logical relation into smaller physical relations. Partition pruning can skip partitions whose bounds exclude the query predicate."
+        },
+        {
+          "id": "optimistic",
+          "filename": "databases-notes.pdf",
+          "page_number": 24,
+          "content": "Optimistic concurrency control detects conflicting updates by comparing a version or expected value before writing. A failed comparison signals that the caller should reload or retry."
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "a01",
+      "course_id": "algorithms",
+      "question": "Which traversal guarantees a minimum number of hops in a graph where every edge costs the same?",
+      "relevant_ids": [
+        "bfs"
+      ]
+    },
+    {
+      "id": "a02",
+      "course_id": "algorithms",
+      "question": "What are the implementation strategy and adjacency-list running time of breadth-first search?",
+      "relevant_ids": [
+        "bfs",
+        "bfs-complexity"
+      ]
+    },
+    {
+      "id": "a03",
+      "course_id": "algorithms",
+      "question": "How can I order dependent tasks so prerequisites precede their dependents?",
+      "relevant_ids": [
+        "topological"
+      ]
+    },
+    {
+      "id": "a04",
+      "course_id": "algorithms",
+      "question": "Which shortest-path approach is appropriate if some directed edges have negative cost, and how can an unbounded solution be detected?",
+      "relevant_ids": [
+        "bellman"
+      ]
+    },
+    {
+      "id": "a05",
+      "course_id": "algorithms",
+      "question": "Which frontier data structure chooses the next closest vertex in Dijkstra?",
+      "relevant_ids": [
+        "dijkstra"
+      ]
+    },
+    {
+      "id": "a06",
+      "course_id": "algorithms",
+      "question": "How does a greedy minimum spanning tree algorithm use a structure that maintains disjoint components?",
+      "relevant_ids": [
+        "kruskal",
+        "union-find"
+      ]
+    },
+    {
+      "id": "a07",
+      "course_id": "algorithms",
+      "question": "Why does repeatedly choosing the smallest pivot make a partition-based sort slow?",
+      "relevant_ids": [
+        "quick-sort"
+      ]
+    },
+    {
+      "id": "a08",
+      "course_id": "algorithms",
+      "question": "How can cumulative totals answer repeated sum queries over arbitrary contiguous ranges?",
+      "relevant_ids": [
+        "prefix"
+      ]
+    },
+    {
+      "id": "a09",
+      "course_id": "algorithms",
+      "question": "Why must a capacity-indexed array be updated backward when an item is available only once?",
+      "relevant_ids": [
+        "knapsack"
+      ]
+    },
+    {
+      "id": "a10",
+      "course_id": "algorithms",
+      "question": "Which data structure supports autocomplete by following a character path?",
+      "relevant_ids": [
+        "trie"
+      ]
+    },
+    {
+      "id": "a11",
+      "course_id": "algorithms",
+      "question": "What is the difference between choosing the next vertex by distance alone and adding an estimate of distance to the goal?",
+      "relevant_ids": [
+        "dijkstra",
+        "astar"
+      ]
+    },
+    {
+      "id": "a12",
+      "course_id": "algorithms",
+      "question": "Which structure can find the next larger element in linear time?",
+      "relevant_ids": [
+        "monotonic"
+      ]
+    },
+    {
+      "id": "d01",
+      "course_id": "databases",
+      "question": "How does a database recover committed modifications when a crash happens before data pages are flushed?",
+      "relevant_ids": [
+        "wal"
+      ]
+    },
+    {
+      "id": "d02",
+      "course_id": "databases",
+      "question": "What allows a reader to see a consistent older version while another transaction modifies a row?",
+      "relevant_ids": [
+        "mvcc"
+      ]
+    },
+    {
+      "id": "d03",
+      "course_id": "databases",
+      "question": "Can two statements in a read committed transaction see different committed data?",
+      "relevant_ids": [
+        "read-committed"
+      ]
+    },
+    {
+      "id": "d04",
+      "course_id": "databases",
+      "question": "What is the condition where each transaction waits for the other transaction to release a resource?",
+      "relevant_ids": [
+        "deadlock"
+      ]
+    },
+    {
+      "id": "d05",
+      "course_id": "databases",
+      "question": "Which index type can support both equality and ordered interval searches, and why is a hash index unsuitable?",
+      "relevant_ids": [
+        "btree",
+        "hash-index"
+      ]
+    },
+    {
+      "id": "d06",
+      "course_id": "databases",
+      "question": "How can a query return values without fetching the underlying heap row, assuming visibility is satisfied?",
+      "relevant_ids": [
+        "covering"
+      ]
+    },
+    {
+      "id": "d07",
+      "course_id": "databases",
+      "question": "How does PostgreSQL represent searchable words and which inverted index can speed up matching?",
+      "relevant_ids": [
+        "fts",
+        "gin"
+      ]
+    },
+    {
+      "id": "d08",
+      "course_id": "databases",
+      "question": "How does changing search breadth in a multilayer approximate-neighbor graph affect speed and quality?",
+      "relevant_ids": [
+        "hnsw"
+      ]
+    },
+    {
+      "id": "d09",
+      "course_id": "databases",
+      "question": "Which constraint ensures a referenced parent record exists?",
+      "relevant_ids": [
+        "foreign-key"
+      ]
+    },
+    {
+      "id": "d10",
+      "course_id": "databases",
+      "question": "What command measures actual execution times and row counts rather than merely displaying estimates?",
+      "relevant_ids": [
+        "query-plan"
+      ]
+    },
+    {
+      "id": "d11",
+      "course_id": "databases",
+      "question": "How can a service avoid opening a fresh database session on every request?",
+      "relevant_ids": [
+        "pooling"
+      ]
+    },
+    {
+      "id": "d12",
+      "course_id": "databases",
+      "question": "Why might an immediate read on a replica fail to show a write that just succeeded on the primary?",
+      "relevant_ids": [
+        "replication"
+      ]
+    }
+  ]
+}
