@@ -14,9 +14,10 @@ import { previewQuestions, previewGrade } from "@/lib/preview-study";
 type Props = {
   courseId: string;
   demo?: boolean;
+  ready?: boolean;
 };
 
-export default function QuizPanel({ courseId, demo = false }: Props) {
+export default function QuizPanel({ courseId, demo = false, ready = true }: Props) {
   const [questions, setQuestions] = useState<QuizQuestion[]>(demo?previewQuestions:[]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState("");
@@ -34,8 +35,8 @@ export default function QuizPanel({ courseId, demo = false }: Props) {
 
     getQuiz(courseId)
       .then(setQuestions)
-      .catch(() => {
-        setError("Could not load quiz questions.");
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : "Could not load quiz questions.");
       })
       .finally(() => {
         setInitialLoading(false);
@@ -130,13 +131,15 @@ export default function QuizPanel({ courseId, demo = false }: Props) {
 
         <button
           onClick={handleGenerate}
-          disabled={loading || initialLoading || submitting}
+          disabled={!ready || loading || initialLoading || submitting}
           className="rounded-md bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating quiz..." : "Generate Quiz"}
         </button>
       </div>
 
+      {!demo && !ready && <p className="text-xs text-[var(--muted)]">Upload a readable PDF before generating study material.</p>}
+      {!demo && ready && <p className="text-xs text-[var(--muted)]">Generation sends course excerpts to Google Gemini. Existing saved material can be reviewed without AI requests.</p>}
       {error && (
         <div className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger)]">
           {error}

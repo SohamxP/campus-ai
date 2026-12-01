@@ -11,9 +11,10 @@ def get_course_chunks(course_id: str, limit: int = 30) -> list[dict]:
                 SELECT
                     page_number,
                     content
-                FROM document_chunks
-                WHERE course_id = %s
-                ORDER BY page_number, chunk_index
+                FROM document_chunks dc
+                WHERE dc.course_id = %s
+                  AND EXISTS (SELECT 1 FROM documents d WHERE d.id = dc.document_id AND d.status = 'ready')
+                ORDER BY dc.page_number, dc.chunk_index, dc.id
                 LIMIT %s
                 """,
                 (course_id, limit),
@@ -34,6 +35,7 @@ def save_flashcards(
     course_id: str,
     flashcards: list[dict],
 ):
+    saved = []
     with get_connection() as conn:
         with conn.cursor() as cur:
             for card in flashcards:
@@ -47,6 +49,7 @@ def save_flashcards(
                         topic
                     )
                     VALUES (%s, %s, %s, %s, %s)
+                    RETURNING id
                     """,
                     (
                         course_id,
@@ -56,8 +59,10 @@ def save_flashcards(
                         card.get("topic"),
                     ),
                 )
+                saved.append({"id": str(cur.fetchone()[0]), **card})
 
         conn.commit()
+    return saved
 
 
 def list_flashcards(course_id: str) -> list[dict]:
@@ -130,7 +135,7 @@ def save_quiz_questions(
 
                 saved.append({
                     "id": str(question_id),
-                    **item,
+                    **{k: v for k, v in item.items() if k not in ("correct_answer", "explanation")},
                 })
 
         conn.commit()
@@ -164,7 +169,6 @@ def list_quiz_questions(course_id: str) -> list[dict]:
             "id": str(row[0]),
             "question": row[1],
             "options": row[2],
-            "explanation": row[3],
             "source_page": row[4],
             "topic": row[5],
         }
@@ -184,7 +188,8 @@ def submit_quiz_answer(
                     course_id,
                     correct_answer,
                     explanation,
-                    topic
+                    topic,
+                    options
                 FROM quiz_questions
                 WHERE id = %s
                 """,
@@ -200,6 +205,8 @@ def submit_quiz_answer(
             correct_answer = row[1]
             explanation = row[2]
             topic = row[3] or "General"
+            if selected_answer not in row[4]:
+                raise ValueError("Invalid answer option")
 
             is_correct = selected_answer == correct_answer
 

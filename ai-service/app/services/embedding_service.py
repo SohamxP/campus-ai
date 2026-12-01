@@ -3,9 +3,10 @@ from openai import OpenAI
 from app.core_config import settings
 
 
-_openai_client = OpenAI(
-    api_key=settings.openai_api_key,
-)
+def _embedding_client():
+    if not settings.openai_api_key:
+        raise ValueError("OpenAI embedding credentials are missing.")
+    return OpenAI(api_key=settings.openai_api_key)
 
 _local_model = None
 
@@ -25,7 +26,7 @@ def _get_local_model():
 
 def create_embedding(text: str) -> list[float]:
     if settings.embedding_provider == "openai":
-        response = _openai_client.embeddings.create(
+        response = _embedding_client().embeddings.create(
             model=settings.openai_embedding_model,
             input=text,
             dimensions=settings.embedding_dimensions,
@@ -33,6 +34,8 @@ def create_embedding(text: str) -> list[float]:
 
         return response.data[0].embedding
 
+    if settings.embedding_provider != "local":
+        raise ValueError("Unknown embedding provider.")
     model = _get_local_model()
 
     embedding = model.encode(
@@ -50,7 +53,7 @@ def create_embeddings(
         return []
 
     if settings.embedding_provider == "openai":
-        response = _openai_client.embeddings.create(
+        response = _embedding_client().embeddings.create(
             model=settings.openai_embedding_model,
             input=texts,
             dimensions=settings.embedding_dimensions,
@@ -66,6 +69,8 @@ def create_embeddings(
             for item in ordered
         ]
 
+    if settings.embedding_provider != "local":
+        raise ValueError("Unknown embedding provider.")
     model = _get_local_model()
 
     embeddings = model.encode(
