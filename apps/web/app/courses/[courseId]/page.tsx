@@ -3,6 +3,10 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { CampusMark } from "@/components/WorkspaceIcon";
+import { ThemeToggle } from "@/components/ThemeProvider";
+import { supabase } from "@/lib/supabase";
+import { recordRecent } from "@/lib/dashboard.mjs";
 
 import FlashcardsPanel from "@/components/FlashcardsPanel";
 import ProgressPanel from "@/components/ProgressPanel";
@@ -70,6 +74,10 @@ export default function CoursePage() {
         ]);
 
       setCourse(courseData);
+      try {
+        const {data:{session}} = await supabase.auth.getSession();
+        if (session) { const key = "campusai-recent:"+session.user.id; const raw = JSON.parse(localStorage.getItem(key)||"[]"); localStorage.setItem(key,JSON.stringify(recordRecent(Array.isArray(raw)?raw:[],courseId))); }
+      } catch { /* recency is best effort only */ }
       setDocuments(documentData);
     } catch {
       setError("Could not load course.");
@@ -139,6 +147,7 @@ export default function CoursePage() {
   async function handleDeleteDocument(
     documentId: string,
   ) {
+    if (!window.confirm("Delete this document and its indexed content?")) return;
     try {
       setError("");
 
@@ -207,45 +216,46 @@ export default function CoursePage() {
   ];
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        <header className="mb-10">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+      <header className="workspace-topbar"><Link href="/" className="flex items-center gap-2 font-semibold text-[var(--foreground)]"><CampusMark/>CampusAI</Link><span className="hidden text-[var(--muted)] sm:inline">/ Course workspace</span><div className="workspace-topbar-right"><ThemeToggle/></div></header>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-9 sm:py-10">
+        <header className="mb-7">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-zinc-500 transition hover:text-white"
+            className="inline-flex items-center gap-2 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"
           >
             ← Back to dashboard
           </Link>
 
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-sm uppercase tracking-[0.2em] text-zinc-500">
-                CampusAI / Course
+              <p className="text-xs text-[var(--muted)]">
+                Course workspace
               </p>
 
-              <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
                 {course?.name || "Loading..."}
               </h1>
 
               {course?.code && (
-                <p className="mt-2 text-zinc-400">
+                <p className="mt-2 text-[var(--muted)]">
                   {course.code}
                 </p>
               )}
             </div>
 
-            <div className="w-fit rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm">
-              <span className="font-medium text-white">
+            <div className="w-fit rounded-md border border-[var(--border)] bg-[var(--panel)] px-4 py-3 text-sm">
+              <span className="font-medium text-[var(--foreground)]">
                 {readyDocumentCount}
               </span>
-              <span className="ml-2 text-zinc-500">
+              <span className="ml-2 text-[var(--muted)]">
                 {readyDocumentCount === 1
                   ? "document"
                   : "documents"}
               </span>
 
               {processingDocumentCount > 0 && (
-                <span className="ml-2 text-amber-400">
+                <span className="ml-2 text-[var(--warning)]">
                   · {processingDocumentCount} processing
                 </span>
               )}
@@ -254,14 +264,14 @@ export default function CoursePage() {
         </header>
 
         {error && (
-          <div className="mb-6 rounded-xl border border-red-900 bg-red-950/40 p-4 text-red-300">
+          <div className="mb-6 rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-[var(--danger)]">
             {error}
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+        <div className="grid gap-5 lg:grid-cols-[310px_minmax(0,1fr)]">
           <aside className="space-y-6">
-            <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+            <section className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-6">
               <h2 className="font-semibold">
                 Course material
               </h2>
@@ -279,14 +289,14 @@ export default function CoursePage() {
                         null,
                     )
                   }
-                  className="block w-full text-sm text-zinc-400"
+                  className="block w-full text-sm text-[var(--muted)]"
                 />
 
                 <button
                   disabled={
                     uploading || !selectedFile
                   }
-                  className="w-full rounded-xl bg-white px-4 py-3 font-medium text-black disabled:opacity-40"
+                  className="w-full rounded-md bg-[var(--brand)] px-4 py-3 font-medium text-[var(--on-brand)] disabled:opacity-40"
                 >
                   {uploading
                     ? "Uploading..."
@@ -296,7 +306,7 @@ export default function CoursePage() {
 
               <div className="mt-7 space-y-3">
                 {documents.length === 0 && (
-                  <p className="text-sm text-zinc-500">
+                  <p className="text-sm text-[var(--muted)]">
                     No documents uploaded yet.
                   </p>
                 )}
@@ -304,7 +314,7 @@ export default function CoursePage() {
                 {documents.map((document) => (
                   <div
                     key={document.id}
-                    className="rounded-xl border border-zinc-800 bg-zinc-950 p-4"
+                    className="rounded-md border border-[var(--border)] bg-[var(--background)] p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -313,19 +323,19 @@ export default function CoursePage() {
                         </p>
 
                         {document.status === "ready" && (
-                          <p className="mt-1 text-xs text-zinc-500">
+                          <p className="mt-1 text-xs text-[var(--muted)]">
                             {document.page_count} pages · ready
                           </p>
                         )}
 
                         {document.status === "processing" && (
-                          <p className="mt-1 text-xs text-amber-400">
+                          <p className="mt-1 text-xs text-[var(--warning)]">
                             Processing...
                           </p>
                         )}
 
                         {document.status === "failed" && (
-                          <p className="mt-1 text-xs text-red-400">
+                          <p className="mt-1 text-xs text-[var(--danger)]">
                             Processing failed
                           </p>
                         )}
@@ -342,7 +352,7 @@ export default function CoursePage() {
                           document.status ===
                           "processing"
                         }
-                        className="shrink-0 text-xs text-zinc-500 transition hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30"
+                        className="shrink-0 text-xs text-[var(--muted)] transition hover:text-[var(--danger)] disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         Delete
                       </button>
@@ -354,17 +364,17 @@ export default function CoursePage() {
           </aside>
 
           <div className="space-y-4">
-            <nav className="flex flex-wrap gap-1 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-1.5 shadow-sm">
+            <nav className="flex flex-wrap gap-1 border-b border-[var(--border)] pb-2">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() =>
                     setActiveTab(tab.id)
                   }
-                  className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+                  className={`rounded-md px-4 py-2 text-sm font-medium transition ${
                     activeTab === tab.id
-                      ? "bg-white text-black shadow-sm"
-                      : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                      : "text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--foreground)]"
                   }`}
                 >
                   {tab.label}
@@ -372,14 +382,14 @@ export default function CoursePage() {
               ))}
             </nav>
 
-            <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+            <section className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-6">
               {activeTab === "ask" && (
                 <>
                   <h2 className="text-xl font-semibold">
                     Ask CampusAI
                   </h2>
 
-                  <p className="mt-2 text-sm text-zinc-400">
+                  <p className="mt-2 text-sm text-[var(--muted)]">
                     Answers are grounded in the documents
                     uploaded to this course.
                   </p>
@@ -395,14 +405,14 @@ export default function CoursePage() {
                           event.target.value,
                         )
                       }
-                      placeholder="Why can't gradient descent be used with the perceptron step function?"
+                      placeholder="Ask a question about your course material…"
                       rows={4}
-                      className="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 outline-none focus:border-zinc-500"
+                      className="w-full resize-none rounded-md border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 outline-none focus:border-[var(--focus)]"
                     />
 
                     <button
                       disabled={asking}
-                      className="mt-3 rounded-xl bg-white px-5 py-3 font-medium text-black disabled:opacity-50"
+                      className="mt-3 rounded-md bg-[var(--brand)] px-5 py-3 font-medium text-[var(--on-brand)] disabled:opacity-50"
                     >
                       {asking
                         ? "Thinking..."
@@ -411,18 +421,18 @@ export default function CoursePage() {
                   </form>
 
                   {answer && (
-                    <div className="mt-8 border-t border-zinc-800 pt-8">
+                    <div className="mt-8 border-t border-[var(--border)] pt-8">
                       <h3 className="font-semibold">
                         Answer
                       </h3>
 
-                      <p className="mt-4 whitespace-pre-wrap leading-7 text-zinc-300">
+                      <p className="mt-4 whitespace-pre-wrap leading-7 text-[var(--foreground)]">
                         {answer}
                       </p>
 
                       {sources.length > 0 && (
                         <div className="mt-8">
-                          <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
+                          <h3 className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">
                             Sources
                           </h3>
 
@@ -436,14 +446,14 @@ export default function CoursePage() {
                                   key={
                                     source.chunk_id
                                   }
-                                  className="rounded-xl border border-zinc-800 bg-zinc-950 p-4"
+                                  className="rounded-md border border-[var(--border)] bg-[var(--background)] p-4"
                                 >
                                   <p className="text-sm">
                                     Source{" "}
                                     {index + 1}
                                   </p>
 
-                                  <p className="mt-1 text-sm text-zinc-400">
+                                  <p className="mt-1 text-sm text-[var(--muted)]">
                                     {
                                       source.filename
                                     }{" "}

@@ -9,6 +9,7 @@ from app.db.course_repository import (
     delete_course,
     get_course,
     list_courses,
+    update_course,
 )
 from app.db.document_repository import list_documents_for_course
 
@@ -40,10 +41,12 @@ def create(
     request: CreateCourseRequest,
     user_id: str = Depends(get_current_user_id),
 ):
+    if not request.name.strip():
+        raise HTTPException(status_code=422, detail="Course name cannot be blank.")
     return create_course(
         user_id=user_id,
         name=request.name.strip(),
-        code=request.code.strip() if request.code else None,
+        code=(request.code or "").strip() or None,
     )
 
 
@@ -107,3 +110,18 @@ def remove(
         "deleted": True,
         "course_id": str(course_id),
     }
+
+
+@router.patch("/{course_id}")
+def edit(
+    course_id: UUID,
+    request: CreateCourseRequest,
+    user_id: str = Depends(get_current_user_id),
+):
+    name = request.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Course name cannot be blank.")
+    updated = update_course(str(course_id), user_id, name, (request.code or "").strip() or None)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Course not found.")
+    return updated

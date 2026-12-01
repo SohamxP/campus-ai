@@ -1,0 +1,14 @@
+# Phase 2 design preview
+
+The preview is an independent Vercel deployment of the feature branch, not the production domain. Open `/design-preview` on the preview deployment to explore the dashboard with explicitly labeled fictional data, without signing in or mutating the production database. This route is disabled on production and is also available in local development.
+
+- Explore course cards, list mode, name/code search, sorting, recent courses, light/dark themes and course creation/edit/delete dialogs. Sample changes are in memory only.
+- For a real signed-in workspace, open `/` on the preview deployment and use an existing account. Preview requests use restricted same-origin rewrites to the configured HTTPS study API because the backend permits the production origin rather than arbitrary Vercel preview domains. This connects to real data: do not create or delete real courses simply to test the design.
+- The new course rename endpoint is included in this branch and has an ownership-constrained UPDATE. Real rename will work only after the updated Python backend is deployed; the isolated design preview allows testing the complete edit interaction now.
+- Existing course documents, question answering, flashcards, quizzes and progress remain available through their existing endpoints. The preview proxy may be subject to hosting upload or execution limits; use the production origin for large uploads until verified.
+- Auth email redirects on the preview origin require an explicit Supabase allowlist entry. Do not add broad wildcard redirects; use an existing login or the sample preview for design review.
+- Real course totals come from the authenticated course list, document lists and quiz mastery responses. Unknown metrics display a dash, never a fake zero. Recent courses are per-account, per-browser history.
+- No schema migration or new dependency is required. Course deletion uses the existing endpoint and requires an explicit confirmation dialog.
+
+## Test before merge
+Run the existing web build and regression tests, backend tests, and verify the layout at mobile and desktop widths, both themes, keyboard dialog controls, real login and course listing. Verify rename authorization against the deployed backend before production release.

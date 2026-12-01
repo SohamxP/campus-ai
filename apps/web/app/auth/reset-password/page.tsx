@@ -61,15 +61,15 @@ export default function ResetPasswordPage() {
   }
 
   return <AuthShell title="Choose a new password" description="Set a unique password for your CampusAI account.">
-    {status === "checking" && <p role="status" className="mt-6 text-zinc-300">Checking recovery link…</p>}
-    {status === "invalid" && <p role="alert" className="mt-6 text-sm text-red-300">This recovery link is invalid or expired. Return to sign in and request a new password reset email.</p>}
-    {status === "done" && <p role="status" className="mt-6 text-sm text-emerald-300">Your password has been updated. You can now sign in with the new password.</p>}
+    {status === "checking" && <p role="status" className="mt-6 text-[var(--foreground)]">Checking recovery link…</p>}
+    {status === "invalid" && <p role="alert" className="mt-6 text-sm text-[var(--danger)]">This recovery link is invalid or expired. Return to sign in and request a new password reset email.</p>}
+    {status === "done" && <p role="status" className="mt-6 text-sm text-[var(--success)]">Your password has been updated. You can now sign in with the new password.</p>}
     {status === "ready" && <form onSubmit={handleSubmit} className="mt-6 space-y-4" aria-busy={loading}>
-      <p className="break-all text-sm text-zinc-300">Resetting password for {email}</p>
+      <p className="break-all text-sm text-[var(--foreground)]">Resetting password for {email}</p>
       <AuthPassword id="new-password" label="New password" value={password} onChange={setPassword} isNew disabled={loading} />
-      <p className="text-xs text-zinc-400">Use at least 12 characters.</p>
+      <p className="text-xs text-[var(--muted)]">Use at least 12 characters.</p>
       <AuthPassword id="confirm-password" label="Confirm password" value={confirmation} onChange={setConfirmation} isNew disabled={loading} />
-      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
       <button disabled={loading} className={authButton}>{loading ? "Updating…" : "Update password"}</button>
     </form>}
     {!loading && <div className="mt-6"><Link href="/auth" className={authLink}>Back to CampusAI</Link></div>}

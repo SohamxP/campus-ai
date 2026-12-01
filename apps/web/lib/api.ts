@@ -1,8 +1,8 @@
 import { supabase } from "@/lib/supabase";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_AI_API_URL ||
-  "http://127.0.0.1:8001";
+const API_URL = process.env.NEXT_PUBLIC_CAMPUS_PREVIEW === "true"
+  ? "/preview-api"
+  : process.env.NEXT_PUBLIC_AI_API_URL || "http://127.0.0.1:8001";
 
 async function authHeaders(): Promise<Record<string, string>> {
   const {
@@ -67,6 +67,28 @@ export async function createCourse(
   }
 
   return response.json();
+}
+
+export async function listCourses(): Promise<Course[]> {
+  const response = await fetch(`${API_URL}/courses`, { cache: "no-store", headers: await authHeaders() });
+  if (!response.ok) throw new Error("Could not load your courses.");
+  const data = await response.json();
+  return data.courses;
+}
+
+export async function updateCourse(courseId: string, name: string, code: string): Promise<Course> {
+  const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json", ...await authHeaders() },
+    body: JSON.stringify({ name, code: code || null }),
+  });
+  if (response.status === 405) throw new Error("Course editing requires the updated backend. It is not deployed yet.");
+  if (!response.ok) throw new Error("Could not save course changes.");
+  return response.json();
+}
+
+export async function removeCourse(courseId: string): Promise<void> {
+  const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}`, {method: "DELETE", headers: await authHeaders()});
+  if (!response.ok) throw new Error("Could not delete this course.");
 }
 
 export async function getCourse(

@@ -90,16 +90,16 @@ export default function AuthPage() {
   return <AuthShell title={copy[mode].title} description={copy[mode].description}>
     <form onSubmit={handleSubmit} className="mt-8 space-y-4" aria-busy={loading}>
       <div>
-        <label htmlFor="email" className="mb-2 block text-sm text-zinc-300">Email</label>
+        <label htmlFor="email" className="mb-2 block text-sm text-[var(--foreground)]">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={loading} className={authInput} />
       </div>
       {(mode === "login" || mode === "signup") && <AuthPassword key={mode} id="password" label="Password" value={password} onChange={setPassword} isNew={mode === "signup"} disabled={loading} />}
       {mode === "signup" && <>
-        <p className="text-xs text-zinc-400">Use at least 12 characters. A unique passphrase works well.</p>
+        <p className="text-xs text-[var(--muted)]">Use at least 12 characters. A unique passphrase works well.</p>
         <AuthPassword id="confirmation" label="Confirm password" value={confirmation} onChange={setConfirmation} isNew disabled={loading} />
       </>}
-      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-      {message && <p role="status" className="text-sm text-emerald-300">{message}</p>}
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+      {message && <p role="status" className="text-sm text-[var(--success)]">{message}</p>}
       <button disabled={loading || (emailAction && remaining > 0)} className={authButton}>{loading ? "Please wait…" : emailAction && remaining > 0 ? `Try again in ${remaining}s` : copy[mode].action}</button>
     </form>
     <div className="mt-6 flex flex-col items-start gap-3">
