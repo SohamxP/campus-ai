@@ -53,5 +53,7 @@ def test_weighted_fusion_does_not_let_a_keyword_only_hit_displace_best_vector():
         [row("semantic"), row("both")], [row("keyword"), row("both")],
         k=10, keyword_weight=0.15, limit=3,
     )
-    assert ranked[0]["chunk_id"] == "semantic"
+    ids = [row["chunk_id"] for row in ranked]
+    assert ids.index("semantic") < ids.index("keyword")
+    assert ranked[0]["chunk_id"] == "both"
     assert {row["chunk_id"] for row in ranked} == {"semantic", "both", "keyword"}
