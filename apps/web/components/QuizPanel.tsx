@@ -5,6 +5,8 @@ import {
   QuizAnswerResult,
   QuizQuestion,
   generateQuiz,
+  generateAdaptiveQuiz,
+  type AdaptivePlan,
   getQuiz,
   submitQuizAnswer,
 } from "@/lib/api";
@@ -27,6 +29,7 @@ export default function QuizPanel({ courseId, demo = false, ready = true }: Prop
   const [initialLoading, setInitialLoading] = useState(!demo);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [plan, setPlan] = useState<AdaptivePlan | null>(null);
 
   useEffect(() => {
     if (demo) return;
@@ -43,12 +46,20 @@ export default function QuizPanel({ courseId, demo = false, ready = true }: Prop
       });
   }, [courseId, demo]);
 
-  async function handleGenerate() {
+  async function handleGenerate(adaptive = false) {
     setLoading(true);
     setError("");
 
     try {
-      const data = demo ? previewQuestions : await generateQuiz(courseId, 5);
+      let data: QuizQuestion[];
+      if (adaptive && !demo) {
+        const response = await generateAdaptiveQuiz(courseId, 5);
+        data = response.questions;
+        setPlan(response.plan);
+      } else {
+        data = demo ? previewQuestions : await generateQuiz(courseId, 5);
+        setPlan(null);
+      }
       setQuestions(data);
       setIndex(0);
       setSelected("");
@@ -129,15 +140,29 @@ export default function QuizPanel({ courseId, demo = false, ready = true }: Prop
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2">
         <button
-          onClick={handleGenerate}
+          onClick={() => void handleGenerate(false)}
           disabled={!ready || loading || initialLoading || submitting}
           className="rounded-md bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating quiz..." : "Generate Quiz"}
         </button>
+        {!demo && <button type="button" onClick={() => void handleGenerate(true)}
+          disabled={!ready || loading || initialLoading || submitting}
+          className="rounded-md border border-[var(--border-strong)] px-4 py-2.5 text-sm font-medium hover:bg-[var(--hover)] disabled:opacity-50">
+          Generate Adaptive Quiz
+        </button>}
+        </div>
       </div>
 
+      {plan && <div className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-4 text-sm" aria-live="polite">
+        <p className="font-medium">{plan.focus.length ? "Personalized practice" : "General practice"}</p>
+        {plan.focus.length ? <><p className="mt-1 text-xs text-[var(--muted)]">Based on your first attempts and recent study history. Difficulty is a generation target.</p>
+          <ul className="mt-2 space-y-1">{plan.focus.map(item => <li key={item.topic}>{item.count} · {item.topic} ({item.difficulty})</li>)}</ul>
+          {plan.general_count > 0 && <p className="mt-1">{plan.general_count} general practice</p>}</>
+          : <p className="mt-1 text-[var(--muted)]">Not enough distinct attempts or matching source material yet. This quiz covers general material.</p>}
+      </div>}
       {!demo && !ready && <p className="text-xs text-[var(--muted)]">Upload a readable PDF before generating study material.</p>}
       {!demo && ready && <p className="text-xs text-[var(--muted)]">Generation sends course excerpts to Google Gemini. Existing saved material can be reviewed without AI requests.</p>}
       {error && (

@@ -66,6 +66,9 @@ jobs:
       - name: Verify pool transactions and automatic topics on isolated PostgreSQL
         run: python -m evaluation.phase3.check_pool
 
+      - name: Verify adaptive history and focused retrieval on isolated PostgreSQL
+        run: python -m evaluation.phase3.check_adaptive
+
       - name: Benchmark real retrieval on isolated pgvector
         run: python -m evaluation.phase3.run --repeats 2 --report benchmark-report.json
 

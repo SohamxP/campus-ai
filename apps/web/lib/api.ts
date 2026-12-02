@@ -385,3 +385,32 @@ export async function getMastery(
   const data = await response.json();
   return data.mastery;
 }
+
+
+export type AdaptiveFocus = { topic: string; count: number; difficulty: "fundamentals" | "conceptual" | "application" };
+export type AdaptivePlan = { focus: AdaptiveFocus[]; general_count: number };
+export type TopicRecommendation = {
+  topic: string; distinct_questions: number; estimated_mastery: number;
+  level: "insufficient_evidence" | "needs_practice" | "developing" | "strong";
+  difficulty: string; review_due: boolean; review_in_days: number; priority: number;
+};
+export type StudyPlan = { topics: TopicRecommendation[]; next_quiz: AdaptivePlan };
+
+export async function getStudyPlan(courseId: string): Promise<StudyPlan> {
+  const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}/study-plan`, {
+    cache: "no-store", headers: await authHeaders(),
+  });
+  if (!response.ok) return studyError(response, "Could not load personalized study plan");
+  return response.json();
+}
+
+export async function generateAdaptiveQuiz(courseId: string, count = 5): Promise<{
+  questions: QuizQuestion[]; plan: AdaptivePlan; personalized: boolean;
+}> {
+  const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}/quiz/adaptive`, {
+    method: "POST", headers: { "Content-Type": "application/json", ...await authHeaders() },
+    body: JSON.stringify({ count }),
+  });
+  if (!response.ok) return studyError(response, "Adaptive quiz generation failed");
+  return response.json();
+}
