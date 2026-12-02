@@ -78,6 +78,7 @@ def run(repeats: int):
     id_to_label = {fixture_uuid(chunk["id"]): chunk["id"] for _, chunk in chunks}
     course_labels = {c["course_id"]: {chunk["id"] for chunk in c["chunks"]} for c in data["courses"]}
     rows = {name: [] for name in METHODS}
+    conversation_results = []
     with psycopg.connect(DSN, autocommit=True, connect_timeout=5) as conn:
         # Only a disposable DB with the exact benchmark identity is accepted.
         identity = conn.execute("SELECT current_database(), current_user").fetchone()
@@ -85,7 +86,7 @@ def run(repeats: int):
             raise RuntimeError("Refusing to touch a non-benchmark database")
         conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
         register_vector(conn)
-        conn.execute("CREATE TEMP TABLE documents (id uuid PRIMARY KEY, filename text NOT NULL)")
+        conn.execute("CREATE TEMP TABLE documents (id uuid PRIMARY KEY, filename text NOT NULL, course_id uuid NOT NULL, status text NOT NULL)")
         conn.execute("""CREATE TEMP TABLE document_chunks (
             id uuid PRIMARY KEY, document_id uuid NOT NULL, course_id uuid NOT NULL,
             page_number int NOT NULL, chunk_index int NOT NULL, content text NOT NULL,
@@ -93,11 +94,24 @@ def run(repeats: int):
         )""")
         for (course_id, chunk), vector in zip(chunks, embeddings):
             document_id = fixture_uuid(course_id + "/" + chunk["filename"])
-            conn.execute("INSERT INTO documents VALUES (%s, %s) ON CONFLICT DO NOTHING",
-                         (document_id, chunk["filename"]))
+            conn.execute("INSERT INTO documents VALUES (%s, %s, %s, 'ready') ON CONFLICT DO NOTHING",
+                         (document_id, chunk["filename"], fixture_uuid(course_id)))
             conn.execute("INSERT INTO document_chunks VALUES (%s,%s,%s,%s,%s,%s,%s)",
                          (fixture_uuid(chunk["id"]), document_id, fixture_uuid(course_id),
                           chunk["page_number"], 0, chunk["content"], np.asarray(vector, dtype=np.float32)))
+        # Decoys share the first chunk's text and embedding, but are ineligible.
+        first_course, first_chunk = chunks[0]
+        first_vector = np.asarray(embeddings[0], dtype=np.float32)
+        for label, document_course, status in (
+            ("processing-decoy", first_course, "processing"),
+            ("mismatched-course-decoy", data["courses"][1]["course_id"], "ready"),
+        ):
+            doc_id = fixture_uuid(label + "-doc")
+            conn.execute("INSERT INTO documents VALUES (%s,%s,%s,%s)",
+                         (doc_id,label,fixture_uuid(document_course),status))
+            conn.execute("INSERT INTO document_chunks VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                         (fixture_uuid(label),doc_id,fixture_uuid(first_course),1,0,
+                          first_chunk["content"],first_vector))
         conn.execute("ANALYZE document_chunks")
         db_version = conn.execute("SELECT version()").fetchone()[0]
         vector_version = conn.execute("SELECT extversion FROM pg_extension WHERE extname='vector'").fetchone()[0]
@@ -122,6 +136,11 @@ def run(repeats: int):
                                                         candidate_limit=10 if method == "reranked_10" else 20)
 
         with patch.object(repository, "get_connection", local_connection):
+            eligible = repository.retrieve_vector_chunks(fixture_uuid(first_course), embeddings[0], limit=100)
+            assert {row["chunk_id"] for row in eligible} <= set(id_to_label)
+            eligible = repository.retrieve_keyword_chunks(fixture_uuid(first_course), first_chunk["content"], limit=100)
+            assert {row["chunk_id"] for row in eligible} <= set(id_to_label)
+            print("Ready-document and document/course consistency checks passed.")
             # Exclude model load and one warm-up retrieval per method from latency.
             warm = data["queries"][0]
             warm_vector = embedding_service.create_embedding(warm["question"])
@@ -156,12 +175,40 @@ def run(repeats: int):
                 for method in METHODS:
                     rows[method].append(measurements[method])
 
+
+            # Same-run synthetic follow-up comparison, using the actual context builder and retriever.
+            from app.services.conversation_service import ConversationTurn, build_context
+            cases = [
+                ("algorithms", "What is breadth-first search (BFS)?", "What is its running time?", ["bfs-complexity"]),
+                ("algorithms", "Explain Dijkstra's algorithm.", "Which data structure does it use?", ["dijkstra"]),
+                ("algorithms", "What is quicksort?", "Why can it be slow?", ["quick-sort"]),
+                ("databases", "Explain write-ahead logging.", "How does it help after a crash?", ["wal"]),
+                ("databases", "Explain multiversion concurrency control.", "How does it avoid blocking?", ["mvcc"]),
+                ("databases", "What is a B-tree index?", "Can it support range searches?", ["btree"]),
+            ]
+            for course, anchor, question, relevant in cases:
+                prior = [ConversationTurn(question=anchor, answer="")]
+                contextual, _, mode = build_context(question, prior)
+                assert mode == "followup"
+                item = {"course_id":course, "question":question}
+                result = {"course_id":course,"anchor":anchor,"question":question,"relevant_ids":relevant}
+                for name, text in (("standalone",question),("contextual",contextual)):
+                    start = perf_counter()
+                    vector = embedding_service.create_embedding(text)
+                    hits = retrieve("reranked_10", {**item,"question":text}, vector)
+                    labels = [id_to_label[hit["chunk_id"]] for hit in hits]
+                    assert set(labels) <= course_labels[course]
+                    result[name] = {"ranked_ids":labels, "recall@5":score_ranking(labels,set(relevant),5)["recall"],
+                                    "elapsed_ms":(perf_counter()-start)*1000}
+                conversation_results.append(result)
+
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         commit = "unavailable"
     report = {
-        "schema_version": 2,
+        "schema_version": 3,
+        "conversation": conversation_results,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "git_commit": commit,
         "corpus_version": data["version"], "corpus_sha256": checksum,
@@ -206,6 +253,9 @@ def main():
     if baseline["reranked_10"]["recall@5"] + 1e-9 < baseline["hybrid_reranked"]["recall@5"]:
         raise SystemExit("Regression gate: compact reranking reduced Recall@5")
     print("Phase 4 retrieval regression gates passed, including compact reranking.")
+    for mode in ("standalone","contextual"):
+        values = [row[mode]["recall@5"] for row in report["conversation"]]
+        print(f"Conversation {mode}: Recall@5={sum(values)/len(values):.3f} on {len(values)} synthetic follow-ups")
 
 
 if __name__ == "__main__":
