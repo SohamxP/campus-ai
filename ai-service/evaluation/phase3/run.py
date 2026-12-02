@@ -119,7 +119,7 @@ def run(repeats: int):
                                                          relaxed_keyword=method == "hybrid")
             return repository.retrieve_reranked_chunks(course_id, question, vector, limit=5,
                                                         relaxed_keyword=method != "reranked_legacy",
-                                                        candidate_limit=10 if method == "reranked_10" else None)
+                                                        candidate_limit=10 if method == "reranked_10" else 20)
 
         with patch.object(repository, "get_connection", local_connection):
             # Exclude model load and one warm-up retrieval per method from latency.
@@ -203,7 +203,9 @@ def main():
     for new, old in (("hybrid", "hybrid_legacy"), ("hybrid_reranked", "reranked_legacy")):
         if baseline[new]["recall@5"] + 1e-9 < baseline[old]["recall@5"]:
             raise SystemExit(f"Regression gate: {new} reduced Recall@5 against {old}")
-    print("Phase 4 retrieval regression gates passed.")
+    if baseline["reranked_10"]["recall@5"] + 1e-9 < baseline["hybrid_reranked"]["recall@5"]:
+        raise SystemExit("Regression gate: compact reranking reduced Recall@5")
+    print("Phase 4 retrieval regression gates passed, including compact reranking.")
 
 
 if __name__ == "__main__":
