@@ -69,3 +69,43 @@ def build_context(question, history, mode="auto"):
         context.append({"question":q,"answer":a})
         budget -= len(q) + len(a) + 40
     return search, list(reversed(context)), selected
+
+
+def select_saved_history(question, saved_turns):
+    """Choose anchor, latest turn and lexically related earlier turn from active thread."""
+    if not saved_turns:
+        return []
+    root = next((i for i in range(len(saved_turns)-1,-1,-1)
+                 if saved_turns[i]["context_mode"] == "standalone"),0)
+    thread = saved_turns[root:]
+    if len(thread) > MAX_TURNS:
+        def terms(text):
+            return set(re.findall(r"[a-z0-9_]+",text.casefold())) - {
+                "what","which","where","why","how","does","can","the","and","this","that","its","with","about","from","for","are","was","you","explain"}
+        query = terms(question)
+        middle = max(range(1,len(thread)-1),
+                     key=lambda i:(len(query & terms(thread[i]["question"])),i))
+        thread = [thread[0],thread[middle],thread[-1]]
+    return [ConversationTurn(question=t["question"][:2000],answer=t["answer"][:1500],
+                             mode=t["context_mode"]) for t in thread]
+
+
+CITATION = re.compile(r"\[\s*source\s+([^\]\r\n]{1,40})\]",re.IGNORECASE)
+
+
+def validate_citations(answer, source_count):
+    """Check marker references only; this does not establish factual entailment."""
+    cited = set()
+    invalid = False
+    def replace(match):
+        nonlocal invalid
+        raw = match.group(1).strip()
+        if raw.isascii() and raw.isdecimal() and 1 <= int(raw) <= source_count:
+            number = int(raw)
+            cited.add(number)
+            return f"[Source {number}]"
+        invalid = True
+        return "[unverified citation]"
+    cleaned = CITATION.sub(replace,answer)
+    status = "invalid_markers" if invalid else "references_valid" if cited else "no_citations"
+    return {"answer":cleaned,"citation_status":status,"cited_source_numbers":sorted(cited)}

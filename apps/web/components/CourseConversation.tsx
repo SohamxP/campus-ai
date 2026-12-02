@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,type FormEvent} from "react";
-import {askConversation,type ConversationReply,type ConversationTurn} from "@/lib/api";
+import {askConversation,listSavedChats,createSavedChat,loadSavedChat,deleteSavedChat,type SavedChat,type ConversationReply,type ConversationTurn} from "@/lib/api";
 import {supabase} from "@/lib/supabase";
 import {previewPrompt,previewAnswer,previewSources} from "@/lib/preview-study";
 import WorkspaceIcon from "./WorkspaceIcon";
@@ -11,6 +11,9 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
   const [mode,setMode]=useState<"auto"|"standalone"|"followup">("auto");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [saved,setSaved]=useState<SavedChat|null>(null);
+  const [savedList,setSavedList]=useState<SavedChat[]>([]);
+  const [showSaved,setShowSaved]=useState(false);
   const owner=useRef<string|null>(null);
   const pending=useRef(false);
   const epoch=useRef(0);
@@ -21,18 +24,45 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
       const next=session?.user.id||null;
       if(owner.current!==next){
-        owner.current=next;epoch.current++;pending.current=false;setTurns([]);setQuestion("");setBusy(false);setError("");setMode("auto");
+        owner.current=next;epoch.current++;pending.current=false;setTurns([]);setQuestion("");setBusy(false);setError("");setMode("auto");setSaved(null);setSavedList([]);setShowSaved(false);
       }
     });
     return ()=>{active.current=false;epoch.current++;subscription.unsubscribe();};
   },[demo,courseId]);
   function reset(){
-    epoch.current++;pending.current=false;setBusy(false);setTurns([]);setQuestion(demo?previewPrompt:"");setError("");setMode("auto");
+    epoch.current++;pending.current=false;setBusy(false);setTurns([]);setQuestion(demo?previewPrompt:"");setError("");setMode("auto");setSaved(null);
+  }
+  async function manage(action:"list"|"create"|"load"|"delete",id?:string){
+    if(!owner.current||pending.current)return;
+    if(action==="create"&&turns.length&&!window.confirm("Start a new saved chat? This does not save the current temporary chat."))return;
+    if(action==="load"&&turns.length&&!saved&&!window.confirm("Replace the current temporary chat?"))return;
+    if(action==="delete"&&!window.confirm("Permanently delete this saved chat?"))return;
+    const who=owner.current,current=epoch.current;
+    const valid=()=>active.current&&epoch.current===current;
+    pending.current=true;setBusy(true);setError("");
+    try{
+      if(action==="create"){
+        const chat=await createSavedChat(courseId,who);
+        if(valid()){setSaved(chat);setTurns([]);setQuestion("");setMode("auto");setShowSaved(false);}
+      }else if(action==="load"&&id){
+        const chat=await loadSavedChat(courseId,who,id);
+        if(valid()){setSaved(chat);setTurns(chat.turns);setQuestion("");setMode("auto");setShowSaved(false);}
+      }else if(action==="delete"&&id){
+        await deleteSavedChat(courseId,who,id);
+        if(valid()&&saved?.id===id){setSaved(null);setTurns([]);setQuestion("");setMode("auto");}
+        const data=await listSavedChats(courseId,who);
+        if(valid())setSavedList(data.conversations);
+      }else{
+        const data=await listSavedChats(courseId,who);
+        if(valid()){setSavedList(data.conversations);setShowSaved(true);}
+      }
+    }catch(e){if(valid())setError(e instanceof Error?e.message:"Saved conversation unavailable.");}
+    finally{if(valid()){pending.current=false;setBusy(false);}}
   }
   async function submit(event:FormEvent){
     event.preventDefault();
     const text=question.trim();
-    if(!text||!ready||pending.current)return;
+    if(!text||!ready||pending.current||saved?.revision===50)return;
     if(!demo&&!owner.current){setError("Sign in to start a conversation.");return;}
     pending.current=true;setBusy(true);setError("");
     const current=epoch.current;
@@ -43,9 +73,9 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
       const recent=thread.length>3?[thread[0],...thread.slice(-2)]:thread;
       const history:ConversationTurn[]=recent.map(t=>({question:t.question,answer:t.answer,mode:t.context_mode}));
       const reply:ConversationReply=demo?{question:text,answer:previewAnswer,sources:previewSources,context_mode:"standalone",context_turns:0}
-        :await askConversation(courseId,text,history,mode,owner.current!);
+        :await askConversation(courseId,text,history,mode,owner.current!,saved??undefined);
       if(active.current&&epoch.current===current){
-        setTurns(old=>[...old,reply].slice(-20));if(!demo)setQuestion("");setMode("auto");
+        setTurns(old=>[...old,reply].slice(saved?-50:-20));if(reply.conversation)setSaved(reply.conversation);if(!demo)setQuestion("");setMode("auto");
       }
     }catch(e){if(active.current&&epoch.current===current)setError(e instanceof Error?e.message:"Could not generate an answer.");}
     finally{if(active.current&&epoch.current===current){pending.current=false;setBusy(false);}}
@@ -55,12 +85,23 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
       <div><h2 className="font-semibold">Ask CampusAI</h2><p className="mt-1 text-sm text-[var(--muted)]">{demo?"Fixed example, no live AI requests.":"Ask questions and follow up on your course material."}</p></div>
       {!demo&&<button type="button" className="workspace-secondary" onClick={reset} disabled={busy}>New chat</button>}
     </div>
-    {!demo&&<p className="text-xs leading-5 text-[var(--muted)]">Recent questions and answers may be sent with course excerpts to Google Gemini. Free-tier content may be used to improve Google products. Avoid confidential material. Chat history is kept only while this course is open.</p>}
+    {!demo&&<p className="text-xs leading-5 text-[var(--muted)]">Recent questions and answers may be sent with course excerpts to Google Gemini. Free-tier content may be used to improve Google products. Avoid confidential material. Temporary chats stay in memory. Saved chats are opt-in and persist across devices until deleted. Deleting a document does not delete past saved answers.</p>}
+    {!demo&&<div className="space-y-2 rounded-md border border-[var(--border)] p-3">
+      <p className="text-xs text-[var(--muted)]">{saved?"Saved chat · "+saved.revision+"/50 turns":"Temporary chat · not stored in the database"}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={busy} className="workspace-secondary" onClick={()=>void manage("create")}>Start saved chat</button>
+        <button type="button" disabled={busy} className="workspace-secondary" onClick={()=>showSaved?setShowSaved(false):void manage("list")}>{showSaved?"Hide saved chats":"Saved chats"}</button>
+      </div>
+      {showSaved&&<div className="space-y-2">{savedList.length===0?<p className="text-xs text-[var(--muted)]">No saved chats yet.</p>:savedList.map(chat=><div key={chat.id} className="flex items-center justify-between gap-2"><button type="button" disabled={busy} onClick={()=>void manage("load",chat.id)} className="break-words text-left text-sm underline">{chat.title}</button><button type="button" disabled={busy} onClick={()=>void manage("delete",chat.id)} className="workspace-secondary">Delete</button></div>)}</div>}
+      {saved?.revision===50&&<p className="text-xs">This chat is full. Start a new chat to continue.</p>}
+    </div>}
     <div className="space-y-5" aria-live="polite">{turns.map((turn,i)=><article key={i} className="space-y-3 border-t border-[var(--border)] pt-4">
       <div className="rounded-md bg-[var(--subtle)] p-3"><p className="text-xs font-medium text-[var(--muted)]">You</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{turn.question}</p></div>
       <div><p className="text-xs font-medium text-[var(--muted)]">CampusAI{turn.context_mode==="followup"?" · Follow-up":""}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7">{turn.answer}</p></div>
-      {turn.sources.length>0&&<details className="rounded-md border border-[var(--border)] p-3"><summary className="cursor-pointer text-xs font-medium">Sources · {turn.sources.length}</summary>
-      {turn.sources.map((source,j)=><div key={source.chunk_id} className="index-source-row"><span className="index-source-number">{j+1}</span><div className="min-w-0"><p className="break-words text-sm">{source.filename}</p><p className="text-xs text-[var(--muted)]">Page {source.page_number}</p></div></div>)}</details>}
+      {turn.citation_status==="invalid_markers"&&<p className="text-xs text-[var(--danger)]">Some source references were invalid. Check the material before relying on this answer.</p>}
+      {turn.citation_status==="no_citations"&&turn.sources.length>0&&<p className="text-xs text-[var(--muted)]">No numbered citations were provided. Retrieved material is listed below.</p>}
+      {turn.sources.length>0&&<details className="rounded-md border border-[var(--border)] p-3"><summary className="cursor-pointer text-xs font-medium">{saved?"Historical sources":"Retrieved sources"} · {turn.sources.length}</summary>
+      {turn.sources.map((source,j)=><div key={source.chunk_id} className="index-source-row"><span className="index-source-number">{j+1}</span><div className="min-w-0"><p className="break-words text-sm">{source.filename}</p><p className="text-xs text-[var(--muted)]">Page {source.page_number}{turn.cited_source_numbers?.includes(j+1)?" · Cited":""}</p></div></div>)}</details>}
     </article>)}</div>
     {error&&<p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
     <form onSubmit={submit} className="space-y-3">
@@ -68,7 +109,7 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
       <textarea id="conversation-question" value={question} readOnly={demo} disabled={busy} maxLength={2000} onChange={e=>setQuestion(e.target.value)} placeholder={turns.length?"Ask a follow-up or a new question…":"Ask about your course material…"} rows={3} className="w-full resize-y rounded-md border border-[var(--border-strong)] bg-[var(--panel)] p-3 text-sm outline-none focus:border-[var(--focus)]"/>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!demo&&turns.length>0?<label className="text-xs text-[var(--muted)]">Context <select value={mode} disabled={busy} onChange={e=>setMode(e.target.value as typeof mode)} className="rounded border border-[var(--border)] bg-[var(--panel)] p-1"><option value="auto">Automatic</option><option value="followup">Follow-up</option><option value="standalone">New topic</option></select></label>:<span className="text-xs text-[var(--muted)]">{ready?"Course sources":"Upload a ready document first."}</span>}
-        <button className="workspace-primary" disabled={!ready||!question.trim()||busy}>{busy?"Generating…":demo?"Show sample answer":"Ask CampusAI"}<WorkspaceIcon name="arrow" width={15} height={15}/></button>
+        <button className="workspace-primary" disabled={!ready||!question.trim()||busy||saved?.revision===50}>{busy?"Generating…":demo?"Show sample answer":"Ask CampusAI"}<WorkspaceIcon name="arrow" width={15} height={15}/></button>
       </div>
     </form>
   </div>;

@@ -437,16 +437,32 @@ export async function rateFlashcard(courseId: string, card: DueFlashcard, rating
 
 
 export type ConversationTurn = {question:string; answer:string; mode:"standalone"|"followup"};
-export type ConversationReply = {question:string;answer:string;sources:Source[];context_mode:"standalone"|"followup";context_turns:number};
-export async function askConversation(courseId:string, question:string, history:ConversationTurn[], mode:"auto"|"standalone"|"followup", ownerId:string):Promise<ConversationReply> {
+export type SavedChat = {id:string;title:string;revision:number;updated_at:string};
+export type ConversationReply = {question:string;answer:string;sources:Source[];context_mode:"standalone"|"followup";context_turns:number;citation_status?:"invalid_markers"|"references_valid"|"no_citations";cited_source_numbers?:number[];conversation?:SavedChat};
+export async function askConversation(courseId:string, question:string, history:ConversationTurn[], mode:"auto"|"standalone"|"followup", ownerId:string, saved?:SavedChat):Promise<ConversationReply> {
   const {data:{session}}=await supabase.auth.getSession();
   if(!session||session.user.id!==ownerId) throw new Error("Your session changed. Sign in again.");
   const response=await fetch(`${API_URL}/query/conversation`,{
     method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${session.access_token}`},
-    body:JSON.stringify({course_id:courseId,question,limit:5,mode,history:history.slice(-3).map(turn=>({
+    body:JSON.stringify({course_id:courseId,question,limit:5,mode,...(saved?{conversation_id:saved.id,expected_revision:saved.revision}:{history:history.slice(-3).map(turn=>({
       question:turn.question.slice(0,2000),answer:turn.answer.slice(0,1500),mode:turn.mode,
-    }))}),
+    }))})}),
   });
   if(!response.ok)return studyError(response,"Could not generate conversation answer");
   return response.json();
 }
+
+
+async function savedChatRequest<T>(courseId:string,ownerId:string,method:string,id?:string):Promise<T> {
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session||session.user.id!==ownerId)throw new Error("Your session changed. Sign in again.");
+  const response=await fetch(`${API_URL}/query/courses/${encodeURIComponent(courseId)}/conversations${id?"/"+encodeURIComponent(id):""}`,{
+    method,cache:"no-store",headers:{Authorization:`Bearer ${session.access_token}`},
+  });
+  if(!response.ok)return studyError(response,"Saved conversations unavailable");
+  return response.json();
+}
+export const listSavedChats=(courseId:string,ownerId:string)=>savedChatRequest<{conversations:SavedChat[]}>(courseId,ownerId,"GET");
+export const createSavedChat=(courseId:string,ownerId:string)=>savedChatRequest<SavedChat>(courseId,ownerId,"POST");
+export const loadSavedChat=(courseId:string,ownerId:string,id:string)=>savedChatRequest<SavedChat&{turns:ConversationReply[]}>(courseId,ownerId,"GET",id);
+export const deleteSavedChat=(courseId:string,ownerId:string,id:string)=>savedChatRequest<{deleted:boolean}>(courseId,ownerId,"DELETE",id);
