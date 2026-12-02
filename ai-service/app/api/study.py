@@ -1,4 +1,5 @@
 from uuid import UUID
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -23,6 +24,7 @@ from app.services.study_service import (
     generate_quiz,
 )
 from app.services.topic_service import normalize_topics
+from app.db.review_repository import review_available, due_cards, record_review, ReviewConflict
 from app.services.adaptive_learning import profile_topics, allocate_questions, restrict_plan, meets_plan
 
 router = APIRouter(tags=["study"])
@@ -247,3 +249,33 @@ def mastery(
             str(course_id)
         )
     }
+
+
+class ReviewRequest(BaseModel):
+    rating: Literal["again", "hard", "good", "easy"]
+    expected_version: int = Field(ge=0)
+    request_id: UUID
+
+
+@router.get("/courses/{course_id}/flashcards/due")
+def get_due_flashcards(course_id: UUID, user_id: str = Depends(get_current_user_id)):
+    require_course_owner(str(course_id), user_id)
+    if not review_available():
+        raise HTTPException(503, "Spaced repetition is not configured yet.")
+    return due_cards(str(course_id), user_id)
+
+
+@router.post("/courses/{course_id}/flashcards/{card_id}/review")
+def review_flashcard(course_id: UUID, card_id: UUID, request: ReviewRequest,
+                     user_id: str = Depends(get_current_user_id)):
+    require_course_owner(str(course_id), user_id)
+    if not review_available():
+        raise HTTPException(503, "Spaced repetition is not configured yet.")
+    try:
+        result = record_review(str(course_id), user_id, str(card_id), request.rating,
+                               request.expected_version, str(request.request_id))
+    except ReviewConflict as exc:
+        raise HTTPException(409, str(exc)) from None
+    if result is None:
+        raise HTTPException(404, "Flashcard not found.")
+    return result

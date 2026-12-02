@@ -8,6 +8,7 @@ import {
 } from "@/lib/api";
 
 import { previewCards } from "@/lib/preview-study";
+import ReviewQueue from "./ReviewQueue";
 
 type Props = {
   courseId: string;
@@ -22,6 +23,7 @@ export default function FlashcardsPanel({ courseId, demo = false, ready = true }
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(!demo);
   const [error, setError] = useState("");
+  const [reviewMode,setReviewMode]=useState(false);
 
   useEffect(() => {
     if (demo) return;
@@ -72,13 +74,18 @@ export default function FlashcardsPanel({ courseId, demo = false, ready = true }
 
         <button
           onClick={handleGenerate}
-          disabled={!ready || loading || initialLoading}
+          disabled={!ready || loading || initialLoading || reviewMode}
           className="rounded-md bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Generating cards..." : "Generate 5"}
         </button>
       </div>
 
+      {!demo && <div className="flex gap-2" aria-label="Flashcard mode">
+        <button type="button" aria-pressed={!reviewMode} onClick={()=>setReviewMode(false)} className="workspace-secondary">Browse cards</button>
+        <button type="button" aria-pressed={reviewMode} onClick={()=>setReviewMode(true)} className="workspace-secondary">Review due cards</button>
+      </div>}
+      {reviewMode&&!demo?<ReviewQueue key={courseId+":"+cards.length} courseId={courseId}/>:<>
       {!demo && !ready && <p className="text-xs text-[var(--muted)]">Upload a readable PDF before generating study material.</p>}
       {!demo && ready && <p className="text-xs text-[var(--muted)]">Generation sends course excerpts to Google Gemini. Existing saved material can be reviewed without AI requests.</p>}
       {error && (
@@ -180,6 +187,7 @@ export default function FlashcardsPanel({ courseId, demo = false, ready = true }
           </div>
         </>
       )}
+      </>}
     </div>
   );
 }
