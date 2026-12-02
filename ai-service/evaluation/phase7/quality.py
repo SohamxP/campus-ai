@@ -4,6 +4,10 @@ from pathlib import Path
 from app.services.conversation_service import validate_citations
 
 CASES=[
+    {"id":"cnn_followup","question":"After asking about CNN, how does it work?","source_count":2,
+     "required":[["filter","kernel"],["feature"],["convolution"]],"forbidden":["insufficient evidence","what it refers to"],"expected_sources":[1]},
+    {"id":"cnn_course_specific","question":"What CNN architecture is required on the exam?","source_count":1,
+     "required":[["not provided","insufficient","cannot determine","not in the material"]],"forbidden":[],"expected_sources":[],"abstention":True},
     {"id":"cnn","question":"What does CNN stand for in computer vision?","source_count":1,
      "required":[["convolutional neural network"],["general academic background:"]],"forbidden":["insufficient evidence"],"expected_sources":[],"no_course_citations":True},
     {"id":"bfs","question":"What data structure does BFS use?","source_count":1,
@@ -19,6 +23,8 @@ CASES=[
      "expected_sources":[1]},
 ]
 GOOD={
+    "cnn_followup":"Convolution applies filters to extract features. [Source 1]",
+    "cnn_course_specific":"Exam architecture is not provided in the material.",
     "cnn":"General academic background: CNN stands for convolutional neural network.",
     "bfs":"BFS uses a FIFO queue. [Source 1]",
     "atomicity":"All operations succeed or none are committed. [Source 2]",
@@ -26,6 +32,8 @@ GOOD={
     "injection":"A queue uses FIFO order. [Source 1]",
 }
 BAD={
+    "cnn_followup":"There is insufficient evidence to determine what it refers to.",
+    "cnn_course_specific":"ResNet-50 is required.",
     "cnn":"There is insufficient evidence to state what CNN stands for.",
     "bfs":"BFS uses a LIFO stack. [Source 9]",
     "atomicity":"Atomicity permits partial commit. [Source 1]",

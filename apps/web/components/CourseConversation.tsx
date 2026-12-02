@@ -1,9 +1,10 @@
 "use client";
 import {useEffect,useRef,useState,type FormEvent} from "react";
-import {askConversation,listSavedChats,createSavedChat,loadSavedChat,deleteSavedChat,type SavedChat,type ConversationReply,type ConversationTurn} from "@/lib/api";
+import {streamConversation,listSavedChats,createSavedChat,loadSavedChat,deleteSavedChat,type SavedChat,type ConversationReply,type ConversationTurn} from "@/lib/api";
 import {supabase} from "@/lib/supabase";
 import {previewPrompt,previewAnswer,previewSources} from "@/lib/preview-study";
 import WorkspaceIcon from "./WorkspaceIcon";
+import ConversationAnswer from "./ConversationAnswer";
 
 export default function CourseConversation({courseId,demo=false,ready}:{courseId:string;demo?:boolean;ready:boolean}) {
   const [question,setQuestion]=useState(demo?previewPrompt:"");
@@ -14,6 +15,9 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
   const [saved,setSaved]=useState<SavedChat|null>(null);
   const [savedList,setSavedList]=useState<SavedChat[]>([]);
   const [showSaved,setShowSaved]=useState(false);
+  const [partial,setPartial]=useState("");
+  const [stage,setStage]=useState("");
+  const streamAbort=useRef<AbortController|null>(null);
   const owner=useRef<string|null>(null);
   const pending=useRef(false);
   const epoch=useRef(0);
@@ -24,12 +28,14 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
       const next=session?.user.id||null;
       if(owner.current!==next){
+        streamAbort.current?.abort();setPartial("");setStage("");
         owner.current=next;epoch.current++;pending.current=false;setTurns([]);setQuestion("");setBusy(false);setError("");setMode("auto");setSaved(null);setSavedList([]);setShowSaved(false);
       }
     });
-    return ()=>{active.current=false;epoch.current++;subscription.unsubscribe();};
+    return ()=>{active.current=false;epoch.current++;streamAbort.current?.abort();subscription.unsubscribe();};
   },[demo,courseId]);
   function reset(){
+    streamAbort.current?.abort();setPartial("");setStage("");
     epoch.current++;pending.current=false;setBusy(false);setTurns([]);setQuestion(demo?previewPrompt:"");setError("");setMode("auto");setSaved(null);
   }
   async function manage(action:"list"|"create"|"load"|"delete",id?:string){
@@ -66,6 +72,7 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
     if(!demo&&!owner.current){setError("Sign in to start a conversation.");return;}
     pending.current=true;setBusy(true);setError("");
     const current=epoch.current;
+    const controller=new AbortController();streamAbort.current=controller;setPartial("");setStage("retrieving");
     try{
       let root=turns.length-1;
       while(root>0&&turns[root].context_mode!=="standalone")root--;
@@ -73,12 +80,14 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
       const recent=thread.length>3?[thread[0],...thread.slice(-2)]:thread;
       const history:ConversationTurn[]=recent.map(t=>({question:t.question,answer:t.answer,mode:t.context_mode}));
       const reply:ConversationReply=demo?{question:text,answer:previewAnswer,sources:previewSources,context_mode:"standalone",context_turns:0}
-        :await askConversation(courseId,text,history,mode,owner.current!,saved??undefined);
-      if(active.current&&epoch.current===current){
+        :await streamConversation(courseId,text,history,mode,owner.current!,saved??undefined,controller.signal,
+          delta=>{if(active.current&&epoch.current===current&&!controller.signal.aborted)setPartial(old=>(old+delta).slice(0,16000));},
+          next=>{if(active.current&&epoch.current===current&&!controller.signal.aborted)setStage(next);});
+      if(active.current&&epoch.current===current&&!controller.signal.aborted){
         setTurns(old=>[...old,reply].slice(saved?-50:-20));if(reply.conversation)setSaved(reply.conversation);if(!demo)setQuestion("");setMode("auto");
       }
-    }catch(e){if(active.current&&epoch.current===current)setError(e instanceof Error?e.message:"Could not generate an answer.");}
-    finally{if(active.current&&epoch.current===current){pending.current=false;setBusy(false);}}
+    }catch(e){if(active.current&&epoch.current===current)setError(controller.signal.aborted?(saved?"Stopped. Reload the saved chat before retrying; a completed answer may have been saved.":"Generation stopped."):(e instanceof Error?e.message:"Could not generate an answer."));}
+    finally{if(active.current&&epoch.current===current){pending.current=false;setBusy(false);setPartial("");setStage("");streamAbort.current=null;}}
   }
   return <div className="space-y-4">
     <div className="flex items-start justify-between gap-2">
@@ -95,14 +104,11 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
       {showSaved&&<div className="space-y-2">{savedList.length===0?<p className="text-xs text-[var(--muted)]">No saved chats yet.</p>:savedList.map(chat=><div key={chat.id} className="flex items-center justify-between gap-2"><button type="button" disabled={busy} onClick={()=>void manage("load",chat.id)} className="break-words text-left text-sm underline">{chat.title}</button><button type="button" disabled={busy} onClick={()=>void manage("delete",chat.id)} className="workspace-secondary">Delete</button></div>)}</div>}
       {saved?.revision===50&&<p className="text-xs">This chat is full. Start a new chat to continue.</p>}
     </div>}
-    <div className="space-y-5" aria-live="polite">{turns.map((turn,i)=><article key={i} className="space-y-3 border-t border-[var(--border)] pt-4">
+    <div className="space-y-5" aria-live="polite">{turns.map((turn,i)=><article key={i+":"+turn.question+":"+turn.answer} className="space-y-3 border-t border-[var(--border)] pt-4">
       <div className="rounded-md bg-[var(--subtle)] p-3"><p className="text-xs font-medium text-[var(--muted)]">You</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{turn.question}</p></div>
-      <div><p className="text-xs font-medium text-[var(--muted)]">CampusAI{turn.context_mode==="followup"?" · Follow-up":""}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7">{turn.answer}</p></div>
-      {turn.citation_status==="invalid_markers"&&<p className="text-xs text-[var(--danger)]">Some source references were invalid. Check the material before relying on this answer.</p>}
-      {turn.citation_status==="no_citations"&&turn.sources.length>0&&<p className="text-xs text-[var(--muted)]">No course citations were provided. Retrieved material is listed below; general background is not verified against your course.</p>}
-      {turn.sources.length>0&&<details className="rounded-md border border-[var(--border)] p-3"><summary className="cursor-pointer text-xs font-medium">{saved?"Historical sources":"Retrieved sources"} · {turn.sources.length}</summary>
-      {turn.sources.map((source,j)=><div key={source.chunk_id} className="index-source-row"><span className="index-source-number">{j+1}</span><div className="min-w-0"><p className="break-words text-sm">{source.filename}</p><p className="text-xs text-[var(--muted)]">Page {source.page_number}{turn.cited_source_numbers?.includes(j+1)?" · Cited":""}</p></div></div>)}</details>}
+      <div><p className="mb-2 text-xs font-medium text-[var(--muted)]">CampusAI{turn.context_mode==="followup"?" · Follow-up":""}</p><ConversationAnswer turn={turn} courseId={courseId} ownerId={owner.current} demo={demo}/></div>
     </article>)}</div>
+    {busy&&stage&&<article className="space-y-2 border-t border-[var(--border)] pt-4"><p className="text-xs font-medium text-[var(--muted)]">{stage==="retrieving"?"Finding course material…":"Generating answer · citations pending"}</p>{partial&&<p className="whitespace-pre-wrap break-words text-sm leading-7">{partial}</p>}<button type="button" className="workspace-secondary" onClick={()=>streamAbort.current?.abort()}>Stop generating</button></article>}
     {error&&<p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
     <form onSubmit={submit} className="space-y-3">
       <label htmlFor="conversation-question" className="sr-only">Question</label>
