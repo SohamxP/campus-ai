@@ -82,7 +82,7 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
   }
   return <div className="space-y-4">
     <div className="flex items-start justify-between gap-2">
-      <div><h2 className="font-semibold">Ask CampusAI</h2><p className="mt-1 text-sm text-[var(--muted)]">{demo?"Fixed example, no live AI requests.":"Ask questions and follow up on your course material."}</p></div>
+      <div><h2 className="font-semibold">Ask CampusAI</h2><p className="mt-1 text-sm text-[var(--muted)]">{demo?"Fixed example, no live AI requests.":"Ask questions about your course material. General academic background is labeled separately."}</p></div>
       {!demo&&<button type="button" className="workspace-secondary" onClick={reset} disabled={busy}>New chat</button>}
     </div>
     {!demo&&<p className="text-xs leading-5 text-[var(--muted)]">Recent questions and answers may be sent with course excerpts to Google Gemini. Free-tier content may be used to improve Google products. Avoid confidential material. Temporary chats stay in memory. Saved chats are opt-in and persist across devices until deleted. Deleting a document does not delete past saved answers.</p>}
@@ -99,7 +99,7 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
       <div className="rounded-md bg-[var(--subtle)] p-3"><p className="text-xs font-medium text-[var(--muted)]">You</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{turn.question}</p></div>
       <div><p className="text-xs font-medium text-[var(--muted)]">CampusAI{turn.context_mode==="followup"?" · Follow-up":""}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7">{turn.answer}</p></div>
       {turn.citation_status==="invalid_markers"&&<p className="text-xs text-[var(--danger)]">Some source references were invalid. Check the material before relying on this answer.</p>}
-      {turn.citation_status==="no_citations"&&turn.sources.length>0&&<p className="text-xs text-[var(--muted)]">No numbered citations were provided. Retrieved material is listed below.</p>}
+      {turn.citation_status==="no_citations"&&turn.sources.length>0&&<p className="text-xs text-[var(--muted)]">No course citations were provided. Retrieved material is listed below; general background is not verified against your course.</p>}
       {turn.sources.length>0&&<details className="rounded-md border border-[var(--border)] p-3"><summary className="cursor-pointer text-xs font-medium">{saved?"Historical sources":"Retrieved sources"} · {turn.sources.length}</summary>
       {turn.sources.map((source,j)=><div key={source.chunk_id} className="index-source-row"><span className="index-source-number">{j+1}</span><div className="min-w-0"><p className="break-words text-sm">{source.filename}</p><p className="text-xs text-[var(--muted)]">Page {source.page_number}{turn.cited_source_numbers?.includes(j+1)?" · Cited":""}</p></div></div>)}</details>}
     </article>)}</div>

@@ -90,7 +90,9 @@ def select_saved_history(question, saved_turns):
                              mode=t["context_mode"]) for t in thread]
 
 
-CITATION = re.compile(r"\[\s*source\s+([^\]\r\n]{1,40})\]",re.IGNORECASE)
+# Accept common grouped forms, but reject entire malformed or out-of-range groups.
+CITATION = re.compile(r"\[\s*sources?\s+([^\]\r\n]{1,80})\]",re.IGNORECASE)
+CITATION_GROUP = re.compile(r"[0-9]+(?:\s*[,;]\s*(?:sources?\s+)?[0-9]+)*",re.IGNORECASE)
 
 
 def validate_citations(answer, source_count):
@@ -100,10 +102,11 @@ def validate_citations(answer, source_count):
     def replace(match):
         nonlocal invalid
         raw = match.group(1).strip()
-        if raw.isascii() and raw.isdecimal() and 1 <= int(raw) <= source_count:
-            number = int(raw)
-            cited.add(number)
-            return f"[Source {number}]"
+        if CITATION_GROUP.fullmatch(raw):
+            numbers = [int(n) for n in re.findall(r"[0-9]+",raw)]
+            if all(1 <= n <= source_count for n in numbers):
+                cited.update(numbers)
+                return " ".join(f"[Source {n}]" for n in dict.fromkeys(numbers))
         invalid = True
         return "[unverified citation]"
     cleaned = CITATION.sub(replace,answer)
