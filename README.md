@@ -531,6 +531,12 @@ Tests cover functionality including:
 
 The opt-in adaptive quiz engine uses smoothed first-attempt performance, recent evidence, topic review intervals and deterministic question allocation. See [design and limitations](ai-service/evaluation/ADAPTIVE_LEARNING.md).
 
+## Conversational AI and reliability
+
+CampusAI implements bounded conversational retrieval, opt-in saved conversations, source-reference checks, adaptive quizzes and persistent flashcard review scheduling. The backend includes process-local admission control, privacy-conscious structured telemetry, readiness checks and a hybrid-retrieval fallback for recoverable reranker failures.
+
+See [verified benchmark results and production release checklist](docs/release-verification.md). The reference CI run passed 86 backend tests and isolated database checks. Benchmarks use synthetic data and/or simulated providers; they are not production capacity or model-accuracy claims.
+
 ## Current Status
 
 ### Implemented
@@ -548,6 +554,9 @@ The opt-in adaptive quiz engine uses smoothed first-attempt performance, recent 
 * Quiz generation
 * Quiz evaluation
 * Topic mastery tracking
+* Adaptive quiz recommendations and flashcard review scheduling
+* Multi-turn Q&A and opt-in saved conversations
+* Reliability guards and reproducible evaluation
 * Node.js/Express application backend
 * Python/FastAPI AI service
 * PostgreSQL / Supabase integration
@@ -567,9 +576,9 @@ Potential future improvements include:
 * Streaming AI responses
 * Additional document formats
 * OCR for scanned academic documents
-* Spaced-repetition scheduling
-* Adaptive quiz difficulty
-* Expanded retrieval evaluation
+* Calibrated quiz difficulty and retention evaluation
+* Durable ingestion and distributed rate limiting
+* Real-model answer-quality evaluation and sustained load measurements
 * Course analytics
 * Collaborative study features
 * Full mobile integration
