@@ -1,5 +1,7 @@
 from uuid import UUID
-import time
+from math import isfinite
+from app.core_config import settings
+from app.observability import stage, count_event
 
 from fastapi import (
     APIRouter,
@@ -61,79 +63,31 @@ def process_document(
     course_id: str,
     file_bytes: bytes,
 ):
-    total_start = time.perf_counter()
-
     try:
-        start = time.perf_counter()
-        pages = extract_pdf_pages(file_bytes)
-        print(
-            f"[{document_id}] PDF extraction: "
-            f"{time.perf_counter() - start:.2f}s"
-        )
-
-        start = time.perf_counter()
-        chunks = chunk_pdf_pages(pages)
-        print(
-            f"[{document_id}] Chunking: "
-            f"{time.perf_counter() - start:.2f}s "
-            f"({len(chunks)} chunks)"
-        )
-
+        with stage("pdf_extraction"):
+            pages = extract_pdf_pages(file_bytes)
+        with stage("chunking"):
+            chunks = chunk_pdf_pages(pages)
         if not chunks:
+            raise ValueError("No readable chunks")
+        with stage("embedding"):
+            embeddings = create_embeddings([chunk["content"] for chunk in chunks])
+        if len(embeddings)!=len(chunks) or any(
+            len(vector)!=settings.embedding_dimensions or not all(isfinite(x) for x in vector)
+            for vector in embeddings
+        ):
+            raise ValueError("Invalid embedding batch")
+        embedded_chunks = [{**chunk,"embedding":embedding} for chunk,embedding in zip(chunks,embeddings)]
+        with stage("chunk_insert"):
+            insert_chunks(document_id=document_id,course_id=course_id,chunks=embedded_chunks)
+        mark_document_ready(document_id=document_id,page_count=len(pages))
+        count_event("pdf_ready")
+    except Exception:
+        count_event("pdf_failed")
+        try:
             mark_document_failed(document_id)
-            print(
-                f"[{document_id}] Failed: no readable chunks"
-            )
-            return
-
-        start = time.perf_counter()
-        embeddings = create_embeddings(
-            [chunk["content"] for chunk in chunks]
-        )
-        print(
-            f"[{document_id}] Embeddings: "
-            f"{time.perf_counter() - start:.2f}s"
-        )
-
-        embedded_chunks = [
-            {
-                **chunk,
-                "embedding": embedding,
-            }
-            for chunk, embedding in zip(
-                chunks,
-                embeddings,
-            )
-        ]
-
-        start = time.perf_counter()
-        insert_chunks(
-            document_id=document_id,
-            course_id=course_id,
-            chunks=embedded_chunks,
-        )
-        print(
-            f"[{document_id}] DB insert: "
-            f"{time.perf_counter() - start:.2f}s"
-        )
-
-        mark_document_ready(
-            document_id=document_id,
-            page_count=len(pages),
-        )
-
-        print(
-            f"[{document_id}] Total: "
-            f"{time.perf_counter() - total_start:.2f}s"
-        )
-
-    except Exception as exc:
-        print(
-            f"Document processing failed "
-            f"for {document_id}: {exc}"
-        )
-
-        mark_document_failed(document_id)
+        except Exception:
+            count_event("document_status_failed")
 
 
 @router.post("/documents/preview")

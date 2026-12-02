@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     db_pool_enabled: bool = True
     db_pool_max_size: int = Field(default=4, ge=1, le=10)
 
+    ai_max_concurrent: int = Field(default=4, ge=1, le=16)
+    ai_max_concurrent_per_user: int = Field(default=1, ge=1, le=4)
+    embedding_timeout_seconds: float = Field(default=20.0, ge=5, le=60)
+
     frontend_url: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(

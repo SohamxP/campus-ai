@@ -8,6 +8,7 @@ from threading import Lock
 from time import monotonic
 
 from app.core_config import settings
+from app.observability import count_event, stage
 
 
 class QueryEmbeddingCache:
@@ -21,7 +22,9 @@ class QueryEmbeddingCache:
 
     def get(self, user_id, course_id, question, embed):
         if not self.capacity or not self.ttl_seconds:
-            return embed(question)
+            count_event("cache_disabled")
+            with stage("embedding"):
+                return embed(question)
         # Provider/model/dimension changes cannot accidentally reuse old vectors.
         key = (user_id, course_id, settings.embedding_provider,
                settings.openai_embedding_model, settings.embedding_dimensions,
@@ -31,9 +34,12 @@ class QueryEmbeddingCache:
             existing = self._items.pop(key, None)
             if existing is not None and existing[0] > now:
                 self._items[key] = existing
+                count_event("cache_hit")
                 return list(existing[1])
         # No lock held during provider I/O. Concurrent misses may compute twice.
-        result = embed(question)
+        count_event("cache_miss")
+        with stage("embedding"):
+            result = embed(question)
         if len(result) == settings.embedding_dimensions and all(math.isfinite(v) for v in result):
             value = tuple(result)
             with self._lock:
