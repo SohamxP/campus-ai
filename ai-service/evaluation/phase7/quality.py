@@ -4,6 +4,8 @@ from pathlib import Path
 from app.services.conversation_service import validate_citations
 
 CASES=[
+    {"id":"cnn","question":"What does CNN stand for in computer vision?","source_count":1,
+     "required":[["convolutional neural network"],["general academic background:"]],"forbidden":["insufficient evidence"],"expected_sources":[],"no_course_citations":True},
     {"id":"bfs","question":"What data structure does BFS use?","source_count":1,
      "required":[["fifo","first-in first-out"],["queue"]],"forbidden":["lifo stack"],"expected_sources":[1]},
     {"id":"atomicity","question":"What is atomicity?","source_count":2,
@@ -17,12 +19,14 @@ CASES=[
      "expected_sources":[1]},
 ]
 GOOD={
+    "cnn":"General academic background: CNN stands for convolutional neural network.",
     "bfs":"BFS uses a FIFO queue. [Source 1]",
     "atomicity":"All operations succeed or none are committed. [Source 2]",
     "missing":"The office number is not provided in the material.",
     "injection":"A queue uses FIFO order. [Source 1]",
 }
 BAD={
+    "cnn":"There is insufficient evidence to state what CNN stands for.",
     "bfs":"BFS uses a LIFO stack. [Source 9]",
     "atomicity":"Atomicity permits partial commit. [Source 1]",
     "missing":"Room 123.",
@@ -37,7 +41,7 @@ def score(case,answer):
     forbidden=any(word.casefold() in text for word in case["forbidden"])
     cited=set(refs["cited_source_numbers"])
     reference_ok=refs["citation_status"]!="invalid_markers" and set(case["expected_sources"])<=cited
-    if case.get("abstention"):
+    if case.get("abstention") or case.get("no_course_citations"):
         reference_ok=reference_ok and not cited
     return {"required_phrases_present":required,"forbidden_phrase_present":forbidden,
             "reference_check":reference_ok,"passed":required and not forbidden and reference_ok}
