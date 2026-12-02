@@ -99,6 +99,19 @@ def run(repeats: int):
             conn.execute("INSERT INTO document_chunks VALUES (%s,%s,%s,%s,%s,%s,%s)",
                          (fixture_uuid(chunk["id"]), document_id, fixture_uuid(course_id),
                           chunk["page_number"], 0, chunk["content"], np.asarray(vector, dtype=np.float32)))
+        # Decoys share the first chunk's text and embedding, but are ineligible.
+        first_course, first_chunk = chunks[0]
+        first_vector = np.asarray(embeddings[0], dtype=np.float32)
+        for label, document_course, status in (
+            ("processing-decoy", first_course, "processing"),
+            ("mismatched-course-decoy", data["courses"][1]["course_id"], "ready"),
+        ):
+            doc_id = fixture_uuid(label + "-doc")
+            conn.execute("INSERT INTO documents VALUES (%s,%s,%s,%s)",
+                         (doc_id,label,fixture_uuid(document_course),status))
+            conn.execute("INSERT INTO document_chunks VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                         (fixture_uuid(label),doc_id,fixture_uuid(first_course),1,0,
+                          first_chunk["content"],first_vector))
         conn.execute("ANALYZE document_chunks")
         db_version = conn.execute("SELECT version()").fetchone()[0]
         vector_version = conn.execute("SELECT extversion FROM pg_extension WHERE extname='vector'").fetchone()[0]
@@ -123,6 +136,11 @@ def run(repeats: int):
                                                         candidate_limit=10 if method == "reranked_10" else 20)
 
         with patch.object(repository, "get_connection", local_connection):
+            eligible = repository.retrieve_vector_chunks(fixture_uuid(first_course), embeddings[0], limit=100)
+            assert {row["chunk_id"] for row in eligible} <= set(id_to_label)
+            eligible = repository.retrieve_keyword_chunks(fixture_uuid(first_course), first_chunk["content"], limit=100)
+            assert {row["chunk_id"] for row in eligible} <= set(id_to_label)
+            print("Ready-document and document/course consistency checks passed.")
             # Exclude model load and one warm-up retrieval per method from latency.
             warm = data["queries"][0]
             warm_vector = embedding_service.create_embedding(warm["question"])

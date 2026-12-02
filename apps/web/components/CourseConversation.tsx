@@ -37,7 +37,11 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
     pending.current=true;setBusy(true);setError("");
     const current=epoch.current;
     try{
-      const history:ConversationTurn[]=turns.slice(-3).map(t=>({question:t.question,answer:t.answer,mode:t.context_mode}));
+      let root=turns.length-1;
+      while(root>0&&turns[root].context_mode!=="standalone")root--;
+      const thread=turns.slice(Math.max(0,root));
+      const recent=thread.length>3?[thread[0],...thread.slice(-2)]:thread;
+      const history:ConversationTurn[]=recent.map(t=>({question:t.question,answer:t.answer,mode:t.context_mode}));
       const reply:ConversationReply=demo?{question:text,answer:previewAnswer,sources:previewSources,context_mode:"standalone",context_turns:0}
         :await askConversation(courseId,text,history,mode,owner.current!);
       if(active.current&&epoch.current===current){
