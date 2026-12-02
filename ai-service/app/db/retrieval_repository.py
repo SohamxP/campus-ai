@@ -2,6 +2,7 @@ import numpy as np
 from pgvector.psycopg import register_vector
 
 from app.db.database import get_connection
+from app.core_config import settings
 
 
 def _serialize_row(row):
@@ -204,7 +205,9 @@ def retrieve_reranked_chunks(
 ):
     from app.services.reranker_service import rerank_chunks
 
-    candidate_limit = max(limit, candidate_limit) if candidate_limit is not None else max(limit * 4, 20)
+    if candidate_limit is None:
+        candidate_limit = 10 if settings.compact_reranking and relaxed_keyword and limit <= 5 else max(limit * 4, 20)
+    candidate_limit = max(limit, candidate_limit)
 
     candidates = retrieve_hybrid_chunks(
         course_id=course_id,

@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     embedding_dimensions: int = 384
 
     enable_reranker: bool = True
+    compact_reranking: bool = True
+    query_embedding_cache_size: int = Field(default=128, ge=0, le=512)
+    query_embedding_cache_ttl: int = Field(default=600, ge=0, le=3600)
+    db_pool_enabled: bool = True
+    db_pool_max_size: int = Field(default=4, ge=1, le=10)
 
     frontend_url: str = "http://localhost:3000"
 

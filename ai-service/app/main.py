@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -7,8 +9,20 @@ from app.api.health import router as health_router
 from app.api.query import router as query_router
 from app.api.study import router as study_router
 from app.core_config import settings
+from app.db.database import close_pool
+from app.services.query_embedding_cache import query_cache
+
+@asynccontextmanager
+async def lifespan(app):
+    try:
+        yield
+    finally:
+        close_pool()
+        query_cache.clear()
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="CampusAI AI Service",
     version="0.3.0",
 )

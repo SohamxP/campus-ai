@@ -63,6 +63,9 @@ jobs:
           pytest -q \
             --ignore=tests/test_database.py
 
+      - name: Verify pool transactions and automatic topics on isolated PostgreSQL
+        run: python -m evaluation.phase3.check_pool
+
       - name: Benchmark real retrieval on isolated pgvector
         run: python -m evaluation.phase3.run --repeats 2 --report benchmark-report.json
 

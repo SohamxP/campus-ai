@@ -24,8 +24,12 @@ def normalize_topics(raw_topics: list[str], canonical_topics: list[str]) -> list
     Scope work to one course/request, preserve unmapped topics, and never change stored
     mastery history. An optional embedding failure does not discard generated quizzes.
     """
-    if not raw_topics or not canonical_topics:
-        return list(raw_topics)
+    if not raw_topics:
+        return []
+    if not canonical_topics:
+        # Bootstrap consistent exact labels in the first generated batch.
+        discovered = {}
+        return [discovered.setdefault(_key(topic), topic) for topic in raw_topics]
     canonical = {}
     for topic in canonical_topics:
         if _key(topic):

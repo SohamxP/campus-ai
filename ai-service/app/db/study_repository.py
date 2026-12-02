@@ -314,10 +314,31 @@ def get_course_topics(course_id: str) -> list[str]:
                 FROM course_topics
                 WHERE course_id = %s
                 ORDER BY name
+                LIMIT 64
                 """,
                 (course_id,),
             )
+            rows = cur.fetchall()
+            if rows:
+                return [row[0] for row in rows]
 
+            # Courses without curated topics learn from already-saved grounded study items.
+            # Prefer frequently observed labels, then a deterministic name tie-break.
+            cur.execute(
+                """
+                SELECT min(topic) AS label
+                FROM (
+                    SELECT topic FROM quiz_questions WHERE course_id = %s
+                    UNION ALL
+                    SELECT topic FROM flashcards WHERE course_id = %s
+                ) AS learned
+                WHERE topic IS NOT NULL AND btrim(topic) <> ''
+                GROUP BY lower(btrim(topic))
+                ORDER BY count(*) DESC, lower(btrim(topic)), min(topic)
+                LIMIT 64
+                """,
+                (course_id, course_id),
+            )
             rows = cur.fetchall()
 
     return [row[0] for row in rows]

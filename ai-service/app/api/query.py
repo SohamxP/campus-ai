@@ -11,6 +11,7 @@ from app.db.retrieval_repository import (
     retrieve_vector_chunks,
 )
 from app.services.embedding_service import create_embedding
+from app.services.query_embedding_cache import query_cache
 from app.services.generation_service import generate_grounded_answer
 from app.core_config import settings
 
@@ -40,7 +41,7 @@ def retrieve(
 ):
     authorize_query(request, user_id)
 
-    query_embedding = create_embedding(request.question)
+    query_embedding = query_cache.get(user_id, str(request.course_id), request.question, create_embedding)
 
     chunks = retrieve_vector_chunks(
         course_id=str(request.course_id),
@@ -62,7 +63,7 @@ def retrieve_hybrid(
 ):
     authorize_query(request, user_id)
 
-    query_embedding = create_embedding(request.question)
+    query_embedding = query_cache.get(user_id, str(request.course_id), request.question, create_embedding)
 
     chunks = retrieve_hybrid_chunks(
         course_id=str(request.course_id),
@@ -85,7 +86,7 @@ def retrieve_reranked(
 ):
     authorize_query(request, user_id)
 
-    query_embedding = create_embedding(request.question)
+    query_embedding = query_cache.get(user_id, str(request.course_id), request.question, create_embedding)
 
     chunks = retrieve_reranked_chunks(
         course_id=str(request.course_id),
@@ -108,7 +109,7 @@ def answer(
 ):
     authorize_query(request, user_id)
 
-    query_embedding = create_embedding(request.question)
+    query_embedding = query_cache.get(user_id, str(request.course_id), request.question, create_embedding)
 
     if settings.enable_reranker:
         chunks = retrieve_reranked_chunks(
