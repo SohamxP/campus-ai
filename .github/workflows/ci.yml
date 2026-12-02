@@ -78,6 +78,22 @@ jobs:
       - name: Benchmark real retrieval on isolated pgvector
         run: python -m evaluation.phase3.run --repeats 2 --report benchmark-report.json
 
+      - name: Run isolated ASGI load and dependency failure benchmark
+        run: python -m evaluation.phase7.load
+
+      - name: Verify offline answer evaluation rubric
+        run: python -m evaluation.phase7.quality
+
+      - name: Upload reliability evaluation reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: campusai-reliability-evaluation
+          path: |
+            ai-service/load-report.json
+            ai-service/quality-report.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload retrieval benchmark report
         uses: actions/upload-artifact@v4
         with:
