@@ -9,6 +9,7 @@ import httpx
 from fastapi import HTTPException
 
 from app.core_config import settings
+from app.observability import count_event
 
 logger = logging.getLogger(__name__)
 FREE_MODEL = "gemini-3.5-flash-lite"
@@ -30,6 +31,7 @@ class RequestBudget:
                 or len(self._events) >= settings.gemini_requests_per_day
                 or sum(t > now - 60 for t, _ in self._events) >= settings.gemini_requests_per_minute
                 or sum(u == user_id for _, u in self._events) >= settings.gemini_user_requests_per_day):
+                count_event("quota_rejected")
                 raise HTTPException(429, "AI usage limit reached. Try again later; saved study materials remain available.")
             self._events.append((now, user_id))
 
@@ -65,6 +67,7 @@ def generate(prompt: str, user_id: str, *, schema: dict[str, Any] | None = None,
         raise HTTPException(503, "AI is temporarily unavailable. Try again later.") from None
     if response.status_code == 429:
         budget.pause()
+        count_event("quota_rejected")
         raise HTTPException(429, "Gemini quota exhausted or rate limited. Try again later; no paid fallback is used.")
     if not response.is_success:
         logger.warning("Gemini request failed: HTTP %d", response.status_code)

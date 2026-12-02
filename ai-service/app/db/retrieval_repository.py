@@ -3,6 +3,7 @@ from pgvector.psycopg import register_vector
 
 from app.db.database import get_connection
 from app.core_config import settings
+from app.observability import count_event, stage
 
 
 def _serialize_row(row):
@@ -160,18 +161,15 @@ def retrieve_hybrid_chunks(
 ):
     candidate_limit = max(limit * 2, 20)
 
-    vector_results = retrieve_vector_chunks(
-        course_id=course_id,
-        query_embedding=query_embedding,
-        limit=candidate_limit,
-    )
+    with stage("vector_search"):
+        vector_results = retrieve_vector_chunks(
+            course_id=course_id, query_embedding=query_embedding, limit=candidate_limit,
+        )
 
-    keyword_results = retrieve_keyword_chunks(
-        course_id=course_id,
-        question=question,
-        limit=candidate_limit,
-        relaxed=relaxed_keyword,
-    )
+    with stage("keyword_search"):
+        keyword_results = retrieve_keyword_chunks(
+            course_id=course_id, question=question, limit=candidate_limit, relaxed=relaxed_keyword,
+        )
 
     return reciprocal_rank_fusion(
         vector_results=vector_results,
@@ -205,8 +203,6 @@ def retrieve_reranked_chunks(
     relaxed_keyword: bool = True,
     candidate_limit: int | None = None,
 ):
-    from app.services.reranker_service import rerank_chunks
-
     if candidate_limit is None:
         candidate_limit = 10 if settings.compact_reranking and relaxed_keyword and limit <= 5 else max(limit * 4, 20)
     candidate_limit = max(limit, candidate_limit)
@@ -219,8 +215,11 @@ def retrieve_reranked_chunks(
         relaxed_keyword=relaxed_keyword,
     )
 
-    return rerank_chunks(
-        question=question,
-        chunks=candidates,
-        limit=limit,
-    )
+    try:
+        with stage("reranking"):
+            from app.services.reranker_service import rerank_chunks
+            return rerank_chunks(question=question, chunks=candidates, limit=limit)
+    except (RuntimeError, OSError, ValueError, ImportError):
+        # Retrieval errors are outside this block and must propagate.
+        count_event("reranker_fallback")
+        return candidates[:limit]

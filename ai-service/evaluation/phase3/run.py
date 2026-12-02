@@ -131,9 +131,12 @@ def run(repeats: int):
             if method in ("hybrid_legacy", "hybrid"):
                 return repository.retrieve_hybrid_chunks(course_id, question, vector, limit=5,
                                                          relaxed_keyword=method == "hybrid")
-            return repository.retrieve_reranked_chunks(course_id, question, vector, limit=5,
+            ranked = repository.retrieve_reranked_chunks(course_id, question, vector, limit=5,
                                                         relaxed_keyword=method != "reranked_legacy",
                                                         candidate_limit=10 if method == "reranked_10" else 20)
+            if any("reranker_score" not in row for row in ranked):
+                raise RuntimeError("Reranker fallback is not allowed in the benchmark")
+            return ranked
 
         with patch.object(repository, "get_connection", local_connection):
             eligible = repository.retrieve_vector_chunks(fixture_uuid(first_course), embeddings[0], limit=100)

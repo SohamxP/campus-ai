@@ -1,8 +1,18 @@
+from math import isfinite
+from threading import Lock
 from sentence_transformers import CrossEncoder
 
 MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
-model = CrossEncoder(MODEL_NAME)
+model = None
+_lock = Lock()
+
+
+def _model():
+    global model
+    if model is None:
+        model = CrossEncoder(MODEL_NAME)
+    return model
 
 
 def rerank_chunks(
@@ -18,7 +28,10 @@ def rerank_chunks(
         for chunk in chunks
     ]
 
-    scores = model.predict(pairs)
+    with _lock:
+        scores = _model().predict(pairs)
+    if len(scores) != len(chunks) or any(not isfinite(float(s)) for s in scores):
+        raise ValueError("Invalid reranker output")
 
     reranked = []
 

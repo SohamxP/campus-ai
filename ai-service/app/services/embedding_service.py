@@ -6,7 +6,7 @@ from app.core_config import settings
 def _embedding_client():
     if not settings.openai_api_key:
         raise ValueError("OpenAI embedding credentials are missing.")
-    return OpenAI(api_key=settings.openai_api_key)
+    return OpenAI(api_key=settings.openai_api_key, timeout=settings.embedding_timeout_seconds, max_retries=0)
 
 _local_model = None
 

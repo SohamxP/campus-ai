@@ -2,6 +2,7 @@
 from typing import Any, Protocol
 
 from app.services import gemini_service
+from app.observability import stage
 
 
 class GenerationProvider(Protocol):
@@ -19,4 +20,5 @@ def get_provider() -> GenerationProvider:
 
 def generate(prompt: str, user_id: str, *, schema: dict[str, Any] | None = None,
              max_output_tokens: int = 1200) -> str:
-    return get_provider()(prompt, user_id, schema=schema, max_output_tokens=max_output_tokens)
+    with stage("generation"):
+        return get_provider()(prompt, user_id, schema=schema, max_output_tokens=max_output_tokens)
