@@ -14,7 +14,8 @@ from app.db.retrieval_repository import (
 from app.services.embedding_service import create_embedding
 from app.services.query_embedding_cache import query_cache
 from app.services.generation_service import generate_grounded_answer
-from app.services.conversation_service import ConversationTurn, build_context
+from app.services.conversation_service import ConversationTurn, build_context, select_saved_history, validate_citations
+from app.db import conversation_repository as saved
 from app.core_config import settings
 
 router = APIRouter(prefix="/query", tags=["query"])
@@ -29,6 +30,8 @@ class RetrievalRequest(BaseModel):
 class ConversationRequest(RetrievalRequest):
     history: list[ConversationTurn] = Field(default_factory=list, max_length=3)
     mode: Literal["auto", "standalone", "followup"] = "auto"
+    conversation_id: UUID | None = None
+    expected_revision: int | None = Field(default=None, ge=0, le=50)
 
 
 def authorize_query(
@@ -138,12 +141,83 @@ def answer(request: RetrievalRequest, user_id: str = Depends(get_current_user_id
     return _answer(request, user_id, request.question)
 
 
+def _require_storage():
+    if not saved.available():
+        raise HTTPException(503, "Saved conversations are not configured yet.")
+
+
+@router.get("/courses/{course_id}/conversations")
+def conversations(course_id: UUID, user_id: str = Depends(get_current_user_id)):
+    require_course_owner(str(course_id),user_id)
+    _require_storage()
+    return {"conversations":saved.list_chats(str(course_id),user_id)}
+
+
+@router.post("/courses/{course_id}/conversations")
+def create_conversation(course_id: UUID, user_id: str = Depends(get_current_user_id)):
+    require_course_owner(str(course_id),user_id)
+    _require_storage()
+    try:
+        chat=saved.create_chat(str(course_id),user_id)
+    except saved.ConversationConflict as exc:
+        raise HTTPException(409,str(exc)) from None
+    if chat is None:
+        raise HTTPException(404,"Course not found.")
+    return chat
+
+
+@router.get("/courses/{course_id}/conversations/{chat_id}")
+def load_conversation(course_id: UUID, chat_id: UUID, user_id: str = Depends(get_current_user_id)):
+    require_course_owner(str(course_id),user_id)
+    _require_storage()
+    chat=saved.load_chat(str(course_id),user_id,str(chat_id))
+    if chat is None:
+        raise HTTPException(404,"Saved conversation not found.")
+    return chat
+
+
+@router.delete("/courses/{course_id}/conversations/{chat_id}")
+def delete_conversation(course_id: UUID, chat_id: UUID, user_id: str = Depends(get_current_user_id)):
+    require_course_owner(str(course_id),user_id)
+    _require_storage()
+    if not saved.delete_chat(str(course_id),user_id,str(chat_id)):
+        raise HTTPException(404,"Saved conversation not found.")
+    return {"deleted":True}
+
+
 @router.post("/conversation")
 def conversation(request: ConversationRequest, user_id: str = Depends(get_current_user_id)):
     authorize_query(request, user_id)
+    history = request.history
+    chat = None
+    course = str(request.course_id)
+    if request.conversation_id is not None:
+        if history or request.expected_revision is None:
+            raise HTTPException(400,"Saved chats use server-side history and require a revision.")
+        _require_storage()
+        chat = saved.load_chat(course,user_id,str(request.conversation_id))
+        if chat is None:
+            raise HTTPException(404,"Saved conversation not found.")
+        if request.expected_revision != chat["revision"]:
+            raise HTTPException(409,"Saved chat changed. Reload it before continuing.")
+        if chat["revision"] >= saved.MAX_SAVED_TURNS:
+            raise HTTPException(409,"This saved chat has 50 turns. Start a new chat.")
+        history = select_saved_history(request.question,chat["turns"])
+    elif request.expected_revision is not None:
+        raise HTTPException(400,"A revision requires a saved conversation.")
     try:
-        search, history, mode = build_context(request.question, request.history, request.mode)
+        search, context, mode = build_context(request.question,history,request.mode)
     except ValueError as exc:
-        raise HTTPException(400, str(exc)) from None
-    result = _answer(request, user_id, search, history)
-    return {**result, "context_mode":mode, "context_turns":len(history)}
+        raise HTTPException(400,str(exc)) from None
+    result = _answer(request,user_id,search,context)
+    reply = {**result, **validate_citations(result["answer"],len(result["sources"])),
+             "context_mode":mode,"context_turns":len(context)}
+    if chat is not None:
+        if len(reply["answer"]) > 16000:
+            raise HTTPException(502,"Answer too long to save. Nothing was saved.")
+        try:
+            summary=saved.append_turn(course,user_id,chat["id"],chat["revision"],reply)
+        except saved.ConversationConflict as exc:
+            raise HTTPException(409,str(exc)) from None
+        return {**reply,"conversation":summary}
+    return reply
