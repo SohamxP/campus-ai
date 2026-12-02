@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import {
   MasteryItem,
   getMastery,
+  getStudyPlan,
+  type StudyPlan,
 } from "@/lib/api";
 
 import { previewMastery } from "@/lib/preview-study";
@@ -29,6 +31,7 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
   const [mastery, setMastery] = useState<MasteryItem[]>(demo?previewMastery:[]);
   const [loading, setLoading] = useState(!demo);
   const [error, setError] = useState("");
+  const [studyPlan, setStudyPlan] = useState<StudyPlan | null>(null);
 
   async function loadMastery() {
     try {
@@ -37,6 +40,10 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
 
       const data = demo ? previewMastery : await getMastery(courseId);
       setMastery(data);
+      if (!demo) {
+        try { setStudyPlan(await getStudyPlan(courseId)); }
+        catch { setStudyPlan(null); } // Keep legacy progress available during backend rollout.
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load mastery data.");
     } finally {
@@ -87,6 +94,21 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
           {error}
         </div>
       )}
+
+      {!demo && studyPlan && <section className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-5">
+        <h3 className="font-semibold">Recommended next steps</h3>
+        <p className="mt-1 text-xs text-[var(--muted)]">Estimates use up to 12 distinct first attempts per topic, emphasizing recent answers. Review dates are topic-level suggestions, not card-level schedules.</p>
+        {studyPlan.next_quiz.focus.length ? <div className="mt-3 space-y-2">
+          {studyPlan.next_quiz.focus.map(item => <div className="flex flex-wrap justify-between gap-2 text-sm" key={item.topic}><span>{item.topic}</span><span className="text-[var(--muted)]">{item.count} questions · {item.difficulty}</span></div>)}
+          <p className="text-xs text-[var(--muted)]">Open Quiz and select Generate Adaptive Quiz. Actual focus depends on available course sources.</p>
+        </div> : <p className="mt-3 text-sm">Answer at least three distinct questions in a topic to establish a learning profile.</p>}
+        {studyPlan.topics.length > 0 && <div className="mt-4 border-t border-[var(--border)] pt-3 space-y-2">
+          {studyPlan.topics.slice(0, 8).map(topic => <div key={topic.topic} className="flex flex-wrap justify-between gap-2 text-xs">
+            <span>{topic.topic} · {topic.distinct_questions} first attempts</span>
+            <span className="text-[var(--muted)]">{topic.level === "insufficient_evidence" ? "More evidence needed" : topic.review_due ? "Review due" : `Review in ${topic.review_in_days}d`}</span>
+          </div>)}
+        </div>}
+      </section>}
 
       {mastery.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-3">
@@ -169,7 +191,7 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
                   </div>
 
                   <span className="mt-1 inline-block rounded-full bg-[var(--subtle)] px-2.5 py-1 text-xs text-[var(--foreground)]">
-                    {masteryLabel(percentage)}
+                    {item.attempts < 3 ? "More evidence needed" : masteryLabel(percentage)}
                   </span>
                 </div>
               </div>

@@ -361,3 +361,71 @@ def get_quiz_question_course_id(
             row = cur.fetchone()
 
     return str(row[0]) if row else None
+
+
+def get_adaptive_history(course_id: str) -> list[dict]:
+    """First attempts only (retries may follow revealed answers), newest 12 per topic."""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                WITH first_attempt AS (
+                    SELECT DISTINCT ON (q.id) q.id, btrim(q.topic) AS topic,
+                        a.is_correct, a.created_at, a.id AS attempt_id
+                    FROM quiz_questions q
+                    JOIN quiz_attempts a ON a.question_id = q.id
+                    WHERE q.course_id = %s AND q.topic IS NOT NULL AND btrim(q.topic) <> ''
+                    ORDER BY q.id, a.created_at, a.id
+                ), ranked AS (
+                    SELECT *, row_number() OVER (
+                        PARTITION BY lower(topic) ORDER BY created_at DESC, attempt_id DESC
+                    ) AS rn
+                    FROM first_attempt
+                )
+                SELECT topic, is_correct, created_at
+                FROM ranked WHERE rn <= 12
+                ORDER BY lower(topic), created_at DESC, attempt_id DESC
+                LIMIT 768
+                """,
+                (course_id,),
+            )
+            rows = cur.fetchall()
+    grouped = {}
+    for topic, correct, created_at in rows:
+        key = " ".join(topic.casefold().split())
+        item = grouped.setdefault(key, {"topic": topic, "attempts": []})
+        if len(item["attempts"]) < 12:
+            item["attempts"].append({"is_correct": correct, "created_at": created_at})
+    return list(grouped.values())
+
+
+def get_topic_chunks(course_id: str, topics: list[str], per_topic: int = 3) -> dict:
+    """Use existing FTS index, only ready chunks, no new embedding requests."""
+    if not topics:
+        return {}
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT t.topic, c.id, c.page_number, c.content
+                FROM unnest(%s::text[]) AS t(topic)
+                CROSS JOIN LATERAL (
+                    SELECT dc.id, dc.page_number, dc.content
+                    FROM document_chunks dc
+                    JOIN documents d ON d.id = dc.document_id AND d.course_id = dc.course_id
+                    WHERE dc.course_id = %s AND d.status = 'ready'
+                      AND length(btrim(dc.content)) > 80
+                      AND numnode(plainto_tsquery('english', t.topic)) > 0
+                      AND to_tsvector('english', dc.content) @@ plainto_tsquery('english', t.topic)
+                    ORDER BY ts_rank(to_tsvector('english', dc.content),
+                                     plainto_tsquery('english', t.topic)) DESC, dc.id
+                    LIMIT %s
+                ) c
+                """,
+                (topics, course_id, per_topic),
+            )
+            rows = cur.fetchall()
+    grouped = {}
+    for topic, chunk_id, page, content in rows:
+        grouped.setdefault(topic, []).append({"chunk_id": str(chunk_id), "page_number": page, "content": content})
+    return grouped

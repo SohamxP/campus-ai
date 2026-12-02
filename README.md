@@ -527,6 +527,10 @@ Tests cover functionality including:
 
 ---
 
+## Adaptive learning
+
+The opt-in adaptive quiz engine uses smoothed first-attempt performance, recent evidence, topic review intervals and deterministic question allocation. See [design and limitations](ai-service/evaluation/ADAPTIVE_LEARNING.md).
+
 ## Current Status
 
 ### Implemented
