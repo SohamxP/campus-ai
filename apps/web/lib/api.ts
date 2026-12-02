@@ -21,7 +21,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 async function studyError(response: Response, fallback: string): Promise<never> {
   let detail: unknown;
   try { detail = (await response.json()).detail; } catch {}
-  if ([400,401,404,429,502,503].includes(response.status) && typeof detail === "string" && detail.length <= 300) throw new Error(detail);
+  if ([400,401,404,409,429,502,503].includes(response.status) && typeof detail === "string" && detail.length <= 300) throw new Error(detail);
   throw new Error(fallback + " (HTTP " + response.status + ").");
 }
 
@@ -412,5 +412,25 @@ export async function generateAdaptiveQuiz(courseId: string, count = 5): Promise
     body: JSON.stringify({ count }),
   });
   if (!response.ok) return studyError(response, "Adaptive quiz generation failed");
+  return response.json();
+}
+
+
+export type ReviewRating = "again" | "hard" | "good" | "easy";
+export type DueFlashcard = Flashcard & { id: string; due_at: string | null; version: number };
+export type ReviewState = { due_at: string; interval_minutes: number; version: number; last_rating: ReviewRating };
+export async function getDueFlashcards(courseId: string): Promise<{ cards: DueFlashcard[]; due_count: number }> {
+  const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}/flashcards/due`, {
+    cache: "no-store", headers: await authHeaders(),
+  });
+  if (!response.ok) return studyError(response, "Could not load due flashcards");
+  return response.json();
+}
+export async function rateFlashcard(courseId: string, card: DueFlashcard, rating: ReviewRating, requestId: string): Promise<ReviewState> {
+  const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}/flashcards/${encodeURIComponent(card.id)}/review`, {
+    method: "POST", headers: {"Content-Type":"application/json", ...await authHeaders()},
+    body: JSON.stringify({rating, expected_version:card.version, request_id:requestId}),
+  });
+  if (!response.ok) return studyError(response, "Could not save review");
   return response.json();
 }

@@ -69,6 +69,9 @@ jobs:
       - name: Verify adaptive history and focused retrieval on isolated PostgreSQL
         run: python -m evaluation.phase3.check_adaptive
 
+      - name: Verify spaced repetition migration and concurrency on isolated PostgreSQL
+        run: python -m evaluation.phase3.check_reviews
+
       - name: Benchmark real retrieval on isolated pgvector
         run: python -m evaluation.phase3.run --repeats 2 --report benchmark-report.json
 
