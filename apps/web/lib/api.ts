@@ -434,3 +434,19 @@ export async function rateFlashcard(courseId: string, card: DueFlashcard, rating
   if (!response.ok) return studyError(response, "Could not save review");
   return response.json();
 }
+
+
+export type ConversationTurn = {question:string; answer:string; mode:"standalone"|"followup"};
+export type ConversationReply = {question:string;answer:string;sources:Source[];context_mode:"standalone"|"followup";context_turns:number};
+export async function askConversation(courseId:string, question:string, history:ConversationTurn[], mode:"auto"|"standalone"|"followup", ownerId:string):Promise<ConversationReply> {
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session||session.user.id!==ownerId) throw new Error("Your session changed. Sign in again.");
+  const response=await fetch(`${API_URL}/query/conversation`,{
+    method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${session.access_token}`},
+    body:JSON.stringify({course_id:courseId,question,limit:5,mode,history:history.slice(-3).map(turn=>({
+      question:turn.question.slice(0,2000),answer:turn.answer.slice(0,1500),mode:turn.mode,
+    }))}),
+  });
+  if(!response.ok)return studyError(response,"Could not generate conversation answer");
+  return response.json();
+}

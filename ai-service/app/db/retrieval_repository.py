@@ -40,8 +40,9 @@ def retrieve_vector_chunks(
                     1 - (dc.embedding <=> %s) AS score
                 FROM document_chunks dc
                 JOIN documents d
-                    ON d.id = dc.document_id
+                    ON d.id = dc.document_id AND d.course_id = dc.course_id
                 WHERE dc.course_id = %s
+                  AND d.status = 'ready'
                   AND dc.embedding IS NOT NULL
                 ORDER BY dc.embedding <=> %s
                 LIMIT %s
@@ -87,9 +88,10 @@ def retrieve_keyword_chunks(
                     dc.content,
                     {rank_expression}(to_tsvector('english', dc.content), search.query) AS score
                 FROM document_chunks dc
-                JOIN documents d ON d.id = dc.document_id
+                JOIN documents d ON d.id = dc.document_id AND d.course_id = dc.course_id
                 CROSS JOIN search
                 WHERE dc.course_id = %s
+                  AND d.status = 'ready'
                   AND numnode(search.query) > 0
                   AND to_tsvector('english', dc.content) @@ search.query
                 ORDER BY score DESC, dc.id

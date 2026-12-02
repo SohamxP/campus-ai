@@ -6,10 +6,11 @@ import { ThemeToggle } from "./ThemeProvider";
 import FlashcardsPanel from "./FlashcardsPanel";
 import QuizPanel from "./QuizPanel";
 import ProgressPanel from "./ProgressPanel";
-import { askCampusAI, deleteDocument, getCourse, getDocuments, uploadDocument, type Course, type DocumentItem, type Source } from "@/lib/api";
+import CourseConversation from "./CourseConversation";
+import { deleteDocument, getCourse, getDocuments, uploadDocument, type Course, type DocumentItem } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { recordRecent } from "@/lib/dashboard.mjs";
-import { previewCourse,previewDocuments,previewPrompt,previewAnswer,previewSources } from "@/lib/preview-study";
+import { previewCourse,previewDocuments } from "@/lib/preview-study";
 
 type Tab="ask"|"flashcards"|"quiz"|"progress";
 const tabs: {id:Tab;label:string;icon:IconName}[] = [
@@ -24,12 +25,8 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  const [selectedFile,setSelectedFile]=useState<File|null>(null);
  const [uploading,setUploading]=useState(false);
  const [deleting,setDeleting]=useState<string|null>(null);
- const [asking,setAsking]=useState(false);
- const [question,setQuestion]=useState(demo?previewPrompt:"");
- const [answer,setAnswer]=useState("");
- const [sources,setSources]=useState<Source[]>([]);
+ const [conversationRevision,setConversationRevision]=useState(0);
  const fileInput=useRef<HTMLInputElement>(null);
- const pending=useRef(false);
  const [reload,setReload]=useState(0);
  const ready=documents.filter(d=>d.status==="ready").length;
  const processing=documents.filter(d=>d.status==="processing").length;
@@ -60,14 +57,8 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  async function handleDelete(id:string){
    if(deleting||!window.confirm("Delete this document and its indexed content?"))return;
    setDeleting(id);setError("");
-   try{if(!demo)await deleteDocument(id);setDocuments(old=>old.filter(d=>d.id!==id));}
+   try{if(!demo)await deleteDocument(id);setDocuments(old=>old.filter(d=>d.id!==id));setConversationRevision(n=>n+1);}
    catch{setError("Could not delete document.");}finally{setDeleting(null);}
- }
- async function handleQuestion(event:FormEvent){
-   event.preventDefault();if(!question.trim()||pending.current||!ready)return;
-   pending.current=true;setAsking(true);setError("");setAnswer("");setSources([]);
-   try{if(demo){setAnswer(previewAnswer);setSources(previewSources);}else{const response=await askCampusAI(courseId,question.trim());setAnswer(response.answer);setSources(response.sources);}}
-   catch(e){setError(e instanceof Error?e.message:"Could not generate an answer. Please try again.");}finally{pending.current=false;setAsking(false);}
  }
  const nav=(mobile=false)=><nav aria-label="Study tools" className={mobile?"index-course-mobile-tabs":""}>{tabs.map(tab=><button key={tab.id} type="button" className="workspace-nav-item" data-active={activeTab===tab.id} aria-current={activeTab===tab.id?"page":undefined} onClick={()=>setActiveTab(tab.id)}><WorkspaceIcon name={tab.icon}/><span>{tab.label}</span></button>)}</nav>;
  return <main className="index-course-shell">
@@ -89,17 +80,7 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
        {!course&&!loading&&<button className="workspace-secondary" onClick={()=>setReload(n=>n+1)}>Try again</button>}
        {loading?<div className="workspace-empty" role="status">Loading your course…</div>:course&&<div className="index-course-grid">
          <section className="index-study-panel" aria-label={tabs.find(t=>t.id===activeTab)?.label}>
-           {activeTab==="ask"&&<>
-             <h2 className="font-semibold">Ask CampusAI</h2>
-             <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{demo?"Try the example below. This is a fixed sample response, not a live AI answer.":"Ask questions grounded in the documents uploaded to this course."}</p>
-             {!demo&&<p className="mt-2 text-xs text-[var(--muted)]">AI requests send relevant course excerpts to Google Gemini. Free-tier content may be used to improve Google products; avoid sensitive or confidential material.</p>}
-             <form onSubmit={handleQuestion} className="mt-5">
-               <label className="sr-only" htmlFor="study-question">Question</label>
-               <textarea id="study-question" value={question} readOnly={demo} onChange={event=>setQuestion(event.target.value)} placeholder="Ask about your course material…" rows={4} className="w-full resize-y rounded-md border border-[var(--border-strong)] bg-[var(--panel)] px-3 py-2.5 text-sm leading-6 outline-none focus:border-[var(--focus)]"/>
-               <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[var(--muted)]">{!ready?"Upload a ready document to ask questions.":demo?"Example question":"Gemini Flash-Lite · course sources"}</span><button className="workspace-primary" disabled={!question.trim()||asking||!ready}>{asking?"Generating…":demo?"Show sample answer":"Ask CampusAI"}<WorkspaceIcon name="arrow" width={15} height={15}/></button></div>
-             </form>
-             {answer&&<div className="mt-6 border-t border-[var(--border)] pt-5" aria-live="polite"><h3 className="text-sm font-semibold">{demo?"Sample answer":"Answer"}</h3><p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7">{answer}</p>{sources.length>0&&<section className="mt-6"><h3 className="text-xs font-semibold text-[var(--muted)]">Sources · {sources.length}</h3><div className="mt-2">{sources.map((source,i)=><div key={source.chunk_id} className="index-source-row"><span className="index-source-number">{i+1}</span><div className="min-w-0"><p className="break-words text-sm font-medium">{source.filename}</p><p className="mt-1 text-xs text-[var(--muted)]">Page {source.page_number}{demo?" · fictional reference":""}</p></div></div>)}</div></section>}</div>}
-           </>}
+           <div hidden={activeTab!=="ask"}><CourseConversation key={courseId+":"+conversationRevision} courseId={courseId} demo={demo} ready={ready>0}/></div>
            {activeTab==="flashcards"&&<FlashcardsPanel courseId={courseId} demo={demo} ready={ready>0}/>}
            {activeTab==="quiz"&&<QuizPanel courseId={courseId} demo={demo} ready={ready>0}/>}
            {activeTab==="progress"&&<ProgressPanel courseId={courseId} demo={demo}/>}
