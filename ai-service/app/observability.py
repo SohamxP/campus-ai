@@ -8,7 +8,7 @@ from uuid import uuid4
 
 logger = logging.getLogger("campusai.telemetry")
 request_id = ContextVar("request_id", default=None)
-STAGES = frozenset(("embedding","vector_search","keyword_search","reranking","generation","pdf_extraction","chunking","chunk_insert"))
+STAGES = frozenset(("embedding","vector_search","keyword_search","reranking","generation","pdf_extraction","chunking","chunk_insert","course_overview","course_workspace"))
 EVENTS = frozenset(("cache_hit","cache_miss","cache_disabled","reranker_fallback","admission_rejected","quota_rejected","pdf_failed","pdf_ready","document_status_failed","database_unavailable","embedding_unavailable"))
 
 
