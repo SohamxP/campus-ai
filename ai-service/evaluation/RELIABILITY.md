@@ -1,23 +1,20 @@
-# Phase 7A: production reliability foundation
+# Reliability and Evaluation
 
-Structured JSON telemetry records generated request IDs, route templates, HTTP status, elapsed milliseconds, fixed pipeline stages and event names. New log sites do not record prompts, responses, filenames, document IDs, user IDs, tokens, query strings or raw provider/SQL exception text. Request IDs are returned in X-Request-ID for handled responses. Raw Uvicorn access logging is disabled and provider HTTP loggers restricted. This does not control upstream infrastructure logs or unhandled exception tracebacks. Logs are not a persistent metrics dashboard.
+The FastAPI service uses request IDs, structured stage logs, bounded concurrency (four requests per process and one per user by default), and controlled 429/503 responses. Provider timeouts and no automatic retry limit repeated requests. Admission is process-local; no distributed limiter is implemented. Logs avoid prompt and response content at the new log sites.
 
-Fail-fast admission defaults to four concurrent authenticated query/study-generation requests per process, one per user. It releases capacity on exceptions and returns 429 with Retry-After. No waiting queue, no distributed limiter; ingestion and preview are not yet covered. Existing Gemini minute/day quotas remain unchanged. OpenAI embeddings use a configurable 20-second SDK timeout and zero automatic retries; Gemini retains its bounded HTTP request and no retry or paid fallback. These are per-operation limits, not a hard end-to-end deadline. Database connection pool limits unchanged; common database/pool and provider exceptions become controlled 503 responses. /health remains liveness; /health/ready checks PostgreSQL, not all dependencies.
+Recoverable cross-encoder failures fall back to hybrid retrieval. Embedding output is validated before writes. Liveness and database readiness are separate checks. Background ingestion is still in-process and may be lost on restart.
 
-The cross-encoder is initialized lazily and its inference serialized. Recoverable failures fall back to the existing hybrid candidates, without another retrieval or paid call. Non-finite/mismatched reranker outputs are rejected; the benchmark rejects fallback results rather than reporting them as neural reranking. PDF processing uses safe stage logs and validates embedding count, dimensions and finite values before inserts. Background ingestion is still in-process and can be lost on restart.
+## Reproduce
 
-Tests use mocked providers and isolated PostgreSQL. Production capacity is unknown; initial limits are conservative and configurable. Phase 7B will measure synthetic concurrent workload behavior and evaluate answer quality. No new service, schema, credentials, model or billing configuration.
+From `ai-service/`:
 
-## Phase 7B: reproducible evaluation
+```bash
+python -m evaluation.phase7.load
+python -m evaluation.phase7.quality
+```
 
-Run from ai-service: python -m evaluation.phase7.load and python -m evaluation.phase7.quality. CI uploads JSON artifacts. The load workload exercises actual FastAPI routes, admission, middleware, query cache, generation prompt/adapter, and response validation via in-process HTTPX ASGI transport. Authentication, retrieval and embeddings are mocked; Gemini HTTP is replaced with a synthetic 100 ms response and no external connection. Three bursts each at 1, 4, 10, 25 and 50 distinct users, plus a same-user burst, report status counts, successful throughput, successful p50/p95/p99 and rejected p95 separately, provider call count and peak concurrency. Mock Gemini quota is refreshed per burst to isolate admission; live quotas remain unchanged. Gates require bounded provider concurrency, no unexpected errors, no wasted provider calls on rejected requests, request IDs and retry hints, released slots, and single-user success. Scheduling can vary, so exact burst acceptance counts and latency are observations, not deterministic gates. The real PostgreSQL and neural retrieval benchmarks remain separate. No production load test, network overhead, actual model timings, CPU/RAM capacity or sustained arrival-rate benchmark is claimed.
+Load tests use actual ASGI routes with mocked authentication and retrieval and a simulated 100 ms generation response. They test bounded provider concurrency, controlled rejection, request recovery and failure cases, not real production capacity.
 
-Failure injection covers database unavailability, network errors, upstream quota and cooldown, unusable model responses, and no retrieved material, with sanitized responses, provider call counts and successful subsequent requests using reset fixture budgets. The answer-quality harness checks lexical rubric phrases, forbidden phrases, numbered citations and abstention on five authored cases. Known-good and known-bad outputs validate the evaluator, not Gemini's factual accuracy or hallucination rate. To evaluate externally generated answers, pass --answers path/to/answers.json with a string answer for each of cnn, bfs, atomicity, missing and injection. Human source-entailment review is necessary, especially for paraphrases and false assertions. Actual model answer-quality evaluation, sustained real workload and production resource measurements remain future work.
+The answer rubric uses authored positive/negative controls. Actual model answers require human source-entailment review. The [reference run and release checklist](../../docs/release-verification.md) report verified measurements and limitations.
 
-## Reference results
-
-See [verified CI measurements and deployment checklist](../../docs/release-verification.md) for the December 2, 2026 reference run, exact commits, scope and limitations.
-
-## Production feedback: answer usefulness
-
-The first production smoke test exposed over-refusal on an acronym (CNN) and a subsequent ambiguous-looking follow-up. The prompt now prioritizes direct conceptual tutoring and explicitly separates general academic background from course-supported statements. Course-specific facts still require course evidence; no retrieval results still short-circuit generation. Earlier refusal boilerplate is omitted from generation context while preserving the student's questions; stored/displayed answers remain unchanged. Grouped citation markers normalize only when all source numbers are valid. The CNN regression exercises the prompt, context and mocked provider; the rubric uses authored answers. Actual model behavior must be re-tested after deployment. No extra provider requests, schema changes or quota changes.
+See also [retrieval benchmark](phase3/README.md) and [conversations and streaming](CONVERSATION.md).

@@ -34,24 +34,13 @@ Actual application ASGI routes with mocked authentication, embedding and retriev
 
 270 requests, 51 successes, 219 controlled rejections, zero unexpected statuses; peak provider concurrency four. No provider calls on rejected requests. The separate same-user burst also passed the per-user limit gate. All five failure cases passed: database outage, provider network error, quota/cooldown, malformed output and absent material. This demonstrates bounded admission and recovery, **not** support for 50 simultaneous live students. Actual inference latency, database contention, network overhead, sustained arrival rates and resource utilization are not represented. The answer rubric passed its authored positive/negative controls, not an evaluation of Gemini's real answers.
 
-## Production release checklist
+## Deployment checks
 
-Use the CampusAI backend service in Render, not any other service. Verify the selected branch is main and the deployed commit includes PR #21. Existing production document vectors must retain their original embedding provider, model and dimensions. Do not increase quotas, switch models, enable paid billing or change secrets to complete these checks.
+- Preserve the existing embedding provider, model and dimensions. Verify the additive review-state and saved-conversation migrations using the deployment's migration process.
+- Confirm the deployed main revision, check liveness (`/health`) and database readiness (`/health/ready`).
+- With a dedicated test account and synthetic PDF, verify ingestion, grounded questions, follow-ups, source references, quiz/flashcard review and saved conversations. Check anonymous and cross-course access denial.
+- Record deployed revisions, observed errors and test results separately from CI. Use existing quota and billing settings; do not switch providers or enable paid billing for smoke tests.
 
-1. Verify the existing Supabase migration metadata for `flashcard_review_state` and `saved_conversations`: RLS enabled, no anon/authenticated direct access, correct cascading foreign keys. If absent, apply the corresponding reviewed additive SQL migration through the existing deployment process; do not rerun destructive setup scripts.
-2. Deploy the current main revision on the CampusAI Render service. Check build/startup logs for dependency and model-load failures. Keep the existing service settings.
-3. Check the backend liveness and readiness endpoints. Both should return HTTP 200. Readiness verifies database connectivity only.
-   ```bash
-   curl -i https://campus-ai-26gf.onrender.com/health
-   curl -i https://campus-ai-26gf.onrender.com/health/ready
-   ```
-4. Open https://campusai.sohampanchal.dev and confirm the frontend is deployed from a compatible main revision.
-5. Sign in using a dedicated test account and a non-sensitive synthetic course PDF. Verify course creation, ingestion, ready status, one grounded question and one follow-up, cited pages, flashcard/quiz generation, first-attempt mastery and adaptive recommendations, due-card rating and saved conversation reload/deletion. Reuse previously created test study materials where possible. Do not repeatedly generate content after quota exhaustion. Review the Gemini free-tier disclosure before sending content.
-6. Confirm anonymous access and cross-course access are denied using controlled test accounts; verify the structured request logs without copying private content or tokens. Clean up only the disposable test records you created, with the test account owner's permission.
-7. Record deployed revisions, smoke-test results, observed request IDs and any failures. Keep production measurements separate from the CI benchmark. If a deployment regresses, restore a previously verified compatible revision; additive tables may remain in place.
+No authenticated production smoke test or production load test is recorded here. Durable ingestion, distributed admission, actual model answer-quality assessment and sustained load measurement remain future work.
 
-## Remaining work
-
-No authenticated production smoke test or production load test has been recorded here. Durable ingestion jobs, a distributed rate limiter, live answer quality/entailment assessment and measured sustained load are not complete. Model answers should still be checked against course sources.
-
-See [reliability design](../ai-service/evaluation/RELIABILITY.md), [retrieval benchmark](../ai-service/evaluation/phase3/README.md), [adaptive learning](../ai-service/evaluation/ADAPTIVE_LEARNING.md) and [conversations](../ai-service/evaluation/CONVERSATION.md).
+[Retrieval protocol](../ai-service/evaluation/phase3/README.md) · [Reliability](../ai-service/evaluation/RELIABILITY.md) · [Adaptive study](../ai-service/evaluation/ADAPTIVE_LEARNING.md) · [Conversations](../ai-service/evaluation/CONVERSATION.md)
