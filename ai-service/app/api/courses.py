@@ -6,12 +6,15 @@ from pydantic import BaseModel, Field
 from app.auth.dependencies import get_current_user_id
 from app.db.course_repository import (
     create_course,
+    course_overview,
+    course_workspace,
     delete_course,
     get_course,
     list_courses,
     update_course,
 )
 from app.db.document_repository import list_documents_for_course
+from app.observability import stage
 
 router = APIRouter(prefix="/courses", tags=["courses"])
 
@@ -57,6 +60,21 @@ def get_courses(
     return {
         "courses": list_courses(user_id),
     }
+
+
+@router.get("/dashboard/overview")
+def overview(user_id: str = Depends(get_current_user_id)):
+    with stage("course_overview"):
+        return course_overview(user_id)
+
+
+@router.get("/{course_id}/workspace")
+def workspace(course_id: UUID,user_id: str = Depends(get_current_user_id)):
+    with stage("course_workspace"):
+        result=course_workspace(str(course_id),user_id)
+    if result is None:
+        raise HTTPException(404,"Course not found.")
+    return result
 
 
 @router.get("/{course_id}")

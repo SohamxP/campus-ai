@@ -75,6 +75,9 @@ jobs:
       - name: Verify saved conversation storage and concurrency on isolated PostgreSQL
         run: python -m evaluation.phase3.check_conversations
 
+      - name: Verify batched course loading and owner isolation on isolated PostgreSQL
+        run: python -m evaluation.phase3.check_course_loading
+
       - name: Benchmark real retrieval on isolated pgvector
         run: python -m evaluation.phase3.run --repeats 2 --report benchmark-report.json
 

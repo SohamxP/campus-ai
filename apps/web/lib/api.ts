@@ -510,3 +510,43 @@ export async function getSourceExcerpt(courseId:string,chunkId:string,ownerId:st
   if(!response.ok)return studyError(response,"Source unavailable");
   return response.json();
 }
+
+
+export type CourseMetrics={documents:number|null;attempts:number|null;accuracy:number|null};
+export type CourseOverview={courses:Course[];metrics:Record<string,CourseMetrics>};
+
+// An older deployed backend does not have these routes. Only its exact route-not-found
+// response permits compatibility fallback, never a failed auth or dependency request.
+async function routeMissing(response:Response){
+  if(response.status!==404)return false;
+  const data=await response.clone().json().catch(()=>null);
+  return data?.detail==="Not Found";
+}
+
+async function ownedHeaders(ownerId:string){
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session||session.user.id!==ownerId)throw new Error("Your session changed. Sign in again.");
+  return {Authorization:`Bearer ${session.access_token}`};
+}
+
+export async function getCourseOverview(ownerId:string,signal?:AbortSignal):Promise<CourseOverview|null>{
+  const response=await fetch(`${API_URL}/courses/dashboard/overview`,{cache:"no-store",signal,headers:await ownedHeaders(ownerId)});
+  if(await routeMissing(response))return null;
+  if(!response.ok)return studyError(response,"Could not load courses");
+  const result:CourseOverview=await response.json();
+  if(result.courses.some(course=>course.user_id!==ownerId))throw new Error("Course ownership mismatch.");
+  return result;
+}
+
+export async function getCourseWorkspace(courseId:string,ownerId:string,signal?:AbortSignal):Promise<{course:Course;documents:DocumentItem[]}>{
+  const response=await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}/workspace`,{cache:"no-store",signal,headers:await ownedHeaders(ownerId)});
+  if(await routeMissing(response)){
+    const [course,documents]=await Promise.all([getCourse(courseId),getDocuments(courseId)]);
+    if(course.user_id!==ownerId||course.id!==courseId)throw new Error("Course ownership mismatch.");
+    return {course,documents};
+  }
+  if(!response.ok)return studyError(response,"Could not load course");
+  const result:{course:Course;documents:DocumentItem[]}=await response.json();
+  if(result.course.user_id!==ownerId||result.course.id!==courseId||result.documents.some(d=>d.course_id!==courseId))throw new Error("Course ownership mismatch.");
+  return result;
+}

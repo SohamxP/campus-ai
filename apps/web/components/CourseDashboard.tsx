@@ -3,9 +3,10 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { createCourse, listCourses, getDocuments, getMastery, updateCourse, removeCourse, type Course } from "@/lib/api";
+import { createCourse, listCourses, getDocuments, getMastery, getCourseOverview, updateCourse, removeCourse, type Course } from "@/lib/api";
 import { filterCourses, recordRecent, validateCourse, summarizeMastery } from "@/lib/dashboard.mjs";
 import WorkspaceIcon, { CampusMark } from "./WorkspaceIcon";
+import {courseSnapshot} from "@/lib/course-snapshot.mjs";
 import { ThemeToggle } from "./ThemeProvider";
 
 type Design = "studio" | "library" | "index" | "scholar";
@@ -85,35 +86,60 @@ export default function CourseDashboard({demo=false}: {demo?: boolean}) {
   const requestId=useRef(0);
   const accountId=useRef("");
   const savingRef=useRef(false);
+  const refreshAbort=useRef<AbortController|null>(null);
   const refresh=useCallback(async()=>{
+    const owner=accountId.current;
+    if(!owner)return;
+    refreshAbort.current?.abort();
+    const controller=new AbortController();refreshAbort.current=controller;
     const current=++requestId.current;
-    setLoading(true);setLoadError("");
+    const valid=()=>current===requestId.current&&accountId.current===owner&&!controller.signal.aborted;
+    const cached=courseSnapshot.read(owner);
+    if(cached){setCourses(cached.courses);setMetrics(cached.metrics);setLoading(false);}
+    else setLoading(true);
+    setLoadError("");
     try{
+      const overview=await getCourseOverview(owner,controller.signal);
+      if(!valid())return;
+      if(overview){
+        courseSnapshot.write(owner,overview);
+        setCourses(overview.courses);setMetrics(overview.metrics);setLoading(false);
+        return;
+      }
+      // Temporary compatibility with the previous backend; preserve progressive loading.
       const items=await listCourses();
-      if(current!==requestId.current)return;
+      if(!valid())return;
+      if(items.some(c=>c.user_id!==owner))throw new Error("Course ownership mismatch.");
       setCourses(items);setMetrics({});setLoading(false);
-      // Bound concurrent requests; a failed metric stays unknown rather than zero.
+      const allMetrics:Record<string,Metrics>={};
       for(let i=0;i<items.length;i+=3){
         const batch=await Promise.all(items.slice(i,i+3).map(async course=>{
           const [docs,mastery]=await Promise.allSettled([getDocuments(course.id),getMastery(course.id)]);
           const stat=mastery.status==="fulfilled"?summarizeMastery(mastery.value):null;
           return [course.id,{documents:docs.status==="fulfilled"?docs.value.length:null,attempts:stat?.attempts??null,accuracy:stat?.accuracy??null}] as const;
         }));
-        if(current!==requestId.current)return;
-        setMetrics(prev=>({...prev,...Object.fromEntries(batch)}));
+        if(!valid())return;
+        Object.assign(allMetrics,Object.fromEntries(batch));
+        setMetrics({...allMetrics});
       }
+      if(valid())courseSnapshot.write(owner,{courses:items,metrics:allMetrics});
     }catch{
-      if(current===requestId.current){setLoadError("Could not load your courses. Check your connection and try again.");setLoading(false);}
+      if(valid()){
+        if(cached)setNotice("Showing recently loaded courses. Refresh failed; try again.");
+        else setLoadError("Could not load your courses. Check your connection and try again.");
+        setLoading(false);
+      }
     }
   },[]);
   useEffect(()=>{
     if(demo)return;
     let active=true;
     function reset(){
-      requestId.current++;accountId.current="";setCourses([]);setMetrics({});setUserId("");setEmail("");setRecent([]);setModal(null);setNotice("");setLoading(true);router.replace("/auth");
+      refreshAbort.current?.abort();courseSnapshot.clear();requestId.current++;accountId.current="";setCourses([]);setMetrics({});setUserId("");setEmail("");setRecent([]);setModal(null);setNotice("");setLoading(true);router.replace("/auth");
     }
     function init(id:string,address:string){
       if(!active||accountId.current===id)return;
+      if(accountId.current&&accountId.current!==id){refreshAbort.current?.abort();courseSnapshot.clear();requestId.current++;}
       accountId.current=id;setUserId(id);setEmail(address);setCourses([]);setMetrics({});setModal(null);setNotice("");
       try{const value=JSON.parse(localStorage.getItem("campusai-recent:"+id)||"[]");setRecent(Array.isArray(value)?value.filter((v:unknown)=>typeof v==="string").slice(0,12):[]);}catch{setRecent([]);}
       void refresh();
@@ -128,7 +154,7 @@ export default function CourseDashboard({demo=false}: {demo?: boolean}) {
       if(error){setLoadError("Could not check your session. Please refresh.");setLoading(false);return;}
       if(!data.session)reset();else init(data.session.user.id,data.session.user.email??"");
     }).catch(()=>{if(active){setLoadError("Could not check your session. Please refresh.");setLoading(false);}});
-    return ()=>{active=false;requestId.current++;accountId.current="";subscription.unsubscribe();};
+    return ()=>{active=false;refreshAbort.current?.abort();requestId.current++;accountId.current="";subscription.unsubscribe();};
   },[demo,refresh,router]);
   useEffect(()=>{
     if(!menu)return;
@@ -169,13 +195,14 @@ export default function CourseDashboard({demo=false}: {demo?: boolean}) {
         setCourses(old=>[added,...old]);setMetrics(old=>({...old,[added.id]:{documents:0,attempts:0,accuracy:null}}));setSection("all");setQuery("");setNotice("Course created.");
       }
       setModal(null);
+      if(!demo){courseSnapshot.clear();void refresh();}
     }catch(e){setModalError(e instanceof Error?e.message:"Something went wrong. Please try again.");}
     finally{savingRef.current=false;setSaving(false);}
   }
   async function signOut(){
     const {error}=await supabase.auth.signOut();
     if(error){setNotice("Could not sign out. Please try again.");return;}
-    router.replace("/auth");router.refresh();
+    courseSnapshot.clear();refreshAbort.current?.abort();router.replace("/auth");router.refresh();
   }
   function courseLink(course:Course, content:React.ReactNode, className:string){
     return demo?<button type="button" className={className} onClick={()=>remember(course)}>{content}</button>:<Link href={"/courses/"+encodeURIComponent(course.id)} className={className} onClick={()=>remember(course)}>{content}</Link>;
@@ -208,7 +235,7 @@ export default function CourseDashboard({demo=false}: {demo?: boolean}) {
         <section aria-label="Course library">
           <div className="flex items-center justify-between gap-3"><h2 className="workspace-section-title">{section==="all"?"Course library":"Recent courses"}<span className="workspace-count">{loading?"":visible.length}</span></h2>{!demo&&<button title="Refresh courses" aria-label="Refresh courses" className="workspace-icon-button" onClick={()=>void refresh()} disabled={loading||!userId}><WorkspaceIcon name="refresh"/></button>}</div>
           <div className="workspace-controls"><label className="workspace-search"><WorkspaceIcon name="search"/><input aria-label="Search courses" placeholder="Search courses…" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery("")}><WorkspaceIcon name="close" width={15} height={15}/></button>}</label>{section==="all"&&<select className="workspace-select" aria-label="Sort courses" value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="recent">Recently opened</option></select>}<div className="workspace-view"><button className="workspace-icon-button" aria-label="Grid view" aria-pressed={view==="grid"} onClick={()=>setView("grid")}><WorkspaceIcon name="grid"/></button><button className="workspace-icon-button" aria-label="List view" aria-pressed={view==="list"} onClick={()=>setView("list")}><WorkspaceIcon name="list"/></button></div></div>
-          {loadError?<div className="workspace-empty" role="alert"><WorkspaceIcon name="refresh" width={28} height={28}/><strong>Could not load courses</strong><p>{loadError}</p><button className="workspace-secondary" onClick={()=>userId?void refresh():window.location.reload()}>Try again</button></div>:loading?<div role="status" className="workspace-empty"><WorkspaceIcon name="book" width={28} height={28}/><strong>Loading your courses…</strong><p>Your workspace will appear here.</p></div>:visible.length===0?<div className="workspace-empty"><WorkspaceIcon name={query?"search":"book"} width={30} height={30}/><strong>{query?"No matching courses":section==="recent"?"No recently opened courses":"Create your first course"}</strong><p>{query?"Try a different course name or code.":section==="recent"?"Courses you open will appear here.":"Add a course, upload your lecture notes, and start studying from your own materials."}</p><button className="workspace-secondary" onClick={()=>query?setQuery(""):section==="recent"?setSection("all"):openModal({kind:"create"})}>{query?"Clear search":section==="recent"?"View all courses":"New course"}</button></div>:<div className="workspace-courses" data-view={view}>
+          {loadError?<div className="workspace-empty" role="alert"><WorkspaceIcon name="refresh" width={28} height={28}/><strong>Could not load courses</strong><p>{loadError}</p><button className="workspace-secondary" onClick={()=>userId?void refresh():window.location.reload()}>Try again</button></div>:loading?<div role="status" className="workspace-empty"><WorkspaceIcon name="book" width={28} height={28}/><strong>Loading your courses…</strong><p>Your workspace will appear here. The server may need to wake up after inactivity.</p></div>:visible.length===0?<div className="workspace-empty"><WorkspaceIcon name={query?"search":"book"} width={30} height={30}/><strong>{query?"No matching courses":section==="recent"?"No recently opened courses":"Create your first course"}</strong><p>{query?"Try a different course name or code.":section==="recent"?"Courses you open will appear here.":"Add a course, upload your lecture notes, and start studying from your own materials."}</p><button className="workspace-secondary" onClick={()=>query?setQuery(""):section==="recent"?setSection("all"):openModal({kind:"create"})}>{query?"Clear search":section==="recent"?"View all courses":"New course"}</button></div>:<div className="workspace-courses" data-view={view}>
           {visible.map(course=>{const stat=metrics[course.id];return <article className="course-tile" data-tone={courseColor(course.id)} key={course.id}><div className="course-tile-top"><div className="course-symbol" data-color={courseColor(course.id)}><WorkspaceIcon name="book" width={20} height={20}/></div><div data-course-menu><button type="button" className="workspace-icon-button" aria-label={"Options for "+course.name} aria-expanded={menu===course.id} onClick={()=>setMenu(old=>old===course.id?null:course.id)}><WorkspaceIcon name="more"/></button>{menu===course.id&&<div className="course-menu"><button onClick={()=>openModal({kind:"edit",course})}><WorkspaceIcon name="edit"/>Edit course</button><button onClick={()=>openModal({kind:"delete",course})}><WorkspaceIcon name="trash"/>Delete course</button></div>}</div></div>{courseLink(course,<><span className="course-code">{course.code||"Course"}</span><h3 className="course-name">{course.name}</h3></>,"course-title-link")}<div className="course-meta"><span><WorkspaceIcon name="file"/>{stat?.documents==null?"— documents":stat.documents+" "+(stat.documents===1?"document":"documents")}</span>{stat?.accuracy!=null&&<span className="course-accuracy" title="Quiz answer accuracy">{stat.accuracy}% quiz accuracy{(design==="index"||design==="scholar")&&<span className="index-meter" aria-hidden="true"><i style={{width:stat.accuracy+"%"}}/></span>}</span>}{courseLink(course,<>Open <WorkspaceIcon name="arrow" width={15} height={15}/></>,"course-open")}</div></article>})}
           </div>}
         </section>

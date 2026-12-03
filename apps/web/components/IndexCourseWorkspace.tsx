@@ -7,9 +7,10 @@ import FlashcardsPanel from "./FlashcardsPanel";
 import QuizPanel from "./QuizPanel";
 import ProgressPanel from "./ProgressPanel";
 import CourseConversation from "./CourseConversation";
-import { deleteDocument, getCourse, getDocuments, uploadDocument, type Course, type DocumentItem } from "@/lib/api";
+import { deleteDocument, getCourseWorkspace, getDocuments, uploadDocument, type Course, type DocumentItem } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { recordRecent } from "@/lib/dashboard.mjs";
+import {courseSnapshot} from "@/lib/course-snapshot.mjs";
 import { previewCourse,previewDocuments } from "@/lib/preview-study";
 
 type Tab="ask"|"flashcards"|"quiz"|"progress";
@@ -34,13 +35,21 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  useEffect(()=>{
    if(demo)return;
    let active=true;
+   const controller=new AbortController();
    setLoading(true);setError("");
-   void Promise.all([getCourse(courseId),getDocuments(courseId)]).then(async ([c,docs])=>{
-     if(!active)return;
-     setCourse(c);setDocuments(docs);
-     try{const {data:{session}}=await supabase.auth.getSession();if(active&&session){const key="campusai-recent:"+session.user.id;const raw=JSON.parse(localStorage.getItem(key)||"[]");localStorage.setItem(key,JSON.stringify(recordRecent(Array.isArray(raw)?raw:[],courseId)));}}catch{}
-   }).catch(()=>{if(active){setCourse(null);setError("Could not load this course. Check your connection or sign in again.");}}).finally(()=>{if(active)setLoading(false);});
-   return ()=>{active=false;};
+   void (async()=>{
+     try{
+       const {data:{session}}=await supabase.auth.getSession();
+       if(!active)return;
+       if(!session)throw new Error("Sign in again.");
+       const owner=session.user.id;
+       const {course:c,documents:docs}=await getCourseWorkspace(courseId,owner,controller.signal);
+       if(!active)return;
+       setCourse(c);setDocuments(docs);setLoading(false);
+       try{const key="campusai-recent:"+owner;const raw=JSON.parse(localStorage.getItem(key)||"[]");localStorage.setItem(key,JSON.stringify(recordRecent(Array.isArray(raw)?raw:[],courseId)));}catch{}
+     }catch{if(active){setCourse(null);setDocuments([]);setError("Could not load this course. Check your connection or sign in again.");setLoading(false);}}
+   })();
+   return ()=>{active=false;controller.abort();};
  },[courseId,demo,reload]);
  useEffect(()=>{
    if(demo||!processing)return;
@@ -51,13 +60,13 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  async function handleUpload(event:FormEvent){
    event.preventDefault();if(!selectedFile||uploading||demo)return;
    setUploading(true);setError("");
-   try{await uploadDocument(courseId,selectedFile);setSelectedFile(null);if(fileInput.current)fileInput.current.value="";setDocuments(await getDocuments(courseId));}
+   try{await uploadDocument(courseId,selectedFile);courseSnapshot.clear();setSelectedFile(null);if(fileInput.current)fileInput.current.value="";setDocuments(await getDocuments(courseId));}
    catch{setError("Could not upload document. Please try again.");}finally{setUploading(false);}
  }
  async function handleDelete(id:string){
    if(deleting||!window.confirm("Delete this document and its indexed content?"))return;
    setDeleting(id);setError("");
-   try{if(!demo)await deleteDocument(id);setDocuments(old=>old.filter(d=>d.id!==id));setConversationRevision(n=>n+1);}
+   try{if(!demo){await deleteDocument(id);courseSnapshot.clear();}setDocuments(old=>old.filter(d=>d.id!==id));setConversationRevision(n=>n+1);}
    catch{setError("Could not delete document.");}finally{setDeleting(null);}
  }
  const nav=(mobile=false)=><nav aria-label="Study tools" className={mobile?"index-course-mobile-tabs":""}>{tabs.map(tab=><button key={tab.id} type="button" className="workspace-nav-item" data-active={activeTab===tab.id} aria-current={activeTab===tab.id?"page":undefined} onClick={()=>setActiveTab(tab.id)}><WorkspaceIcon name={tab.icon}/><span>{tab.label}</span></button>)}</nav>;
