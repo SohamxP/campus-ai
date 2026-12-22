@@ -94,7 +94,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - [x] Vector index configuration and workload explorer.
 - [x] Durable ingestion and version lifecycle scenarios.
 - [x] Reliability, isolation and saturation experiments.
-- [ ] Architecture explorer and case study.
+- [x] Architecture explorer and case study.
 - [ ] Release audit, screenshots and reproducibility checks.
 
 ### Frontend milestone 1 verification
@@ -134,3 +134,10 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - Added public `/engineering-lab/reliability` explorer backed by `apps/web/public/lab/reliability.json` (verbatim bundle of `benchmarks/eval_m8b/retrieval_saturation_report.json`, `benchmarks/eval_m8b_pooled/retrieval_saturation_report.json` and `benchmarks/eval_m8/load_and_reliability_report.json`) and updated `/engineering-lab` to link directly to it.
 - Includes interactive offered-vs-goodput-vs-SLO-goodput and latency percentile charts (log/linear toggle, keyboard-selectable phases), admission policy contrast explicitly labeled non-controlled (no per-user cap vs `per_user=1`), connection pooling summary noting pool-acquire latency was not separately timed, cross-process cache epoch invalidation, active DB backend kill recovery, `campusai_app_login` RLS tenant isolation, and a clearly separated `/health/ready` baseline.
 - Verified verbatim artifact fidelity via `apps/web/tests/reliability-lab.test.mjs`, all 23 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 7 verification
+
+- Added public `/engineering-lab/architecture` explorer (`ArchitectureExplorer.tsx`) with 4 selectable end-to-end flows (ingestion/atomic publish, Q&A hybrid retrieval/streaming citations, worker SIGKILL/DB recovery, tenant isolation/RLS), 10 clickable source-linked components, concise engineering case study, rejected approaches, implemented-vs-default-enabled flag matrix, and scope limitations.
+- Upgraded `/engineering-lab` landing page with a 4-metric headline proof strip computed directly from committed `/public/lab/*.json` snapshots plus direct links to all five interactive labs.
+- Noted doc drift found during source verification (`MIGRATION_AND_ROLLOUT.md` lists `Retry-After: 1` and unpooled RLS, while `main.py` emits `Retry-After: 5` and `database.py` supports pooled RLS).
+- Verified source path existence and `core_config.py` defaults via `apps/web/tests/architecture-lab.test.mjs`, all 25 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
