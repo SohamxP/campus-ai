@@ -196,7 +196,10 @@ function toneDotClass(courseId: string) {
               @click="openCourse(course.id)"
             >
               <span :class="toneDotClass(course.id)" aria-hidden="true" />
-              <span class="truncate">{{ course.code || course.name }}</span>
+              <span class="min-w-0">
+                <span class="block truncate">{{ course.name }}</span>
+                <span v-if="course.code" class="course-code block truncate">{{ course.code }}</span>
+              </span>
             </button>
           </nav>
           <p v-else-if="!coursesState.loading" class="nav-empty">
@@ -313,12 +316,17 @@ function toneDotClass(courseId: string) {
               v-for="course in sidebarCourses.slice(0, 6)"
               :key="course.id"
               type="button"
-              class="side-item"
+              class="side-item side-item--course"
+              :title="course.name"
+              :aria-current="route.params.courseId === course.id ? 'page' : undefined"
               :data-active="route.params.courseId === course.id"
               @click="openCourse(course.id)"
             >
               <span :class="toneDotClass(course.id)" aria-hidden="true" />
-              <span class="truncate">{{ course.code || course.name }}</span>
+              <span class="min-w-0">
+                <span class="block truncate">{{ course.name }}</span>
+                <span v-if="course.code" class="course-code block truncate">{{ course.code }}</span>
+              </span>
             </button>
           </div>
         </template>
@@ -432,13 +440,13 @@ function toneDotClass(courseId: string) {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .nav-empty {
   margin: 2px 8px 0;
   font-size: 12px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .side-nav {
@@ -477,8 +485,15 @@ function toneDotClass(courseId: string) {
 }
 
 .side-item--course {
+  color: var(--ink-gray-8);
   font-size: 13px;
   padding: 6px 9px;
+}
+
+.course-code {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-gray-6);
 }
 
 .tone-dot {

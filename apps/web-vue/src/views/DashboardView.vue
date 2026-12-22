@@ -355,7 +355,7 @@ onUnmounted(() => {
             <Skeleton v-if="coursesState.loading" class="h-6 w-10 rounded" />
             <span v-else>{{ coursesState.courses.length }}</span>
           </div>
-          <div class="stat-note">In your workspace</div>
+          <div class="stat-note stat-note--hint">In your workspace</div>
         </div>
 
         <div class="stat-cell">
@@ -367,13 +367,10 @@ onUnmounted(() => {
             <Skeleton v-if="coursesState.loading || coursesState.metricsPending" class="h-6 w-12 rounded" />
             <span v-else>{{ metricsComplete ? totalDocs : '—' }}</span>
           </div>
-          <div class="stat-note">
-            {{
-              !coursesState.loading && !coursesState.metricsPending && !metricsComplete
-                ? 'Not all counts available'
-                : 'Uploaded materials'
-            }}
+          <div v-if="!coursesState.loading && !coursesState.metricsPending && !metricsComplete" class="stat-note">
+            Not all counts available
           </div>
+          <div v-else class="stat-note stat-note--hint">Uploaded materials</div>
         </div>
 
         <div class="stat-cell">
@@ -444,7 +441,7 @@ onUnmounted(() => {
               size="sm"
             >
               <template #prefix>
-                <Search :size="14" class="text-[var(--ink-gray-5)]" />
+                <Search :size="14" class="text-[var(--ink-gray-6)]" />
               </template>
               <template #suffix>
                 <button
@@ -483,7 +480,7 @@ onUnmounted(() => {
             <template v-if="coursesState.loading">Loading courses…</template>
             <template v-else>
               {{ visibleCourses.length }} {{ visibleCourses.length === 1 ? 'course' : 'courses' }}
-              <span v-if="query.trim()" class="text-[var(--ink-gray-5)]"> matching "{{ query.trim() }}"</span>
+              <span v-if="query.trim()" class="text-[var(--ink-gray-6)]"> matching "{{ query.trim() }}"</span>
             </template>
           </span>
           <span v-if="coursesState.refreshing" class="refresh-pill">Updating…</span>
@@ -580,7 +577,9 @@ onUnmounted(() => {
             <div class="course-primary">
               <div class="course-card-top">
                 <div class="flex min-w-0 items-center gap-2">
+                  <BookOpen :size="16" class="course-icon" aria-hidden="true" />
                   <Badge
+                    class="min-w-0 truncate"
                     :theme="courseTone(course.id)"
                     variant="subtle"
                     :label="course.code || 'Course'"
@@ -595,6 +594,7 @@ onUnmounted(() => {
                     <Button
                       variant="ghost"
                       size="sm"
+                      class="course-menu"
                       :aria-label="`Options for ${course.name}`"
                     >
                       <template #icon>
@@ -605,13 +605,11 @@ onUnmounted(() => {
                 </Dropdown>
               </div>
 
-              <button
-                type="button"
-                class="course-title-btn"
-                @click="openCourse(course)"
-              >
-                <h2 class="course-name">{{ course.name }}</h2>
-              </button>
+              <h2 class="course-name">
+                <button type="button" class="course-title-btn" @click="openCourse(course)">
+                  <span class="sr-only">Open </span>{{ course.name }}
+                </button>
+              </h2>
 
               <p v-if="view === 'grid'" class="course-date">
                 Added {{ formatCreated(course.created_at) }}
@@ -645,16 +643,9 @@ onUnmounted(() => {
                 </template>
               </div>
 
-              <Button
-                variant="subtle"
-                size="sm"
-                label="Open"
-                @click="openCourse(course)"
-              >
-                <template #suffix>
-                  <ArrowRight :size="13" />
-                </template>
-              </Button>
+              <span class="course-open" aria-hidden="true">
+                Open <ArrowRight :size="13" />
+              </span>
             </div>
           </article>
         </div>
@@ -690,7 +681,7 @@ onUnmounted(() => {
   margin: 0;
   font-size: 12px;
   font-weight: 550;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .dash-title {
@@ -716,13 +707,19 @@ onUnmounted(() => {
   gap: 8px;
 }
 
+/* Dashboard panels use Frappe's raised surfaces in dark mode. */
+[data-theme='dark'] .dashboard {
+  --dashboard-panel: var(--surface-gray-2);
+  --dashboard-border: var(--outline-gray-2);
+}
+
 /* Summary Strip */
 .stats-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--outline-gray-1);
+  border: 1px solid var(--dashboard-border, var(--outline-gray-1));
   border-radius: 10px;
-  background: var(--surface-base);
+  background: var(--dashboard-panel, var(--surface-base));
   overflow: hidden;
 }
 
@@ -758,7 +755,7 @@ onUnmounted(() => {
 
 .stat-note {
   font-size: 12px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 /* Continue Studying */
@@ -808,22 +805,22 @@ onUnmounted(() => {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 9px;
-  border: 1px solid var(--outline-gray-1);
+  border: 1px solid var(--dashboard-border, var(--outline-gray-1));
   border-left: 3px solid var(--card-accent, var(--outline-gray-3));
-  background: var(--surface-base);
+  background: var(--dashboard-panel, var(--surface-base));
   cursor: pointer;
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .continue-card:hover {
-  background: var(--surface-gray-2);
+  background: var(--surface-gray-3);
 }
 
 .continue-code {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .continue-name {
@@ -834,7 +831,7 @@ onUnmounted(() => {
 }
 
 .continue-arrow {
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
   flex: none;
 }
 
@@ -864,7 +861,7 @@ onUnmounted(() => {
   justify-content: center;
   border: 0;
   background: transparent;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
   cursor: pointer;
   padding: 2px;
   border-radius: 4px;
@@ -872,6 +869,10 @@ onUnmounted(() => {
 
 .clear-btn:hover {
   color: var(--ink-gray-9);
+}
+
+.toolbar-search :deep(input::placeholder) {
+  color: var(--ink-gray-6);
 }
 
 .toolbar-controls {
@@ -900,7 +901,7 @@ onUnmounted(() => {
 
 .refresh-pill {
   font-size: 12px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 /* Course Cards & List */
@@ -916,13 +917,15 @@ onUnmounted(() => {
 }
 
 .course-card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-radius: 10px;
-  border: 1px solid var(--outline-gray-1);
+  border: 1px solid var(--dashboard-border, var(--outline-gray-1));
   border-top: 3px solid var(--card-accent, var(--outline-gray-2));
-  background: var(--surface-base);
+  background: var(--dashboard-panel, var(--surface-base));
   padding: 14px 15px 12px;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
@@ -983,26 +986,59 @@ onUnmounted(() => {
   gap: 8px;
 }
 
+.course-icon {
+  flex: none;
+  color: var(--card-accent);
+}
+
+/* Keep the menu above the title button's stretched hit area. */
+.course-menu {
+  position: relative;
+  z-index: 2;
+}
+
 .course-title-btn {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  margin-top: 10px;
   text-align: left;
   cursor: pointer;
 }
 
-.course-card[data-view='list'] .course-title-btn {
-  margin-top: 4px;
+.course-title-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  z-index: 1;
 }
 
-.course-title-btn:hover .course-name {
+.course-title-btn:focus-visible {
+  outline: none;
+}
+
+.course-title-btn:focus-visible::after {
+  outline: 2px solid var(--ink-blue-6);
+  outline-offset: 3px;
+}
+
+.course-title-btn:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
+.course-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-gray-8);
+}
+
+.course-card[data-view='list'] .course-name {
+  margin-top: 4px;
+}
+
 .course-name {
-  margin: 0;
+  margin: 10px 0 0;
   font-size: 15.5px;
   line-height: 1.3;
   font-weight: 600;
@@ -1014,7 +1050,7 @@ onUnmounted(() => {
 .course-date {
   margin: 4px 0 0;
   font-size: 12px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .course-card[data-view='list'] .course-date {
@@ -1087,7 +1123,7 @@ onUnmounted(() => {
   padding: 44px 20px;
   border-radius: 10px;
   border: 1px dashed var(--outline-gray-2);
-  background: var(--surface-base);
+  background: var(--dashboard-panel, var(--surface-base));
 }
 
 .empty-icon {
@@ -1127,13 +1163,35 @@ onUnmounted(() => {
 }
 
 @media (max-width: 680px) {
-  .stats-strip {
-    grid-template-columns: minmax(0, 1fr);
+  .stat-cell {
+    padding: 10px 4px;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    overflow-wrap: anywhere;
   }
 
-  .stat-cell + .stat-cell {
-    border-left: 0;
-    border-top: 1px solid var(--outline-gray-1);
+  .stat-label {
+    font-size: 11.5px;
+  }
+
+  .stat-label svg {
+    display: none;
+  }
+
+  .stat-value {
+    max-width: 100%;
+    min-height: 24px;
+    font-size: 19px;
+  }
+
+  .stat-note {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .stat-note--hint {
+    display: none;
   }
 
   .course-grid,
