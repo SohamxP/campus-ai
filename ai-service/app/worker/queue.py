@@ -305,11 +305,6 @@ def write_chunks_and_complete_job(
                     embedding
                 )
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (document_id, page_number, chunk_index) DO UPDATE
-                SET
-                    content = EXCLUDED.content,
-                    content_sha256 = EXCLUDED.content_sha256,
-                    embedding = EXCLUDED.embedding
                 """,
                 (
                     document_id,
