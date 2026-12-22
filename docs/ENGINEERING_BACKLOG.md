@@ -156,7 +156,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 Controlled migration from Next.js/React (`apps/web`) to a parallel Vue 3/Vite frontend using Frappe UI natively, preserving all existing functionality, API contracts, and Engineering Lab artifacts.
 
 - [x] **M1 — Course loading diagnosis & safe improvements** (`benchmarks/eval_m1_course_loading/course_loading_report.json`, `ai-service/evaluation/benchmark_course_loading.py`, `ai-service/sql/007_course_loading_indexes.sql`, `docs/course-loading.md`, `apps/web` session-token reuse, abort cancellation, workspace snapshot seeding, skeleton states)
-- [ ] **M2 — Frappe UI migration foundation** (parallel Vue 3/Vite app, Router, auth/API contracts, shell, tokens, light/dark themes, Vercel compatibility)
+- [x] **M2 — Frappe UI migration foundation** (parallel Vue 3/Vite app, Router, auth/API contracts, shell, tokens, light/dark themes, Vercel compatibility)
 - [ ] **M3 — Public landing page & authentication** (positioning, Engineering Lab entry, sign-in/register/reset flows)
 - [ ] **M4 — Course dashboard & navigation** (distinct cards, search/sort/view toggle, create/edit/delete, progressive stats, empty states)
 - [ ] **M5 — AI study workspace & document management** (streaming chat, stop control, saved chats, citation inspector, drag-drop upload, polling, privacy disclosures)
@@ -179,3 +179,17 @@ Dataset: `200` users, `2,000` courses, `10,000` documents, `6,000` `concept_mast
 | Workspace (`2` reqs vs `1` req) | `2.182 ms` | `1.008 ms` | `2.2×` faster locally |
 
 Carry-over requirements for the Vue 3/Frappe UI frontend are documented in `docs/course-loading.md`.
+
+### M2 verification (`apps/web-vue`)
+
+- **Dependencies & security audit**:
+  - All 3 initial moderate npm advisories traced to one chain: `frappe-ui@1.3.0` (`dev: false`) → `@tailwindcss/typography@0.5.20` (`dev: false`) → `postcss-selector-parser@6.0.10` (`<6.1.5`, GHSA-rj75-hqrm-r3gf, CWE-400/407, CVSS 5.9). Note: npm flags it as `prod`, though `@tailwindcss/typography` is a build-time Tailwind plugin and `postcss-selector-parser` is absent from `dist/`.
+  - Applied safe override in `apps/web-vue/package.json` (`"@tailwindcss/typography": { "postcss-selector-parser": "^6.1.6" }`) without downgrading `frappe-ui` or running `npm audit fix --force`. Re-running `npm audit --json` reports **0 vulnerabilities** (`0 info/low/moderate/high/critical`).
+  - Found truncated local installs of `@lucide/vue@1.95.0` and `lucide-static@1.95.0` (missing `dist/esm/*.mjs`, `dist/*.d.ts`, and `lucide-static/icons/`). Restored both packages via `npm install --no-audit --no-fund`.
+  - **Lockfile integrity repair**: 385/436 entries (including all 17 direct deps) previously lacked `resolved`/`integrity` metadata (only 50 uninstalled optional platform binaries and the 1 overridden `postcss-selector-parser@6.1.6` had it), so `npm ci` passed without SHA-512 verification. Regenerated `apps/web-vue/package-lock.json` in an isolated temp dir with **0 version changes** (`436/436` entries now include `resolved` and `integrity`; optional `@esbuild/*`/`@rollup/*` entries hoisted cleanly). Verified clean `npm ci` in `/tmp` (`386` packages in `2s`, **0 vulnerabilities**), `lint`, `typecheck`, `test` (3/3), `build` (`2.83s`), and **byte-identical `dist/`** (`diff -rq`).
+  - **Commit hygiene**: verified `git ls-files --others --exclude-standard apps/web-vue` contains 38 source/config files only (placeholder `.env.example`; no `.env*`, `node_modules/`, `dist/`, credentials, or temp browser scripts).
+- **TypeScript & native Frappe UI integration**:
+  - Added missing declarations `src/lib/auth-flow.d.mts` and `src/lib/stream-events.d.mts` matching `course-snapshot.d.mts`.
+  - Verified native integration: `frappe-ui/vite`, `frappe-ui/tailwind` preset with `darkMode: ['selector', '[data-theme="dark"]']`, `frappe-ui/style.css`, components (`Alert`, `Badge`, `Button`, `Dropdown`, `TextInput`, `Tooltip`), `useColorScheme()`, and `--surface-*`/`--ink-*`/`--outline-*` tokens.
+- **Checks**: `npm run lint` (0 errors/warnings), `npm run typecheck` (0 errors), `npm test` (3/3 passed), `npm run build` (passed in `2.83s`).
+- **Headless Chrome CDP (`1280×800` & `375×812`)**: verified redirects (`/` → `/auth`, `/courses/cs-101` → `/auth?next=/courses/cs-101`), `/auth`, `/auth/reset-password`, `/welcome`, `/engineering-lab`, `/engineering-lab/vectors`; `0` horizontal overflows, `0` console/page errors, `0` external requests; `useColorScheme()` toggled `dark` (`oklch(0.239 0 0)`) → `light` (`oklch(0.979 0 0)`) and persisted `localStorage.theme` across navigation; mobile drawer opened cleanly with `0` overflow.

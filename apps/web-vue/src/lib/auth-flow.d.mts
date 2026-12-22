@@ -1,0 +1,11 @@
+export const signupMessage: string;
+export const resetMessage: string;
+export const resendMessage: string;
+export const cooldownMs: number;
+export function normalizeEmail(email: string): string;
+export function validateNewPassword(password: string, confirmation: string): string;
+export function secondsRemaining(deadline: number, now: number): number;
+export function errorCode(error: unknown): string;
+export function authError(error: unknown): string;
+export function isPrivateAccountError(error: unknown): boolean;
+export function recoveryTokens(hash: string): { access_token: string; refresh_token: string } | null;
