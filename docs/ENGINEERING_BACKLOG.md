@@ -20,9 +20,10 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 6 | Document and index lifecycle | Done | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py` |
 | 6b | End-to-end API, retrieval, and lifecycle integration | Done | `ai-service/sql/004_queue_lifecycle_link.sql`, wired `app/api/documents.py`, `app/db/retrieval_repository.py`, `app/worker/{queue,runner}.py`, `ai-service/tests/test_e2e_lifecycle_api.py` |
 | 7 | Answer quality and tenant isolation | Done | `ai-service/app/services/generation_service.py`, `ai-service/evaluation/answer_eval.py`, `ai-service/tests/test_security_and_isolation.py`, `docs/HUMAN_REVIEW_PROTOCOL.md`, `benchmarks/eval_m7/answer_eval_simulated_report.json` |
-| 8 | Distributed reliability and load testing | Done | `ai-service/sql/005_rls_and_runtime_reliability.sql`, `ai-service/app/reliability.py`, `ai-service/tests/test_reliability_and_rls.py`, `ai-service/evaluation/benchmark_load.py`, `benchmarks/eval_m8/` |
-| 9 | Public engineering evidence | Next | Architecture/lifecycle/recovery Mermaid diagrams, case study, reproducibility guide, README update, security/dependency/CI audit |
-| 10 | Interactive Engineering Showcase | Pending (deferred until after M9) | Upgrade existing Next.js frontend: retrieval inspector (lexical/dense/hybrid), source highlighting & citations, live ingestion progress/failures, version history/replacement, benchmark comparisons using committed artifacts, responsive public-safe demo |
+| 8 | Distributed reliability and load testing | Done (`/health/ready` & `/` baseline) | `benchmarks/eval_m8/` (open-loop health/root baseline; real retrieval saturation moved to Task 8b) |
+| 8b | Real retrieval saturation and recovery benchmark | Next | Authenticated hybrid retrieval endpoint load test with cached local embeddings, PG17/pgvector, `campusai_app` runtime role, real `429` shedding, cancellation, cross-process cache invalidation & transient DB recovery |
+| 9 | Public engineering evidence | Done (uncommitted) | `docs/ENGINEERING_CASE_STUDY.md`, `docs/REPRODUCIBILITY.md`, updated `README.md` (to be updated with Task 8b results) |
+| 10 | Interactive Engineering Showcase | Pending (after Task 8b) | Upgrade existing Next.js frontend: retrieval inspector (lexical/dense/hybrid), source highlighting & citations, live ingestion progress/failures, version history/replacement, benchmark comparisons using committed artifacts, responsive public-safe demo |
 
 ## Milestone 1: Baseline Audit Findings
 
@@ -74,7 +75,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
 ## Exact Next Task
-**Milestone 9 — Public engineering evidence** (followed by Milestone 10 — Interactive Engineering Showcase, then final release audit):
-1. Publish architecture, ingestion lifecycle, and crash-recovery Mermaid diagrams plus a concise engineering case study linking every numerical claim to raw benchmark JSON/SVG artifacts.
-2. Update `README.md` with measured results, engineering trade-offs, exact reproduction commands, and explicit limitations.
-3. Run final regression, security, dependency, and documentation audits (preserving deployment compatibility).
+**Task 8b — Real retrieval saturation and recovery benchmark** (after committing M9):
+1. Benchmark actual authenticated `POST /query/retrieve-hybrid` (local test HS256/RS256 JWKS mock or dependency-injected local verifier — no prod Supabase) using cached `all-MiniLM-L6-v2` and isolated PostgreSQL 17 + `pgvector 1.0.0` under non-superuser `campusai_app` runtime role.
+2. Ramp open-loop arrival rates across independent FastAPI + worker processes until genuine saturation and HTTP `429` admission-control rejection occur; measure p50/p95/p99 latency, throughput, SLO goodput, rejection/error rates, and recovery time.
+3. Verify request cancellation, cross-process cache invalidation, transient DB failure recovery, and runtime-role tenant isolation. Save raw JSON + saturation/latency SVG plots and update `README.md`, `ENGINEERING_CASE_STUDY.md`, and `REPRODUCIBILITY.md`.
+4. Proceed to **Milestone 10 — Interactive Engineering Showcase** after Task 8b.

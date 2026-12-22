@@ -572,6 +572,30 @@ Potential future improvements include:
 
 ---
 
+## Engineering & Retrieval Benchmarks
+
+All retrieval, vector scaling, durable queue, lifecycle, isolation, and load
+benchmarks below were measured on a single Apple M4 MacBook Air (16 GB RAM,
+local PostgreSQL 17.10 + `pgvector 1.0.0`, offline cached MiniLM models, `$0` API
+spend). See the full [Engineering Case Study](docs/ENGINEERING_CASE_STUDY.md),
+[Dataset Card](benchmarks/datasets/DATASET_CARD.md), and
+[Reproducibility Guide](docs/REPRODUCIBILITY.md).
+
+| Area | Key Measured Result | Artifact |
+| --- | --- | --- |
+| Retrieval (`beir_scifact/test`, `n=300`) | Tuned hybrid RRF: **`nDCG@10 = 0.7080`**, `MRR@10 = 0.6795`, `p95 = 13.63ms` (beat BM25 `0.6677`, dense `0.6451`, and MS MARCO reranker `0.6886` @ `282.6ms`) | [report](benchmarks/eval_m3/retrieval_optimization_report.json) |
+| Semantic `pgvector` (`17K` real chunks) | `hnsw_ef20`: **`Recall@10 = 0.9533`**, `p95 = 0.224ms`, `6,452 QPS` (`8.2×` vs exact) | [report](benchmarks/eval_m4_semantic/pgvector_semantic_report.json) |
+| Semantic `pgvector` (`100K` scaled) | `hnsw_ef160`: **`Recall@10 = 0.9727`**, `p95 = 0.958ms`, `1,623 QPS` (`10.5×` vs exact) | [plot](benchmarks/eval_m4_semantic/pgvector_semantic_pareto.svg) |
+| Durable PG queue (`SKIP LOCKED`) | `4 workers × 2`: **`297.06 jobs/s`**, `0` duplicate chunks; `SIGKILL` recovery `~667ms` | [report](benchmarks/eval_m5/durable_queue_report.json) |
+| Open-loop mixed load & fault injection | `25 RPS` (`p95=11.5ms`), `90 RPS` (`p95=3.4ms`), `0%` error; `18/18` jobs survived `SIGKILL` | [report](benchmarks/eval_m8/load_and_reliability_report.json) |
+| Tenant isolation & prompt security | Permanent `FORCE RLS` (`campusai_app`, `NOBYPASSRLS`), `404` API auth checks, prompt-fence escaping, invalid citation stripping | [tests](ai-service/tests/test_security_and_isolation.py) |
+
+Limitations: single-machine benchmarks only; `1M` vector scale safely capped at
+`100K` on 16 GB unified memory; automated answer metrics use deterministic
+extractive fallback rather than paid LLM evaluation.
+
+---
+
 ## Disclaimer
 
 CampusAI is an academic productivity project. AI-generated responses may contain errors and should be verified against official course materials and instructor guidance.
