@@ -91,7 +91,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - [x] Workspace foundation, keyboard navigation, connection feedback and public Engineering Lab entry.
 - [x] Grounded study workflows and citation inspection.
 - [x] Interactive retrieval and ranking comparisons.
-- [ ] Vector index configuration and workload explorer.
+- [x] Vector index configuration and workload explorer.
 - [ ] Durable ingestion and version lifecycle scenarios.
 - [ ] Reliability, isolation and saturation experiments.
 - [ ] Architecture explorer and case study.
@@ -115,3 +115,9 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - The public retrieval route compares five ranking methods across four selected synthetic test queries. The replay stores up to ten passage IDs per method and shows the first five. Expand any result or the relevance judgments to inspect the underlying text.
 - Regenerate the fixture from the repository root with `cd ai-service && .venv/bin/python -m evaluation.export_ranking_lab`. The script uses cached CPU models at the revisions in the original report. Two independent exports produced identical bytes. The SciFact leaderboard and per-query examples match the committed report exactly. SciFact examples expose recorded scores and judged IDs only.
 - Production build, TypeScript, route lint and all 20 frontend tests passed. Anonymous Chrome checks at 375px and 1280px verified all four queries across five methods, passage expansion, benchmark sorting, claim selection, raw data and evidence targets. Neither browser session made external or authenticated requests.
+
+### Frontend milestone 4 verification
+
+- Added public `/engineering-lab/vectors` explorer backed by `apps/web/public/lab/vectors.json`, a verbatim snapshot of `benchmarks/eval_m4_semantic/pgvector_semantic_report.json` and `benchmarks/eval_m4/pgvector_scaling_report.json`. Updated `/engineering-lab` to link directly to the new route.
+- Covers exact scan, IVFFlat and HNSW with an interactive recall-latency Pareto chart (p50/p95 toggle, log/linear axis, recall target filter, 17K/100K/stress overlay), keyboard-selectable points and table rows, recorded `EXPLAIN ANALYZE` plans, course-scoped hot/cold filtering (including IVFFlat under-filling and HNSW iterative scan), build/storage/300-row write overhead, 100K concurrency snapshot, semantic-vs-synthetic comparison, and the unexecuted 1M projection.
+- Verified verbatim artifact fidelity via `apps/web/tests/vectors-lab.test.mjs`, all 21 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
