@@ -14,10 +14,12 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 1 | Reproducible baseline | Done | `benchmarks/baseline/environment.json`, `ai-service/evaluation/evaluate_retrieval.py`, `ai-service/evaluation/results.txt`, `ai-service/tests/test_evaluation_metrics.py` |
 | 2 | Realistic retrieval evaluation | Done | `benchmarks/datasets/DATASET_CARD.md`, `benchmarks/datasets/campus_synthetic/`, `benchmarks/eval_m2/*.json`, `ai-service/evaluation/{metrics,prepare_beir_scifact,build_synthetic_dataset,run_benchmark}.py`, `ai-service/tests/test_ir_metrics.py` |
 | 3 | Retrieval and ranking optimization | Done | `benchmarks/eval_m3/retrieval_optimization_report.json`, `benchmarks/eval_m3/pareto_scifact_test.svg`, `ai-service/evaluation/{retrieval_components,optimize_retrieval}.py`, `ai-service/tests/test_retrieval_tuning.py` |
-| 4 | Vector database scaling | Done | `ai-service/sql/001_ai_schema.sql`, `ai-service/evaluation/benchmark_pgvector.py`, `ai-service/tests/test_pgvector_schema.py`, `benchmarks/eval_m4/pgvector_scaling_report.json`, `benchmarks/eval_m4/pgvector_recall_latency_100k.svg` |
+| 4 | Vector database scaling | Done (stress case) | `benchmarks/eval_m4/pgvector_scaling_report.json` (synthetic uniform-on-`S^383` worst-case stress run) |
+| 4b | Realistic semantic pgvector scaling benchmark | Done | `ai-service/evaluation/benchmark_pgvector_semantic.py`, `benchmarks/eval_m4_semantic/pgvector_semantic_report.json`, `benchmarks/eval_m4_semantic/pgvector_semantic_pareto.svg` |
 | 5 | Durable ingestion and distributed workers | Done | `ai-service/sql/002_ingestion_queue.sql`, `ai-service/app/worker/{queue,runner}.py`, `ai-service/tests/test_durable_queue.py`, `ai-service/evaluation/benchmark_queue.py`, `benchmarks/eval_m5/durable_queue_report.json` |
-| 6 | Document and index lifecycle | Done | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py`, backward-compatible `queue.py` insert fix |
-| 7 | Answer quality and tenant isolation | Next | Pending (citation precision, evidence coverage, groundedness, abstention, prompt injection, invalid citations, cross-tenant isolation) |
+| 6 | Document and index lifecycle | Done (core module) | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py` |
+| 6b | End-to-end API, retrieval, and lifecycle integration | Next | Wire versioning, deletion propagation, active index visibility & durable queue into `app/api/*` and `retrieval_repository.py`; verify E2E on isolated PG |
+| 7 | Answer quality and tenant isolation | Pending | Pending (citation precision, evidence coverage, groundedness, abstention, prompt injection, invalid citations, cross-tenant isolation) |
 | 8 | Distributed reliability and load testing | Pending | Pending |
 | 9 | Public engineering evidence | Pending | Pending |
 
@@ -71,7 +73,7 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
 ## Exact Next Task
-**Milestone 7 — Answer quality and tenant isolation**:
-1. Add deterministic answer/citation evaluator (`ai-service/evaluation/answer_eval.py`): citation precision, citation validity (no hallucinated `[Source N]`), evidence coverage, abstention on unanswerable queries, and a documented human-review protocol.
-2. Harden `generation_service.py` prompt delimiting against indirect prompt injection and add post-generation citation validation/filtering (preserving existing tests and extractive fallback).
-3. Test malicious document instructions, prompt injection, invalid citations, unauthorized document access, and cross-tenant retrieval leakage (both unit/mocked generation and real isolated PostgreSQL tenant-filter verification). Clearly distinguish simulated vs real-model evidence.
+**Task 6b — End-to-end API, retrieval, and lifecycle integration**:
+1. Wire document versioning, deletion propagation, active index visibility, and durable ingestion queue into `app/api/documents.py`, `app/db/retrieval_repository.py`, and `app/worker/runner.py` (opt-in or auto-detected, keeping existing unit tests green).
+2. Verify end-to-end upload, replacement, retrieval, deletion, `SIGKILL` crash recovery, and index rollback through actual FastAPI routes and retrieval repository functions against isolated PostgreSQL 17.
+3. After Task 6b, resume Milestones 7–9.
