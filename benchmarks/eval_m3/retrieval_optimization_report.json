@@ -1,0 +1,1009 @@
+{
+  "schema_version": 1,
+  "milestone": "3-retrieval-and-ranking-optimization",
+  "timestamp_utc": "2026-12-22T00:37:30.552928+00:00",
+  "environment": {
+    "python": "3.14.10 (main, Oct 25 2026, 17:12:00) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "hf_offline": "1",
+    "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embed_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "rerank_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "rerank_max_length": 256,
+    "embed_load_ms": 140.1,
+    "rerank_load_ms": 44.1,
+    "rss_start_mb": 369.91,
+    "rss_after_embed_mb": 395.66,
+    "rss_after_rerank_mb": 403.28,
+    "peak_rss_mb": 1203.41,
+    "scifact_doc_encode_ms": 3.0,
+    "scifact_doc_cache_hit": true,
+    "single_query_embed_ms": {
+      "count": 100,
+      "mean": 5.287,
+      "p50": 4.343,
+      "p95": 6.467,
+      "p99": 9.005,
+      "max": 81.089
+    }
+  },
+  "tuning_protocol": "All hyperparameter sweeps (BM25 k1/b, RRF k/pool/weight, chunk size/overlap, reranker candidate budget C) were run strictly on beir_scifact/dev (n=200). Selected configurations were evaluated once on held-out test splits.",
+  "dev_sweeps": {
+    "bm25": [
+      {
+        "name": "bm25_k1=0.9_b=0.4",
+        "query_count": 200,
+        "hit_at_k": {
+          "1": 0.565,
+          "3": 0.69,
+          "5": 0.75,
+          "10": 0.8
+        },
+        "recall_at_k": {
+          "1": 0.537083,
+          "3": 0.665,
+          "5": 0.728333,
+          "10": 0.782083
+        },
+        "ndcg_at_k": {
+          "1": 0.565,
+          "3": 0.622512,
+          "5": 0.649455,
+          "10": 0.667886
+        },
+        "mrr": 0.641911,
+        "latency_ms": {
+          "count": 200,
+          "mean": 5.338,
+          "p50": 5.13,
+          "p95": 9.242,
+          "p99": 12.022,
+          "max": 16.595
+        },
+        "throughput_qps": 187.34,
+        "estimated_api_cost_usd": 0.0,
+        "k1": 0.9,
+        "b": 0.4
+      },
+      {
+        "name": "bm25_k1=1.2_b=0.75",
+        "query_count": 200,
+        "hit_at_k": {
+          "1": 0.565,
+          "3": 0.69,
+          "5": 0.755,
+          "10": 0.8
+        },
+        "recall_at_k": {
+          "1": 0.535833,
+          "3": 0.665,
+          "5": 0.734583,
+          "10": 0.784583
+        },
+        "ndcg_at_k": {
+          "1": 0.565,
+          "3": 0.621994,
+          "5": 0.650803,
+          "10": 0.667897
+        },
+        "mrr": 0.641829,
+        "latency_ms": {
+          "count": 200,
+          "mean": 5.457,
+          "p50": 5.308,
+          "p95": 9.673,
+          "p99": 13.575,
+          "max": 16.011
+        },
+        "throughput_qps": 183.25,
+        "estimated_api_cost_usd": 0.0,
+        "k1": 1.2,
+        "b": 0.75
+      },
+      {
+        "name": "bm25_k1=1.5_b=0.75",
+        "query_count": 200,
+        "hit_at_k": {
+          "1": 0.575,
+          "3": 0.69,
+          "5": 0.745,
+          "10": 0.79
+        },
+        "recall_at_k": {
+          "1": 0.543333,
+          "3": 0.665,
+          "5": 0.724583,
+          "10": 0.774583
+        },
+        "ndcg_at_k": {
+          "1": 0.575,
+          "3": 0.62497,
+          "5": 0.649473,
+          "10": 0.667279
+        },
+        "mrr": 0.645024,
+        "latency_ms": {
+          "count": 200,
+          "mean": 4.221,
+          "p50": 4.031,
+          "p95": 7.02,
+          "p99": 8.933,
+          "max": 12.051
+        },
+        "throughput_qps": 236.91,
+        "estimated_api_cost_usd": 0.0,
+        "k1": 1.5,
+        "b": 0.75
+      },
+      {
+        "name": "bm25_k1=2.0_b=0.9",
+        "query_count": 200,
+        "hit_at_k": {
+          "1": 0.56,
+          "3": 0.695,
+          "5": 0.745,
+          "10": 0.79
+        },
+        "recall_at_k": {
+          "1": 0.528333,
+          "3": 0.670833,
+          "5": 0.724583,
+          "10": 0.774583
+        },
+        "ndcg_at_k": {
+          "1": 0.56,
+          "3": 0.621982,
+          "5": 0.644374,
+          "10": 0.66162
+        },
+        "mrr": 0.637179,
+        "latency_ms": {
+          "count": 200,
+          "mean": 4.418,
+          "p50": 4.184,
+          "p95": 7.17,
+          "p99": 10.813,
+          "max": 12.63
+        },
+        "throughput_qps": 226.35,
+        "estimated_api_cost_usd": 0.0,
+        "k1": 2.0,
+        "b": 0.9
+      }
+    ],
+    "selected_bm25": [
+      1.2,
+      0.75
+    ],
+    "dense_minilm": {
+      "name": "dense_minilm",
+      "query_count": 200,
+      "hit_at_k": {
+        "1": 0.535,
+        "3": 0.695,
+        "5": 0.73,
+        "10": 0.785
+      },
+      "recall_at_k": {
+        "1": 0.502917,
+        "3": 0.667083,
+        "5": 0.7075,
+        "10": 0.776667
+      },
+      "ndcg_at_k": {
+        "1": 0.535,
+        "3": 0.612614,
+        "5": 0.62919,
+        "10": 0.65319
+      },
+      "mrr": 0.623956,
+      "latency_ms": {
+        "count": 200,
+        "mean": 5.365,
+        "p50": 5.357,
+        "p95": 5.371,
+        "p99": 5.386,
+        "max": 7.448
+      },
+      "throughput_qps": 186.39,
+      "estimated_api_cost_usd": 0.0
+    },
+    "rrf_top5": [
+      {
+        "k_rrf": 10,
+        "pool": 100,
+        "w_dense": 0.3,
+        "w_bm25": 0.7,
+        "ndcg10": 0.699297,
+        "recall10": 0.812083,
+        "mrr10": 0.672992
+      },
+      {
+        "k_rrf": 10,
+        "pool": 50,
+        "w_dense": 0.5,
+        "w_bm25": 0.5,
+        "ndcg10": 0.699284,
+        "recall10": 0.827083,
+        "mrr10": 0.664998
+      },
+      {
+        "k_rrf": 10,
+        "pool": 20,
+        "w_dense": 0.5,
+        "w_bm25": 0.5,
+        "ndcg10": 0.69896,
+        "recall10": 0.835417,
+        "mrr10": 0.662887
+      },
+      {
+        "k_rrf": 10,
+        "pool": 50,
+        "w_dense": 0.3,
+        "w_bm25": 0.7,
+        "ndcg10": 0.697798,
+        "recall10": 0.812083,
+        "mrr10": 0.670909
+      },
+      {
+        "k_rrf": 10,
+        "pool": 100,
+        "w_dense": 0.5,
+        "w_bm25": 0.5,
+        "ndcg10": 0.697784,
+        "recall10": 0.822083,
+        "mrr10": 0.664534
+      }
+    ],
+    "rrf_bottom3": [
+      {
+        "k_rrf": 100,
+        "pool": 20,
+        "w_dense": 0.7,
+        "w_bm25": 0.3,
+        "ndcg10": 0.681732,
+        "recall10": 0.800417,
+        "mrr10": 0.652562
+      },
+      {
+        "k_rrf": 30,
+        "pool": 20,
+        "w_dense": 0.7,
+        "w_bm25": 0.3,
+        "ndcg10": 0.683151,
+        "recall10": 0.800417,
+        "mrr10": 0.655228
+      },
+      {
+        "k_rrf": 100,
+        "pool": 100,
+        "w_dense": 0.7,
+        "w_bm25": 0.3,
+        "ndcg10": 0.68349,
+        "recall10": 0.815417,
+        "mrr10": 0.650351
+      }
+    ],
+    "selected_rrf": {
+      "k_rrf": 10,
+      "pool": 100,
+      "w_dense": 0.3,
+      "w_bm25": 0.7,
+      "ndcg10": 0.699297,
+      "recall10": 0.812083,
+      "mrr10": 0.672992
+    },
+    "chunking": [
+      {
+        "config": "full_abstract",
+        "chunk_count_full": 5183,
+        "dense_corpus_docs": 5183,
+        "bm25_ndcg10_full": 0.667897,
+        "dense_ndcg10_full": 0.65319,
+        "dense_ndcg10_sub1k": 0.794975
+      },
+      {
+        "config": "c1200_o200",
+        "chunk_count_full": 9189,
+        "dense_sub1k_chunk_count": 1819,
+        "bm25_ndcg10_full": 0.658342,
+        "dense_ndcg10_full": 0.671232,
+        "dense_ndcg10_sub1k": 0.79633
+      },
+      {
+        "config": "c600_o100",
+        "chunk_count_full": 17135,
+        "dense_sub1k_chunk_count": 3379,
+        "bm25_ndcg10_full": 0.643995,
+        "dense_ndcg10_full": null,
+        "dense_ndcg10_sub1k": 0.814516
+      },
+      {
+        "config": "c400_o80",
+        "chunk_count_full": 25653,
+        "dense_sub1k_chunk_count": 5080,
+        "bm25_ndcg10_full": 0.626728,
+        "dense_ndcg10_full": null,
+        "dense_ndcg10_sub1k": 0.808276
+      }
+    ],
+    "rerank_budget": [
+      {
+        "candidates": 10,
+        "ndcg10": 0.696145,
+        "hit1": 0.58,
+        "recall10": 0.812083,
+        "mrr10": 0.666159
+      },
+      {
+        "candidates": 20,
+        "ndcg10": 0.682074,
+        "hit1": 0.565,
+        "recall10": 0.798333,
+        "mrr10": 0.651534
+      },
+      {
+        "candidates": 40,
+        "ndcg10": 0.68972,
+        "hit1": 0.57,
+        "recall10": 0.820833,
+        "mrr10": 0.658401
+      }
+    ],
+    "selected_rerank_c": 10
+  },
+  "scifact_test_leaderboard": [
+    {
+      "name": "bm25_default",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.55,
+        "3": 0.7,
+        "5": 0.746667,
+        "10": 0.8
+      },
+      "recall_at_k": {
+        "1": 0.5315,
+        "3": 0.677333,
+        "5": 0.722611,
+        "10": 0.778833
+      },
+      "ndcg_at_k": {
+        "1": 0.55,
+        "3": 0.627676,
+        "5": 0.646404,
+        "10": 0.666974
+      },
+      "mrr": 0.638179,
+      "latency_ms": {
+        "count": 300,
+        "mean": 4.439,
+        "p50": 4.203,
+        "p95": 8.241,
+        "p99": 9.914,
+        "max": 11.145
+      },
+      "throughput_qps": 225.28,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "bm25_tuned(1.2,0.75)",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.55,
+        "3": 0.703333,
+        "5": 0.746667,
+        "10": 0.806667
+      },
+      "recall_at_k": {
+        "1": 0.5315,
+        "3": 0.680667,
+        "5": 0.722611,
+        "10": 0.784
+      },
+      "ndcg_at_k": {
+        "1": 0.55,
+        "3": 0.628907,
+        "5": 0.646142,
+        "10": 0.667698
+      },
+      "mrr": 0.638214,
+      "latency_ms": {
+        "count": 300,
+        "mean": 4.32,
+        "p50": 4.05,
+        "p95": 8.129,
+        "p99": 9.624,
+        "max": 10.557
+      },
+      "throughput_qps": 231.48,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "dense_minilm",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.503333,
+        "3": 0.683333,
+        "5": 0.753333,
+        "10": 0.793333
+      },
+      "recall_at_k": {
+        "1": 0.482333,
+        "3": 0.660333,
+        "5": 0.737944,
+        "10": 0.783333
+      },
+      "ndcg_at_k": {
+        "1": 0.503333,
+        "3": 0.596729,
+        "5": 0.629283,
+        "10": 0.645082
+      },
+      "mrr": 0.604725,
+      "latency_ms": {
+        "count": 300,
+        "mean": 5.444,
+        "p50": 5.441,
+        "p95": 5.481,
+        "p99": 5.518,
+        "max": 6.597
+      },
+      "throughput_qps": 183.69,
+      "estimated_api_cost_usd": 0.0,
+      "search_only_ms": {
+        "count": 300,
+        "mean": 0.158,
+        "p50": 0.154,
+        "p95": 0.194,
+        "p99": 0.231,
+        "max": 1.31
+      }
+    },
+    {
+      "name": "hybrid_rrf_default",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.546667,
+        "3": 0.74,
+        "5": 0.786667,
+        "10": 0.856667
+      },
+      "recall_at_k": {
+        "1": 0.527889,
+        "3": 0.717278,
+        "5": 0.766,
+        "10": 0.842667
+      },
+      "ndcg_at_k": {
+        "1": 0.546667,
+        "3": 0.651762,
+        "5": 0.67149,
+        "10": 0.697565
+      },
+      "mrr": 0.655446,
+      "latency_ms": {
+        "count": 300,
+        "mean": 9.895,
+        "p50": 9.662,
+        "p95": 13.702,
+        "p99": 15.393,
+        "max": 16.655
+      },
+      "throughput_qps": 101.06,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "hybrid_rrf_tuned",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.603333,
+        "3": 0.74,
+        "5": 0.77,
+        "10": 0.833333
+      },
+      "recall_at_k": {
+        "1": 0.581222,
+        "3": 0.718278,
+        "5": 0.751056,
+        "10": 0.816556
+      },
+      "ndcg_at_k": {
+        "1": 0.603333,
+        "3": 0.67124,
+        "5": 0.683875,
+        "10": 0.708014
+      },
+      "mrr": 0.679478,
+      "latency_ms": {
+        "count": 300,
+        "mean": 9.807,
+        "p50": 9.55,
+        "p95": 13.625,
+        "p99": 15.131,
+        "max": 16.099
+      },
+      "throughput_qps": 101.97,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "hybrid_rerank_c20",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.563333,
+        "3": 0.71,
+        "5": 0.776667,
+        "10": 0.836667
+      },
+      "recall_at_k": {
+        "1": 0.540389,
+        "3": 0.686056,
+        "5": 0.751833,
+        "10": 0.823889
+      },
+      "ndcg_at_k": {
+        "1": 0.563333,
+        "3": 0.637451,
+        "5": 0.664214,
+        "10": 0.688562
+      },
+      "mrr": 0.652761,
+      "latency_ms": {
+        "count": 300,
+        "mean": 222.175,
+        "p50": 209.999,
+        "p95": 282.608,
+        "p99": 312.108,
+        "max": 635.387
+      },
+      "throughput_qps": 4.5,
+      "estimated_api_cost_usd": 0.0,
+      "candidates": 20,
+      "rerank_only_ms": {
+        "count": 300,
+        "mean": 212.28,
+        "p50": 200.163,
+        "p95": 271.892,
+        "p99": 296.67,
+        "max": 626.563
+      }
+    },
+    {
+      "name": "hybrid_rerank_tun_c10",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.553333,
+        "3": 0.733333,
+        "5": 0.766667,
+        "10": 0.833333
+      },
+      "recall_at_k": {
+        "1": 0.532889,
+        "3": 0.706444,
+        "5": 0.740167,
+        "10": 0.816556
+      },
+      "ndcg_at_k": {
+        "1": 0.553333,
+        "3": 0.645589,
+        "5": 0.658594,
+        "10": 0.684332
+      },
+      "mrr": 0.64954,
+      "latency_ms": {
+        "count": 300,
+        "mean": 150.002,
+        "p50": 133.818,
+        "p95": 194.945,
+        "p99": 545.845,
+        "max": 1631.727
+      },
+      "throughput_qps": 6.67,
+      "estimated_api_cost_usd": 0.0,
+      "candidates": 10,
+      "rerank_only_ms": {
+        "count": 300,
+        "mean": 140.195,
+        "p50": 123.845,
+        "p95": 182.555,
+        "p99": 536.473,
+        "max": 1620.316
+      }
+    }
+  ],
+  "scifact_test_pareto_frontier": [
+    {
+      "name": "dense_minilm",
+      "p95_ms": 5.481,
+      "ndcg10": 0.645082
+    },
+    {
+      "name": "bm25_tuned(1.2,0.75)",
+      "p95_ms": 8.129,
+      "ndcg10": 0.667698
+    },
+    {
+      "name": "hybrid_rrf_tuned",
+      "p95_ms": 13.625,
+      "ndcg10": 0.708014
+    }
+  ],
+  "scifact_test_examples": {
+    "bm25_beats_dense": [
+      {
+        "query_id": "70",
+        "question": "Activation of PPM1D suppresses p53 function.",
+        "relevant_doc_ids": [
+          "4414547",
+          "5956380"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3816,
+        "delta": 1.0
+      },
+      {
+        "query_id": "198",
+        "question": "CCL19 is absent within dLNs.",
+        "relevant_doc_ids": [
+          "2177022"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.6309,
+        "delta": 1.0
+      },
+      {
+        "query_id": "294",
+        "question": "Crossover hot spots are not found within gene promoters in Saccharomyces cerevisiae.",
+        "relevant_doc_ids": [
+          "10874408"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 1.0,
+        "delta": 1.0
+      },
+      {
+        "query_id": "660",
+        "question": "Ivermectin is used to treat onchocerciasis.",
+        "relevant_doc_ids": [
+          "1215116"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": 1.0
+      },
+      {
+        "query_id": "743",
+        "question": "Macrolides protect against myocardial infarction.",
+        "relevant_doc_ids": [
+          "32159283"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.6309,
+        "delta": 1.0
+      }
+    ],
+    "dense_beats_bm25": [
+      {
+        "query_id": "54",
+        "question": "AMP-activated protein kinase (AMPK) activation increases inflammation-related fibrosis in the lungs.",
+        "relevant_doc_ids": [
+          "49556906"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.3562,
+        "rerank_ndcg10": 0.3562,
+        "delta": 1.0
+      },
+      {
+        "query_id": "183",
+        "question": "Bone marrow cells contribute to adult macrophage compartments.",
+        "relevant_doc_ids": [
+          "12827098"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.5,
+        "rerank_ndcg10": 1.0,
+        "delta": 1.0
+      },
+      {
+        "query_id": "514",
+        "question": "High dietary calcium intakes are unnecessary for prevention of secondary hyperparathyroidism in subjects with 25(OH)D levels above 75 nmol/liter.",
+        "relevant_doc_ids": [
+          "16256507"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.3869,
+        "rerank_ndcg10": 0.5,
+        "delta": 1.0
+      },
+      {
+        "query_id": "1088",
+        "question": "Silencing of Bcl2 is important for the maintenance and progression of tumors.",
+        "relevant_doc_ids": [
+          "37549932"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.0,
+        "rerank_ndcg10": 0.0,
+        "delta": 1.0
+      },
+      {
+        "query_id": "1241",
+        "question": "The myocardial lineage develops from cardiac progenitors of mesodermal origin.",
+        "relevant_doc_ids": [
+          "4427392"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.0,
+        "rerank_ndcg10": 0.0,
+        "delta": 1.0
+      }
+    ],
+    "rerank_improved": [
+      {
+        "query_id": "1382",
+        "question": "aPKCz causes tumour enhancement by affecting glutamine metabolism.",
+        "relevant_doc_ids": [
+          "17755060"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.3155,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6845
+      },
+      {
+        "query_id": "575",
+        "question": "In domesticated populations of Saccharomyces cerevisiae, whole chromosome aneuploidy is very uncommon.",
+        "relevant_doc_ids": [
+          "10300888"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 0.5,
+        "hybrid_ndcg10": 0.3333,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6667
+      },
+      {
+        "query_id": "1395",
+        "question": "p16INK4A accumulation is  linked to an abnormal wound response caused by the microinvasive step of advanced Oral Potentially Malignant Lesions (OPMLs).",
+        "relevant_doc_ids": [
+          "17717391"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 0.5,
+        "hybrid_ndcg10": 0.3333,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6667
+      },
+      {
+        "query_id": "1180",
+        "question": "The PRR MDA5 is a sensor of RNA virus infection.",
+        "relevant_doc_ids": [
+          "31272411"
+        ],
+        "bm25_ndcg10": 0.3869,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 0.3869,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6131
+      },
+      {
+        "query_id": "183",
+        "question": "Bone marrow cells contribute to adult macrophage compartments.",
+        "relevant_doc_ids": [
+          "12827098"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.5,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.5
+      }
+    ],
+    "rerank_regressed": [
+      {
+        "query_id": "324",
+        "question": "Deleting Raptor reduces G-CSF levels.",
+        "relevant_doc_ids": [
+          "2014909"
+        ],
+        "bm25_ndcg10": 0.6309,
+        "dense_ndcg10": 0.6309,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": -0.6438
+      },
+      {
+        "query_id": "660",
+        "question": "Ivermectin is used to treat onchocerciasis.",
+        "relevant_doc_ids": [
+          "1215116"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": -0.6438
+      },
+      {
+        "query_id": "1266",
+        "question": "The risk of breast cancer among parous women increases with placental weight of pregnancies, and this association is strongest for premenopausal breast cancer.",
+        "relevant_doc_ids": [
+          "37480103"
+        ],
+        "bm25_ndcg10": 0.6309,
+        "dense_ndcg10": 0.3869,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": -0.6438
+      },
+      {
+        "query_id": "70",
+        "question": "Activation of PPM1D suppresses p53 function.",
+        "relevant_doc_ids": [
+          "4414547",
+          "5956380"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3816,
+        "delta": -0.6184
+      },
+      {
+        "query_id": "185",
+        "question": "Breast cancer development is determined exclusively by genetic factors.",
+        "relevant_doc_ids": [
+          "18340282"
+        ],
+        "bm25_ndcg10": 0.6309,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.4307,
+        "delta": -0.5693
+      }
+    ]
+  },
+  "campus_synthetic_test_diagnostic": {
+    "bm25_default": {
+      "answerable": {
+        "query_count": 30,
+        "hit_at_k": {
+          "1": 0.933333,
+          "3": 0.966667,
+          "5": 0.966667,
+          "10": 0.966667
+        },
+        "recall_at_k": {
+          "1": 0.755556,
+          "3": 0.933333,
+          "5": 0.95,
+          "10": 0.966667
+        },
+        "ndcg_at_k": {
+          "1": 0.911111,
+          "3": 0.913465,
+          "5": 0.922267,
+          "10": 0.929547
+        },
+        "mrr": 0.944444
+      },
+      "hard_negative_top1_error_rate": 0.0,
+      "paraphrase_ndcg10": 0.7,
+      "exact_term_ndcg10": 1.0,
+      "table_ndcg10": 1.0,
+      "multi_hop_recall5": 1.0
+    },
+    "dense_minilm": {
+      "answerable": {
+        "query_count": 30,
+        "hit_at_k": {
+          "1": 0.933333,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.772222,
+          "3": 0.972222,
+          "5": 0.983333,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 0.911111,
+          "3": 0.952861,
+          "5": 0.955523,
+          "10": 0.962803
+        },
+        "mrr": 0.966667
+      },
+      "hard_negative_top1_error_rate": 0.0,
+      "paraphrase_ndcg10": 0.926186,
+      "exact_term_ndcg10": 1.0,
+      "table_ndcg10": 1.0,
+      "multi_hop_recall5": 1.0
+    },
+    "hybrid_rrf_default": {
+      "answerable": {
+        "query_count": 30,
+        "hit_at_k": {
+          "1": 0.966667,
+          "3": 0.966667,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.788889,
+          "3": 0.95,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 0.944444,
+          "3": 0.94035,
+          "5": 0.963509,
+          "10": 0.963509
+        },
+        "mrr": 0.975
+      },
+      "hard_negative_top1_error_rate": 0.0,
+      "paraphrase_ndcg10": 0.886135,
+      "exact_term_ndcg10": 1.0,
+      "table_ndcg10": 1.0,
+      "multi_hop_recall5": 1.0
+    },
+    "hybrid_rerank_c10": {
+      "answerable": {
+        "query_count": 30,
+        "hit_at_k": {
+          "1": 0.966667,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.788889,
+          "3": 0.983333,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 0.944444,
+          "3": 0.964057,
+          "5": 0.97286,
+          "10": 0.97286
+        },
+        "mrr": 0.983333
+      },
+      "hard_negative_top1_error_rate": 0.0,
+      "paraphrase_ndcg10": 0.926186,
+      "exact_term_ndcg10": 1.0,
+      "table_ndcg10": 1.0,
+      "multi_hop_recall5": 1.0
+    }
+  },
+  "limitations": [
+    "CPU-only inference inside sandbox (MPS unavailable); GPU/MPS latency would differ.",
+    "In-memory exact numpy cosine and stdlib BM25 exclude PostgreSQL/pgvector network & index overhead (covered in Milestone 4).",
+    "Only cached local MiniLM models evaluated; paid OpenAI embeddings intentionally skipped to avoid unauthorized API costs.",
+    "Synthetic diagnostic suite (n_ans=30, 36 docs) has author_synthetic_unverified labels and is NOT production performance."
+  ]
+}

@@ -22,3 +22,4 @@ ai-service/.venv/
 # Downloaded external benchmark datasets (reproducible via scripts)
 benchmarks/datasets/raw/
 benchmarks/datasets/beir_scifact/
+**/.emb_cache/

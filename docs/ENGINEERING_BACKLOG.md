@@ -13,8 +13,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 | --- | --- | --- | --- |
 | 1 | Reproducible baseline | Done | `benchmarks/baseline/environment.json`, `ai-service/evaluation/evaluate_retrieval.py`, `ai-service/evaluation/results.txt`, `ai-service/tests/test_evaluation_metrics.py` |
 | 2 | Realistic retrieval evaluation | Done | `benchmarks/datasets/DATASET_CARD.md`, `benchmarks/datasets/campus_synthetic/`, `benchmarks/eval_m2/*.json`, `ai-service/evaluation/{metrics,prepare_beir_scifact,build_synthetic_dataset,run_benchmark}.py`, `ai-service/tests/test_ir_metrics.py` |
-| 3 | Retrieval and ranking optimization | Next | Pending (compare BM25, dense, hybrid RRF, cross-encoder reranking; tune on `dev`, evaluate on `test`; Pareto plots & failure examples) |
-| 4 | Vector database scaling | Pending | Pending |
+| 3 | Retrieval and ranking optimization | Done | `benchmarks/eval_m3/retrieval_optimization_report.json`, `benchmarks/eval_m3/pareto_scifact_test.svg`, `ai-service/evaluation/{retrieval_components,optimize_retrieval}.py`, `ai-service/tests/test_retrieval_tuning.py` |
+| 4 | Vector database scaling | Next | Pending (exact vs HNSW vs IVFFlat in PostgreSQL/pgvector; **blocker: local pgvector extension not yet installed**) |
 | 5 | Durable ingestion and distributed workers | Pending | Pending |
 | 6 | Document and index lifecycle | Pending | Pending |
 | 7 | Answer quality and tenant isolation | Pending | Pending |
@@ -70,8 +70,7 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL**: Repository lacks SQL migrations for `courses`, `documents`, and `document_chunks`. Local schema DDL will be authored for isolated testing in Milestones 4–6.
 
 ## Exact Next Task
-**Milestone 3 — Retrieval and ranking optimization**:
-1. Extend `ai-service/evaluation/run_benchmark.py` with dense (`all-MiniLM-L6-v2` cached offline), hybrid RRF, and cross-encoder reranking (`ms-marco-MiniLM-L-6-v2` cached offline).
-2. Sweep BM25 params, RRF `k`, candidate pool budget, and chunk size/overlap strictly on `dev` splits (`beir_scifact/dev`, `campus_synthetic/dev`).
-3. Evaluate selected configurations on held-out `test` splits (`beir_scifact/test`, `campus_synthetic/test`).
-4. Report quality, p50/p95/p99 latency, throughput, peak memory, Pareto comparisons, negative results, and concrete failure examples.
+**Milestone 4 — Vector database scaling**:
+1. Resolve local `pgvector` availability (install `pgvector` for Homebrew `postgresql@17` or enable Docker with `pgvector/pgvector:pg17`).
+2. Provision isolated local PostgreSQL database with `vector` extension and CampusAI chunk schema DDL (never touch `.env` or prod Supabase).
+3. Benchmark exact scan vs HNSW vs IVFFlat across 10K, 100K, and 1M (where safe within 16 GB RAM) synthetic vectors: recall@k vs exact, build time, disk size, memory, latency p50/p95/p99, QPS, tenant/course filters, update/delete overhead, and `EXPLAIN ANALYZE` plans.
