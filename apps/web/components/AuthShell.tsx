@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { CampusMark } from "./WorkspaceIcon";
 import { ThemeToggle } from "./ThemeProvider";
@@ -8,7 +9,7 @@ export const authLink = "text-sm text-[var(--accent)] underline-offset-4 hover:u
 
 export default function AuthShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return <main className="index-auth-shell">
-    <header className="workspace-topbar"><div className="flex items-center gap-2 font-semibold text-[var(--foreground)]"><CampusMark/>CampusAI</div><div className="workspace-topbar-right"><ThemeToggle/></div></header>
+    <header className="workspace-topbar"><div className="flex items-center gap-2 font-semibold text-[var(--foreground)]"><CampusMark/>CampusAI</div><div className="workspace-topbar-right"><Link href="/engineering-lab" className="lab-link">Engineering Lab</Link><ThemeToggle/></div></header>
     <div className="index-auth-content">
       <h1>{title}</h1>
       <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{description}</p>

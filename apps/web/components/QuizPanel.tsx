@@ -33,9 +33,6 @@ export default function QuizPanel({ courseId, demo = false, ready = true }: Prop
 
   useEffect(() => {
     if (demo) return;
-    setInitialLoading(true);
-    setError("");
-
     getQuiz(courseId)
       .then(setQuestions)
       .catch((e) => {

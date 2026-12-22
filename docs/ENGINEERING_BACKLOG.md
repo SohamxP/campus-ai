@@ -86,5 +86,21 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - Safe public demonstration using synthetic or licensed public data only.
 - Responsive, polished UI consistent with the existing Next.js application.
 
-## Exact Next Task
-Backend release-readiness audit complete on `perf/retrieval-infrastructure` (see `docs/MIGRATION_AND_ROLLOUT.md`). Future work: implement deferred Milestone 10 above.
+## Frontend implementation checklist
+
+- [x] Workspace foundation, keyboard navigation, connection feedback and public Engineering Lab entry.
+- [ ] Grounded study workflows and citation inspection.
+- [ ] Interactive retrieval and ranking comparisons.
+- [ ] Vector index configuration and workload explorer.
+- [ ] Durable ingestion and version lifecycle scenarios.
+- [ ] Reliability, isolation and saturation experiments.
+- [ ] Architecture explorer and case study.
+- [ ] Release audit, screenshots and reproducibility checks.
+
+### Frontend milestone 1 verification
+
+- Compared ESLint diagnostics by file, rule, severity and message against a clean export of `2337e6e` using the same installed dependencies. Both initially produced six errors and four warnings. Removed redundant loading resets in the course-keyed quiz and flashcard panels and a redundant request counter increment during dashboard cleanup. The final count is four errors and three warnings, all inherited.
+- Remaining lint covers conversation owner and cancellation refs, progress and review queue loading effects and dependencies, and theme restoration after hydration. Changes to account switching, request lifecycles and persisted theme initialization warrant dedicated regression coverage.
+- All 20 frontend tests passed. The Next.js production build, including TypeScript, passed in an isolated copy using loopback service URLs and a dummy key. The existing Google Fonts integration required network access at build time.
+- Tested the built app in fresh anonymous Chrome contexts at 1280 and 375 pixels wide. Verified Lab entry, theme switching, workspace redirect to sign-in, return to Lab, and denial of anonymous course access. The checked pages fit both viewports. With synthetic preview routes enabled locally, keyboard skip links moved focus to the dashboard and study content, Flashcards navigation worked, and the mobile materials link focused the materials panel.
+- The browser checks recorded no external or bearer-authenticated requests. All six report and documentation targets exist at the pinned commit and returned HTTP 200 to separate anonymous GitHub requests. Authenticated tenant isolation was outside this frontend-only check.
