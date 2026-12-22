@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {getDueFlashcards,rateFlashcard,type DueFlashcard,type ReviewRating} from "@/lib/api";
 const ratings: {value:ReviewRating;label:string;hint:string}[] = [
   {value:"again",label:"Again",hint:"Forgot"},
@@ -19,14 +19,14 @@ export default function ReviewQueue({courseId}:{courseId:string}) {
   const [message,setMessage]=useState("");
   const pending=useRef(false);
   const request=useRef<{cardId:string;rating:ReviewRating;id:string}|null>(null);
-  async function refresh(){
+  const refresh=useCallback(async()=>{
     if(pending.current)return;
     pending.current=true;setBusy(true);setError("");
     try{const data=await getDueFlashcards(courseId);setCards(data.cards);setCount(data.due_count);setFlipped(false);setLoaded(true);request.current=null;}
     catch(e){setError(e instanceof Error?e.message:"Could not load review queue.");}
     finally{pending.current=false;setBusy(false);}
-  }
-  useEffect(()=>{void refresh();},[courseId]);
+  },[courseId]);
+  useEffect(()=>{void refresh();},[refresh]);
   const card=cards[0];
   async function rate(rating:ReviewRating){
     if(!card||!flipped||pending.current)return;

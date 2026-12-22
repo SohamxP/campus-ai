@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   MasteryItem,
   getMastery,
@@ -33,7 +33,7 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
   const [error, setError] = useState("");
   const [studyPlan, setStudyPlan] = useState<StudyPlan | null>(null);
 
-  async function loadMastery() {
+  const loadMastery = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -49,11 +49,11 @@ export default function ProgressPanel({ courseId, demo = false }: Props) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [courseId, demo]);
 
   useEffect(() => {
-    loadMastery();
-  }, [courseId, demo]);
+    void loadMastery();
+  }, [loadMastery]);
 
   const totalAttempts = mastery.reduce(
     (sum, item) => sum + item.attempts,

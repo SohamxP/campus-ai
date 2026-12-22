@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import ConnectionNotice from "./ConnectionNotice";
 import Link from "next/link";
 import WorkspaceIcon,{CampusMark,type IconName} from "./WorkspaceIcon";
 import { ThemeToggle } from "./ThemeProvider";
@@ -22,6 +23,7 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  const [documents,setDocuments]=useState<DocumentItem[]>(demo?previewDocuments:[]);
  const [loading,setLoading]=useState(!demo);
  const [error,setError]=useState("");
+ const [statusDelayed,setStatusDelayed]=useState(false);
  const [activeTab,setActiveTab]=useState<Tab>("ask");
  const [selectedFile,setSelectedFile]=useState<File|null>(null);
  const [uploading,setUploading]=useState(false);
@@ -54,7 +56,7 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  useEffect(()=>{
    if(demo||!processing)return;
    let active=true;let busy=false;
-   const interval=window.setInterval(async()=>{if(busy)return;busy=true;try{const docs=await getDocuments(courseId);if(active)setDocuments(docs);}catch{}finally{busy=false;}},2000);
+   const interval=window.setInterval(async()=>{if(busy)return;busy=true;try{const docs=await getDocuments(courseId);if(active){setDocuments(docs);setStatusDelayed(false);}}catch{if(active)setStatusDelayed(true);}finally{busy=false;}},2000);
    return ()=>{active=false;window.clearInterval(interval);};
  },[courseId,demo,processing]);
  async function handleUpload(event:FormEvent){
@@ -71,6 +73,7 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  }
  const nav=(mobile=false)=><nav aria-label="Study tools" className={mobile?"index-course-mobile-tabs":""}>{tabs.map(tab=><button key={tab.id} type="button" className="workspace-nav-item" data-active={activeTab===tab.id} aria-current={activeTab===tab.id?"page":undefined} onClick={()=>setActiveTab(tab.id)}><WorkspaceIcon name={tab.icon}/><span>{tab.label}</span></button>)}</nav>;
  return <main className="index-course-shell">
+    <a className="workspace-skip" href="#study-tools">Skip to study tools</a>
    <aside className="index-course-rail">
      <Link href={home} className="workspace-brand"><CampusMark/>CampusAI</Link>
      <Link href={home} className="workspace-nav-item"><WorkspaceIcon name="home"/><span>My courses</span></Link>
@@ -81,10 +84,11 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
    </aside>
    <div className="index-course-main">
      {demo&&<div className="workspace-preview-note"><span>Index study preview · fictional materials and answers · no AI requests</span><Link className="underline" href={home}>Compare dashboards</Link></div>}
-     <header className="index-course-top"><Link href={home} className="index-course-mobile-brand"><CampusMark/>CampusAI</Link><span className="index-course-breadcrumb"><Link href={home} className="hover:underline">My courses</Link><span className="mx-2">/</span><strong>{course?.code||"Course"}</strong><span className="mx-2">/</span>{tabs.find(t=>t.id===activeTab)?.label}</span><div className="workspace-topbar-right"><ThemeToggle/></div></header>
+     <header className="index-course-top"><Link href={home} className="index-course-mobile-brand"><CampusMark/>CampusAI</Link><span className="index-course-breadcrumb"><Link href={home} className="hover:underline">My courses</Link><span className="mx-2">/</span><strong>{course?.code||"Course"}</strong><span className="mx-2">/</span>{tabs.find(t=>t.id===activeTab)?.label}</span><div className="workspace-topbar-right"><Link href="/engineering-lab" className="lab-link">Engineering Lab</Link><ThemeToggle/></div></header>
      {nav(true)}
-     <div className="index-course-content">
-       <header className="index-course-heading"><h1>{course?.name||(loading?"Loading course…":"Course unavailable")}</h1><p>{course?.code?course.code+" · ":""}{loading?"Loading materials":ready+" ready "+(ready===1?"document":"documents")}{processing?" · "+processing+" processing":""}</p></header>
+     <div className="index-course-content" id="study-tools" tabIndex={-1}>
+       {!demo&&<ConnectionNotice/>}
+       <header className="index-course-heading"><h1>{course?.name||(loading?"Loading course…":"Course unavailable")}</h1><p>{course?.code?course.code+" · ":""}{loading?"Loading materials":!course?"":ready+" ready "+(ready===1?"document":"documents")}{processing?" · "+processing+" processing":""}</p>{course&&<a className="materials-jump lab-link" href="#course-materials">Course materials ↓</a>}</header>
        {error&&<div role="alert" className="workspace-message">{error}</div>}
        {!course&&!loading&&<button className="workspace-secondary" onClick={()=>setReload(n=>n+1)}>Try again</button>}
        {loading?<div className="workspace-empty" role="status">Loading your course…</div>:course&&<div className="index-course-grid">
@@ -94,8 +98,9 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
            {activeTab==="quiz"&&<QuizPanel courseId={courseId} demo={demo} ready={ready>0}/>}
            {activeTab==="progress"&&<ProgressPanel courseId={courseId} demo={demo}/>}
          </section>
-         <aside className="index-docs" aria-label="Course materials">
+         <aside id="course-materials" tabIndex={-1} className="index-docs" aria-label="Course materials">
            <div className="index-docs-head"><h2>Course materials</h2><span>{documents.length} files</span></div>
+           {processing>0&&statusDelayed&&<p role="status" className="workspace-message">Document status update delayed. Retrying…</p>}
            <form className="index-upload" onSubmit={handleUpload}>
              {demo?<p className="text-xs leading-5 text-[var(--muted)]">Sample PDFs. Uploads are disabled in the design preview.</p>:<><input ref={fileInput} type="file" accept=".pdf,application/pdf" aria-label="Choose PDF" onChange={event=>setSelectedFile(event.target.files?.[0]||null)} disabled={uploading}/><button className="workspace-secondary" disabled={uploading||!selectedFile}><WorkspaceIcon name="plus" width={15} height={15}/>{uploading?"Uploading…":"Upload PDF"}</button></>}
            </form>

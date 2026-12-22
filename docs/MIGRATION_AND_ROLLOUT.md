@@ -22,7 +22,7 @@ Run each SQL file against your PostgreSQL 17 + `pgvector >= 0.8` database (teste
 | `INGESTION_MODE` | `in_process` | Set to `queue` to enqueue uploads durably into `ingestion_jobs`. |
 | `LIFECYCLE_ENABLED` | `false` | Set to `true` to enable versioned uploads, `/replace`, tombstones, and active-index visibility filtering. |
 | `ENFORCE_DB_RLS` | `false` | Set to `true` when `DATABASE_URL` connects as a `NOBYPASSRLS` role inheriting `campusai_app` (`set_config('app.current_user_id', ...)` per transaction). |
-| `MAX_IN_FLIGHT_REQUESTS` | `32` | Bounded in-flight concurrency gate (returns HTTP `429` + `Retry-After: 1` when saturated). |
+| `MAX_IN_FLIGHT_REQUESTS` | `32` | Bounded in-flight concurrency gate (returns HTTP `429` + `Retry-After: 5` when saturated; see `ai-service/app/main.py` and `app/services/admission.py`). |
 | `ENABLE_RERANKER` | `true` | Cross-encoder toggle; set `false` for lower latency (see `benchmarks/eval_m3/` negative result on SciFact). |
 
 ## 3. Activation Steps
@@ -51,6 +51,6 @@ Run each SQL file against your PostgreSQL 17 + `pgvector >= 0.8` database (teste
 - Single-machine local benchmarks only (Apple M4, 16 GB RAM, passive cooling); no multi-node or production internet load testing performed.
 - `1M` vector scale capped at `100K` on 16 GB unified memory.
 - Automated answer/citation checks use deterministic extractive/mocked generation (`$0.00` spend), not paid LLM or independent human review.
-- `ENFORCE_DB_RLS=true` uses per-connection `psycopg.connect` + `set_config`; connection pooling should be added before high-concurrency production traffic.
+- `ENFORCE_DB_RLS=true` works with `psycopg_pool.ConnectionPool` (`DB_POOL_ENABLED=true`, default `max_size=4`), applying transaction-local `set_config('app.current_user_id', ..., true)` on checkout and clearing the session GUC on return (see `ai-service/app/db/database.py`).
 - `ai-service/requirements.txt` retains `pytest` for CI; `requirements-production.txt` has `pytest` removed.
 - `.github/workflows/ci.yml` runs CI-safe tests excluding DB tests (no PG service container configured in CI yet).

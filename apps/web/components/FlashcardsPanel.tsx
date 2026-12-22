@@ -27,9 +27,6 @@ export default function FlashcardsPanel({ courseId, demo = false, ready = true }
 
   useEffect(() => {
     if (demo) return;
-    setInitialLoading(true);
-    setError("");
-
     getFlashcards(courseId)
       .then(setCards)
       .catch((e) => {

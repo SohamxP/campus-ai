@@ -86,5 +86,67 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - Safe public demonstration using synthetic or licensed public data only.
 - Responsive, polished UI consistent with the existing Next.js application.
 
-## Exact Next Task
-Backend release-readiness audit complete on `perf/retrieval-infrastructure` (see `docs/MIGRATION_AND_ROLLOUT.md`). Future work: implement deferred Milestone 10 above.
+## Frontend implementation checklist
+
+- [x] Workspace foundation, keyboard navigation, connection feedback and public Engineering Lab entry.
+- [x] Grounded study workflows and citation inspection.
+- [x] Interactive retrieval and ranking comparisons.
+- [x] Vector index configuration and workload explorer.
+- [x] Durable ingestion and version lifecycle scenarios.
+- [x] Reliability, isolation and saturation experiments.
+- [x] Architecture explorer and case study.
+- [x] Release audit, screenshots and reproducibility checks.
+
+### Frontend milestone 1 verification
+
+- Compared ESLint diagnostics by file, rule, severity and message against a clean export of `2337e6e` using the same installed dependencies. Both initially produced six errors and four warnings. Removed redundant loading resets in the course-keyed quiz and flashcard panels and a redundant request counter increment during dashboard cleanup. The final count is four errors and three warnings, all inherited.
+- Remaining lint covers conversation owner and cancellation refs, progress and review queue loading effects and dependencies, and theme restoration after hydration. Changes to account switching, request lifecycles and persisted theme initialization warrant dedicated regression coverage.
+- All 20 frontend tests passed. The Next.js production build, including TypeScript, passed in an isolated copy using loopback service URLs and a dummy key. The existing Google Fonts integration required network access at build time.
+- Tested the built app in fresh anonymous Chrome contexts at 1280 and 375 pixels wide. Verified Lab entry, theme switching, workspace redirect to sign-in, return to Lab, and denial of anonymous course access. The checked pages fit both viewports. With synthetic preview routes enabled locally, keyboard skip links moved focus to the dashboard and study content, Flashcards navigation worked, and the mobile materials link focused the materials panel.
+- The browser checks recorded no external or bearer-authenticated requests. All six report and documentation targets exist at the pinned commit and returned HTTP 200 to separate anonymous GitHub requests. Authenticated tenant isolation was outside this frontend-only check.
+
+### Frontend milestone 2 verification
+
+- Inline citations and retrieved passage rows open a keyboard-accessible dialog with the filename and PDF page. The authenticated path uses the existing course-scoped excerpt endpoint. The preview uses a labeled fictional passage. The source list distinguishes cited passages from other retrieved passages and explains the scope of citation checks.
+- Production build, TypeScript and 20 frontend tests passed. Desktop Chrome used synthetic session and API fixtures to exercise a streamed answer containing a bold citation, bearer-authenticated excerpt requests, failure and retry. Mobile Chrome exercised the fictional study preview. Both verified the source list, page reference, Escape dismissal and focus restoration. Live model output and production services were outside these checks.
+
+### Frontend milestone 3 verification
+
+- The public retrieval route compares five ranking methods across four selected synthetic test queries. The replay stores up to ten passage IDs per method and shows the first five. Expand any result or the relevance judgments to inspect the underlying text.
+- Regenerate the fixture from the repository root with `cd ai-service && .venv/bin/python -m evaluation.export_ranking_lab`. The script uses cached CPU models at the revisions in the original report. Two independent exports produced identical bytes. The SciFact leaderboard and per-query examples match the committed report exactly. SciFact examples expose recorded scores and judged IDs only.
+- Production build, TypeScript, route lint and all 20 frontend tests passed. Anonymous Chrome checks at 375px and 1280px verified all four queries across five methods, passage expansion, benchmark sorting, claim selection, raw data and evidence targets. Neither browser session made external or authenticated requests.
+
+### Frontend milestone 4 verification
+
+- Added public `/engineering-lab/vectors` explorer backed by `apps/web/public/lab/vectors.json`, a verbatim snapshot of `benchmarks/eval_m4_semantic/pgvector_semantic_report.json` and `benchmarks/eval_m4/pgvector_scaling_report.json`. Updated `/engineering-lab` to link directly to the new route.
+- Covers exact scan, IVFFlat and HNSW with an interactive recall-latency Pareto chart (p50/p95 toggle, log/linear axis, recall target filter, 17K/100K/stress overlay), keyboard-selectable points and table rows, recorded `EXPLAIN ANALYZE` plans, course-scoped hot/cold filtering (including IVFFlat under-filling and HNSW iterative scan), build/storage/300-row write overhead, 100K concurrency snapshot, semantic-vs-synthetic comparison, and the unexecuted 1M projection.
+- Verified verbatim artifact fidelity via `apps/web/tests/vectors-lab.test.mjs`, all 21 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 5 verification
+
+- Added public `/engineering-lab/ingestion` explorer backed by `apps/web/public/lab/ingestion.json` (verbatim copy of `benchmarks/eval_m5/durable_queue_report.json`) and updated `/engineering-lab` to link directly to it.
+- Clearly separates recorded PostgreSQL 17 OS-worker throughput/SIGKILL recovery data from deterministic step-through simulations covering `FOR UPDATE SKIP LOCKED` claiming, leases, fencing (`lease_owner`), idempotency keys, exponential backoff retries, dead-letter isolation, atomic version swaps, failed staging, soft delete, and resumable index backfill/switch/rollback.
+- Left authenticated course workspace unchanged because job-progress and version-history GET endpoints are not exposed and production feature flags remain off (`POST /documents/{id}/replace` requires `ingestion_mode=queue` and `lifecycle_enabled=true`).
+- Verified verbatim artifact fidelity via `apps/web/tests/ingestion-lab.test.mjs`, all 22 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 6 verification
+
+- Added public `/engineering-lab/reliability` explorer backed by `apps/web/public/lab/reliability.json` (verbatim bundle of `benchmarks/eval_m8b/retrieval_saturation_report.json`, `benchmarks/eval_m8b_pooled/retrieval_saturation_report.json` and `benchmarks/eval_m8/load_and_reliability_report.json`) and updated `/engineering-lab` to link directly to it.
+- Includes interactive offered-vs-goodput-vs-SLO-goodput and latency percentile charts (log/linear toggle, keyboard-selectable phases), admission policy contrast explicitly labeled non-controlled (no per-user cap vs `per_user=1`), connection pooling summary noting pool-acquire latency was not separately timed, cross-process cache epoch invalidation, active DB backend kill recovery, `campusai_app_login` RLS tenant isolation, and a clearly separated `/health/ready` baseline.
+- Verified verbatim artifact fidelity via `apps/web/tests/reliability-lab.test.mjs`, all 23 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 7 verification
+
+- Added public `/engineering-lab/architecture` explorer (`ArchitectureExplorer.tsx`) with 4 selectable end-to-end flows (ingestion/atomic publish, Q&A hybrid retrieval/streaming citations, worker SIGKILL/DB recovery, tenant isolation/RLS), 10 clickable source-linked components, concise engineering case study, rejected approaches, implemented-vs-default-enabled flag matrix, and scope limitations.
+- Upgraded `/engineering-lab` landing page with a 4-metric headline proof strip computed directly from committed `/public/lab/*.json` snapshots plus direct links to all five interactive labs.
+- Noted doc drift found during source verification (`MIGRATION_AND_ROLLOUT.md` lists `Retry-After: 1` and unpooled RLS, while `main.py` emits `Retry-After: 5` and `database.py` supports pooled RLS).
+- Verified source path existence and `core_config.py` defaults via `apps/web/tests/architecture-lab.test.mjs`, all 25 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 8 verification (Final Release Audit)
+
+- Resolved all 3 remaining inherited ESLint warnings (`CourseConversation.tsx`, `ProgressPanel.tsx`, `ReviewQueue.tsx`). Full `npm --prefix apps/web run lint` now reports **0 errors and 0 warnings**.
+- Fixed doc drift in `docs/MIGRATION_AND_ROLLOUT.md` to match current code (`Retry-After: 5` in `main.py` / `admission.py`; pooled RLS support in `database.py` via `psycopg_pool.ConnectionPool`).
+- Added release screenshots under `docs/screenshots/` and updated `README.md` with Engineering Lab navigation and screenshots.
+- Verification results: frontend **25/25 tests**, **0 lint errors/warnings**, `tsc --noEmit` passed, `next build` passed (12/12 static pages), backend `tsc` passed, `ai-service` CI-safe pytest **123 passed, 18 skipped (DB-gated), 1 Starlette/anyio deprecation warning**.
+- Headless Chrome CDP audit verified **27/27 route × viewport checks** (`375px`, `768px`, `1440px`) across all 5 Engineering Lab routes, `/engineering-lab`, `/auth`, `/design-preview`, and `/design-preview/course`: HTTP 200, 0 horizontal overflows, 0 console/page errors, 0 broken internal links, theme toggle, and all interactive controls (including delayed-flush check confirming ingestion step buttons advance to `Step 3 / 6` and `Step 4 / 5`).
+- Branch `feat/engineering-showcase` is fast-forward clean from `origin/main` (0 merge conflicts). Remaining notes: `next/font/google` (`Geist`/`Geist Mono`) requires HTTPS during build; 18 DB-gated pytest cases require local PostgreSQL; 1M-vector scale remains projected only; pool-acquire wait time was not instrumented separately; production flags (`INGESTION_MODE=queue`, `LIFECYCLE_ENABLED=true`, `ENFORCE_DB_RLS=true`) remain opt-in.

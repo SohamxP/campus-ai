@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import ConnectionNotice from "./ConnectionNotice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -154,7 +155,7 @@ export default function CourseDashboard({demo=false}: {demo?: boolean}) {
       if(error){setLoadError("Could not check your session. Please refresh.");setLoading(false);return;}
       if(!data.session)reset();else init(data.session.user.id,data.session.user.email??"");
     }).catch(()=>{if(active){setLoadError("Could not check your session. Please refresh.");setLoading(false);}});
-    return ()=>{active=false;refreshAbort.current?.abort();requestId.current++;accountId.current="";subscription.unsubscribe();};
+    return ()=>{active=false;refreshAbort.current?.abort();accountId.current="";subscription.unsubscribe();};
   },[demo,refresh,router]);
   useEffect(()=>{
     if(!menu)return;
@@ -208,21 +209,23 @@ export default function CourseDashboard({demo=false}: {demo?: boolean}) {
     return demo?<button type="button" className={className} onClick={()=>remember(course)}>{content}</button>:<Link href={"/courses/"+encodeURIComponent(course.id)} className={className} onClick={()=>remember(course)}>{content}</Link>;
   }
   return <main className="workspace" data-design={demo?design:"index"}>
+    <a className="workspace-skip" href="#courses">Skip to courses</a>
     <aside className="workspace-sidebar">
       <div className="workspace-brand"><CampusMark/><span>CampusAI</span></div>
       <div className="workspace-nav-heading">Workspace</div>
-      <button className="workspace-nav-item" data-active={section==="all"} onClick={()=>{setSection("all");setQuery("");}}><WorkspaceIcon name="home"/><span>My courses</span></button>
-      <button className="workspace-nav-item" data-active={section==="recent"} onClick={()=>{setSection("recent");setQuery("");}}><WorkspaceIcon name="clock"/><span>Recently opened</span></button>
+      <button className="workspace-nav-item" data-active={section==="all"} aria-pressed={section==="all"} onClick={()=>{setSection("all");setQuery("");}}><WorkspaceIcon name="home"/><span>My courses</span></button>
+      <button className="workspace-nav-item" data-active={section==="recent"} aria-pressed={section==="recent"} onClick={()=>{setSection("recent");setQuery("");}}><WorkspaceIcon name="clock"/><span>Recently opened</span></button>
       <div className="flex items-center justify-between"><div className="workspace-nav-heading">Courses</div><button className="workspace-icon-button mt-2" aria-label="New course" onClick={()=>openModal({kind:"create"})}><WorkspaceIcon name="plus"/></button></div>
       {courses.slice(0,12).map(course=><div key={course.id}>{courseLink(course,<><WorkspaceIcon name="book"/><span>{course.code||course.name}</span></>,"workspace-nav-item")}</div>)}
-      {!courses.length&&!loading&&<p className="px-3 py-2 text-xs text-[var(--muted)]">No courses yet</p>}
+      {!courses.length&&!loading&&!loadError&&<p className="px-3 py-2 text-xs text-[var(--muted)]">No courses yet</p>}
       <div className="workspace-sidebar-bottom"><ThemeToggle label/><div className="workspace-account"><div className="workspace-avatar">{email?email.slice(0,2).toUpperCase():"—"}</div><div className="workspace-account-info"><strong>{demo?"Preview account":"Your account"}</strong><small title={email}>{email||"Checking session…"}</small></div>{!demo&&<button onClick={signOut} className="workspace-icon-button" aria-label="Sign out" title="Sign out"><WorkspaceIcon name="logout"/></button>}</div></div>
     </aside>
     <div className="workspace-main">
       {demo&&<div className="design-switcher"><div className="design-switcher-intro"><strong>Design review</strong><span>Sample data only · choose a layout</span></div><div className="design-options" role="group" aria-label="Dashboard design">{designs.map(option=><button key={option.id} type="button" aria-pressed={design===option.id} onClick={()=>changeDesign(option.id)} title={option.description}>{option.name}</button>)}</div><div className="flex flex-wrap items-center gap-3"><Link href="/design-preview/course" className="design-real-link">Study screen <WorkspaceIcon name="arrow" width={13} height={13}/></Link><Link href="/" className="design-real-link">Real workspace <WorkspaceIcon name="arrow" width={13} height={13}/></Link></div></div>}
-      <header className="workspace-topbar"><div className="workspace-mobile-brand"><CampusMark/>CampusAI</div>{demo&&design==="library"&&<nav className="library-nav" aria-label="Library navigation"><button data-active={section==="all"} onClick={()=>{setSection("all");setQuery("");}}>My courses</button><button data-active={section==="recent"} onClick={()=>{setSection("recent");setQuery("");}}>Recent</button></nav>}<span className="workspace-breadcrumb">Workspace <span className="mx-2">/</span> <strong>{section==="all"?"My courses":"Recently opened"}</strong></span><div className="workspace-topbar-right"><ThemeToggle/>{!demo&&<button onClick={signOut} className="workspace-icon-button workspace-mobile-signout" aria-label="Sign out"><WorkspaceIcon name="logout"/></button>}</div></header>
-      <nav className="workspace-mobile-nav" aria-label="Workspace"><button className="workspace-nav-item" data-active={section==="all"} onClick={()=>{setSection("all");setQuery("");}}><WorkspaceIcon name="home"/>My courses</button><button className="workspace-nav-item" data-active={section==="recent"} onClick={()=>{setSection("recent");setQuery("");}}><WorkspaceIcon name="clock"/>Recent</button></nav>
-      <div className="workspace-content">
+      <header className="workspace-topbar"><div className="workspace-mobile-brand"><CampusMark/>CampusAI</div>{demo&&design==="library"&&<nav className="library-nav" aria-label="Library navigation"><button data-active={section==="all"} aria-pressed={section==="all"} onClick={()=>{setSection("all");setQuery("");}}>My courses</button><button data-active={section==="recent"} aria-pressed={section==="recent"} onClick={()=>{setSection("recent");setQuery("");}}>Recent</button></nav>}<span className="workspace-breadcrumb">Workspace <span className="mx-2">/</span> <strong>{section==="all"?"My courses":"Recently opened"}</strong></span><div className="workspace-topbar-right"><Link href="/engineering-lab" className="lab-link">Engineering Lab</Link><ThemeToggle/>{!demo&&<button onClick={signOut} className="workspace-icon-button workspace-mobile-signout" aria-label="Sign out"><WorkspaceIcon name="logout"/></button>}</div></header>
+      <nav className="workspace-mobile-nav" aria-label="Workspace"><button className="workspace-nav-item" data-active={section==="all"} aria-pressed={section==="all"} onClick={()=>{setSection("all");setQuery("");}}><WorkspaceIcon name="home"/>My courses</button><button className="workspace-nav-item" data-active={section==="recent"} aria-pressed={section==="recent"} onClick={()=>{setSection("recent");setQuery("");}}><WorkspaceIcon name="clock"/>Recent</button></nav>
+      <div className="workspace-content" id="courses" tabIndex={-1}>
+       {!demo&&<ConnectionNotice/>}
         <div className="workspace-heading"><div><div className="workspace-kicker">{demo&&design==="scholar"?"Study workspace":demo&&design==="library"?"Your study library":design==="index"?"Workspace / Courses":"Personal workspace"}</div><h1 className="workspace-title">{section==="all"?"My courses":"Recently opened"}</h1><p className="workspace-description">{section==="all"?"Keep your course materials, questions and practice in one place.":"Pick up where you left off on this device."}</p></div><button className="workspace-primary" disabled={!demo&&!userId} onClick={()=>openModal({kind:"create"})}><WorkspaceIcon name="plus"/>New course</button></div>
         {section==="all"&&!(demo&&design==="scholar")&&<section className="workspace-summary" aria-label="Study overview">
           <div className="workspace-stat"><div className="workspace-stat-label"><WorkspaceIcon name="book"/>Courses</div><div className="workspace-stat-value">{loading?"—":courses.length}</div><div className="workspace-stat-note">In your workspace</div></div>

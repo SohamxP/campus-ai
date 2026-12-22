@@ -9,7 +9,8 @@ export const previewDocuments: DocumentItem[] = [
   {id:"sample-5",course_id:"demo-1",filename:"05 — Dynamic programming.pdf",page_count:16,status:"ready",created_at:"2026-11-24T12:00:00Z"},
 ];
 export const previewPrompt = "When should I use BFS instead of DFS?";
-export const previewAnswer = "Use breadth-first search (BFS) when you need the shortest path in an unweighted graph. BFS explores nodes in increasing distance from the source using a queue.\n\nDepth-first search (DFS) explores a branch before backtracking. It is useful for cycle detection, topological sorting and exploring connected components, but does not generally guarantee the shortest path.\n\nBoth traversals take O(V + E) time with adjacency lists.";
+export const previewAnswer = "Use breadth-first search (BFS) when you need the shortest path in an unweighted graph. BFS explores nodes in increasing distance from the source using a queue. [Source 1]\n\nDepth-first search (DFS) explores a branch before backtracking. It is useful for cycle detection, topological sorting and exploring connected components, but does not generally guarantee the shortest path.\n\nBoth traversals take O(V + E) time with adjacency lists.";
+export const previewPassage = "A breadth-first traversal visits vertices one level at a time. In an unweighted graph, the first visit to a vertex therefore follows a path with the fewest edges. A FIFO queue keeps the frontier in level order.";
 export const previewSources: Source[] = [{chunk_id:"sample-chunk",document_id:"sample-3",filename:previewDocuments[2].filename,page_number:7,rrf_score:0,reranker_score:0}];
 export const previewCards: Flashcard[] = [
  {id:"card1",front:"What makes BFS find the shortest path in an unweighted graph?",back:"It processes vertices in order of increasing distance from the source.",topic:"Graph traversal",source_page:7},
