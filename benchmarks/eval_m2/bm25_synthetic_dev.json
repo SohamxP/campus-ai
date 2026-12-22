@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-22T00:18:01.661479+00:00",
+  "environment": {
+    "python": "3.14.10 (main, Oct 25 2026, 17:12:00) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "dataset_dir": "../benchmarks/datasets/campus_synthetic",
+  "split": "dev",
+  "corpus_size": 36,
+  "total_queries": 35,
+  "retriever": "bm25_okapi_stdlib",
+  "params": {
+    "k1": 1.5,
+    "b": 0.75,
+    "top_k": 10
+  },
+  "index_build_ms": 1.08,
+  "timing_boundary": "in-memory BM25 query scoring & sorting only (excludes index build)",
+  "metrics": {
+    "answerable": {
+      "query_count": 30,
+      "hit_at_k": {
+        "1": 0.866667,
+        "3": 0.933333,
+        "5": 0.966667,
+        "10": 1.0
+      },
+      "recall_at_k": {
+        "1": 0.7,
+        "3": 0.933333,
+        "5": 0.966667,
+        "10": 1.0
+      },
+      "ndcg_at_k": {
+        "1": 0.866667,
+        "3": 0.901688,
+        "5": 0.916044,
+        "10": 0.92568
+      },
+      "mrr": 0.906111
+    },
+    "unanswerable": {
+      "query_count": 5,
+      "top1_score_summary": {
+        "count": 5,
+        "mean": 4.665,
+        "p50": 4.115,
+        "p95": 6.128,
+        "p99": 6.272,
+        "max": 6.309
+      }
+    },
+    "mrr_cutoff_k": 10,
+    "by_category": {
+      "exact_term": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 1.0
+      },
+      "hard_negative": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 1.0
+      },
+      "multi_hop": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.5,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 1.0
+      },
+      "multi_passage": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.5,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 0.983944,
+          "5": 0.983944,
+          "10": 0.983944
+        },
+        "mrr": 1.0
+      },
+      "paraphrase": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 0.2,
+          "3": 0.6,
+          "5": 0.8,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.2,
+          "3": 0.6,
+          "5": 0.8,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 0.2,
+          "3": 0.426186,
+          "5": 0.512321,
+          "10": 0.570134
+        },
+        "mrr": 0.436667
+      },
+      "table": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 1.0
+      }
+    },
+    "hard_negative_top1_error_rate": 0.0,
+    "hard_negative_evaluated_queries": 5,
+    "latency_ms": {
+      "count": 35,
+      "mean": 0.017,
+      "p50": 0.017,
+      "p95": 0.026,
+      "p99": 0.03,
+      "max": 0.032
+    }
+  }
+}

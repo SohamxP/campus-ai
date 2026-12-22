@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1f2937}.grid{stroke:#e5e7eb;stroke-dasharray:3,3}.axis{stroke:#9ca3af}.lbl{font-size:10.5px}.tick{font-size:11px;fill:#6b7280}</style>
+<rect width="760" height="430" fill="#fff"/>
+<text x="72" y="28" font-size="16" font-weight="600">pgvector 100,000 Vectors: ANN Recall@10 vs Latency p95</text>
+<text x="72" y="46" font-size="12" fill="#4b5563">Synthetic 384-d unit vectors (ANN Recall@10 vs exact brute-force, NOT semantic relevance)</text>
+<line class="grid" x1="72" y1="366.0" x2="724" y2="366.0"/>
+<text class="tick" x="64" y="370.0" text-anchor="end">0.00</text>
+<line class="grid" x1="72" y1="305.2" x2="724" y2="305.2"/>
+<text class="tick" x="64" y="309.2" text-anchor="end">0.20</text>
+<line class="grid" x1="72" y1="244.4" x2="724" y2="244.4"/>
+<text class="tick" x="64" y="248.4" text-anchor="end">0.41</text>
+<line class="grid" x1="72" y1="183.6" x2="724" y2="183.6"/>
+<text class="tick" x="64" y="187.6" text-anchor="end">0.61</text>
+<line class="grid" x1="72" y1="122.8" x2="724" y2="122.8"/>
+<text class="tick" x="64" y="126.8" text-anchor="end">0.82</text>
+<line class="grid" x1="72" y1="62.0" x2="724" y2="62.0"/>
+<text class="tick" x="64" y="66.0" text-anchor="end">1.02</text>
+<line class="grid" x1="72.0" y1="62" x2="72.0" y2="366"/>
+<text class="tick" x="72.0" y="384" text-anchor="middle">0.1</text>
+<line class="grid" x1="289.3" y1="62" x2="289.3" y2="366"/>
+<text class="tick" x="289.3" y="384" text-anchor="middle">1</text>
+<line class="grid" x1="506.7" y1="62" x2="506.7" y2="366"/>
+<text class="tick" x="506.7" y="384" text-anchor="middle">10</text>
+<line class="grid" x1="724.0" y1="62" x2="724.0" y2="366"/>
+<text class="tick" x="724.0" y="384" text-anchor="middle">100</text>
+<line class="axis" x1="72" y1="62" x2="72" y2="366"/>
+<line class="axis" x1="72" y1="366" x2="724" y2="366"/>
+<text x="398.0" y="412" font-size="12" text-anchor="middle">Query Latency p95 (ms, log scale — lower is better)</text>
+<text transform="translate(20,214.0) rotate(-90)" font-size="12" text-anchor="middle">ANN Recall@10 vs Exact</text>
+<circle cx="528.3" cy="68.0" r="5.5" fill="#111827"/>
+<text class="lbl" x="536.3" y="61.0" text-anchor="start">exact_seq</text>
+<circle cx="258.5" cy="325.2" r="5.5" fill="#d97706"/>
+<text class="lbl" x="266.5" y="338.2" text-anchor="start">ivfflat_p1</text>
+<circle cx="230.3" cy="295.7" r="5.5" fill="#d97706"/>
+<text class="lbl" x="238.3" y="288.7" text-anchor="start">ivfflat_p5</text>
+<circle cx="218.7" cy="280.8" r="5.5" fill="#d97706"/>
+<text class="lbl" x="226.7" y="293.8" text-anchor="start">ivfflat_p10</text>
+<circle cx="261.2" cy="254.8" r="5.5" fill="#d97706"/>
+<text class="lbl" x="269.2" y="247.8" text-anchor="start">ivfflat_p20</text>
+<circle cx="221.6" cy="353.2" r="5.5" fill="#2563eb"/>
+<text class="lbl" x="229.6" y="366.2" text-anchor="start">hnsw_ef10</text>
+<circle cx="298.3" cy="323.4" r="5.5" fill="#2563eb"/>
+<text class="lbl" x="306.3" y="316.4" text-anchor="start">hnsw_ef40</text>
+<circle cx="361.5" cy="291.2" r="5.5" fill="#2563eb"/>
+<text class="lbl" x="369.5" y="304.2" text-anchor="start">hnsw_ef100</text>
+<circle cx="78" cy="392" r="4.5" fill="#111827"/>
+<text class="tick" x="87" y="396">EXACT</text>
+<circle cx="168" cy="392" r="4.5" fill="#2563eb"/>
+<text class="tick" x="177" y="396">HNSW</text>
+<circle cx="258" cy="392" r="4.5" fill="#d97706"/>
+<text class="tick" x="267" y="396">IVFFLAT</text>
+</svg>

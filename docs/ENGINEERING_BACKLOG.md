@@ -1,0 +1,90 @@
+# CampusAI Engineering Backlog
+
+Technical tracker for upgrading CampusAI into a rigorously evaluated retrieval,
+vector search, and distributed document-processing system.
+
+Target hardware: Apple M4 MacBook Air, 16 GB unified memory, passive cooling.
+Scope constraint: local isolated PostgreSQL/pgvector and local models only; no
+modifications to production Supabase, deployed services, or paid API resources.
+
+## Milestones
+
+| # | Milestone | Status | Key Artifact / Evidence |
+| --- | --- | --- | --- |
+| 1 | Reproducible baseline | Done | `benchmarks/baseline/environment.json`, `ai-service/evaluation/evaluate_retrieval.py`, `ai-service/evaluation/results.txt`, `ai-service/tests/test_evaluation_metrics.py` |
+| 2 | Realistic retrieval evaluation | Done | `benchmarks/datasets/DATASET_CARD.md`, `benchmarks/datasets/campus_synthetic/`, `benchmarks/eval_m2/*.json`, `ai-service/evaluation/{metrics,prepare_beir_scifact,build_synthetic_dataset,run_benchmark}.py`, `ai-service/tests/test_ir_metrics.py` |
+| 3 | Retrieval and ranking optimization | Done | `benchmarks/eval_m3/retrieval_optimization_report.json`, `benchmarks/eval_m3/pareto_scifact_test.svg`, `ai-service/evaluation/{retrieval_components,optimize_retrieval}.py`, `ai-service/tests/test_retrieval_tuning.py` |
+| 4 | Vector database scaling | Done (stress case) | `benchmarks/eval_m4/pgvector_scaling_report.json` (synthetic uniform-on-`S^383` worst-case stress run) |
+| 4b | Realistic semantic pgvector scaling benchmark | Done | `ai-service/evaluation/benchmark_pgvector_semantic.py`, `benchmarks/eval_m4_semantic/pgvector_semantic_report.json`, `benchmarks/eval_m4_semantic/pgvector_semantic_pareto.svg` |
+| 5 | Durable ingestion and distributed workers | Done | `ai-service/sql/002_ingestion_queue.sql`, `ai-service/app/worker/{queue,runner}.py`, `ai-service/tests/test_durable_queue.py`, `ai-service/evaluation/benchmark_queue.py`, `benchmarks/eval_m5/durable_queue_report.json` |
+| 6 | Document and index lifecycle | Done | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py` |
+| 6b | End-to-end API, retrieval, and lifecycle integration | Done | `ai-service/sql/004_queue_lifecycle_link.sql`, wired `app/api/documents.py`, `app/db/retrieval_repository.py`, `app/worker/{queue,runner}.py`, `ai-service/tests/test_e2e_lifecycle_api.py` |
+| 7 | Answer quality and tenant isolation | Done | `ai-service/app/services/generation_service.py`, `ai-service/evaluation/answer_eval.py`, `ai-service/tests/test_security_and_isolation.py`, `docs/HUMAN_REVIEW_PROTOCOL.md`, `benchmarks/eval_m7/answer_eval_simulated_report.json` |
+| 8 | Distributed reliability and load testing | Done (`/health/ready` & `/` baseline) | `benchmarks/eval_m8/` (open-loop health/root baseline; real retrieval saturation moved to Task 8b) |
+| 8b | Real retrieval saturation and recovery benchmark | Done | `ai-service/sql/006_cache_epochs.sql`, `ai-service/evaluation/benchmark_retrieval_saturation.py`, thread-safe `embedding_service.py` lock, RLS `ContextVar` fix, `benchmarks/eval_m8b/` |
+| 9 | Public engineering evidence | Done | `docs/ENGINEERING_CASE_STUDY.md`, `docs/REPRODUCIBILITY.md`, updated `README.md` (now includes Task 8b results) |
+| 10 | Interactive Engineering Showcase | Deferred (for Codex) | Requirements preserved below; do not implement in backend release |
+| — | Final backend release audit | Done | `docs/MIGRATION_AND_ROLLOUT.md`, fixed `backend/package.json` duplicate key, removed `pytest` from `requirements-production.txt`, redacted path in `environment.json`, verified active `pg_terminate_backend` recovery, full AI/backend/web regression |
+
+## Milestone 1: Baseline Audit Findings
+
+### Architecture Snapshot (branch `perf/retrieval-infrastructure` from `b7beaac`)
+- **Retrieval** (`ai-service/app/db/retrieval_repository.py`):
+  - Exact cosine scan via pgvector (`dc.embedding <=> %s`) filtered by `course_id`; no HNSW/IVFFlat index DDL present in repo.
+  - PostgreSQL FTS (`to_tsvector('english', dc.content) @@ websearch_to_tsquery('english', %s)` with `ts_rank_cd`), no GIN index DDL present in repo.
+  - RRF (`k=60`) with `candidate_limit = max(limit * 2, 20)`.
+  - Reranking (`retrieve_reranked_chunks`): calls `retrieve_hybrid_chunks` with `limit=max(limit * 4, 20)` (which fetches `40` vector + `40` keyword candidates), then scores with `cross-encoder/ms-marco-MiniLM-L-6-v2`.
+- **Embeddings & Reranking**:
+  - `embedding_service.py`: `sentence-transformers/all-MiniLM-L6-v2` (384 dims, cached revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`), L2-normalized. Instantiates `OpenAI` client at module import time even when `embedding_provider == "local"`.
+  - `reranker_service.py`: `cross-encoder/ms-marco-MiniLM-L-6-v2` (cached revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`), loaded eagerly at module import time.
+- **Ingestion** (`ai-service/app/api/documents.py`, `services/pdf_service.py`, `db/chunk_repository.py`):
+  - Runs in-process via FastAPI `BackgroundTasks` (no durable queue, retries, leases, heartbeats, idempotency, or crash recovery).
+  - Character chunking (`chunk_size=1200`, `overlap=200`), no guard against `overlap >= chunk_size`.
+  - One-row-at-a-time chunk `INSERT`s inside a single connection without unique `(document_id, page_number, chunk_index)` or content hash deduplication.
+- **Database & Reliability** (`ai-service/app/db/database.py`, `backend/supabase/schema.sql`):
+  - Opens a new `psycopg.connect` per query (no connection pool).
+  - `backend/supabase/schema.sql` only defines `users`, `events`, and `marketplace_listings`; DDL for `courses`, `documents`, `document_chunks`, and indexes is missing from the repository.
+  - No timeouts, structured logs, trace correlation, admission control, or health readiness check against PostgreSQL.
+- **Auth & Generation**:
+  - `auth/dependencies.py`: RS256/ES256 JWT verification via Supabase JWKS.
+  - `auth/authorization.py`: course ownership enforced via `require_course_owner` returning 404 on mismatch.
+  - `generation_service.py`: OpenAI Responses API with extractive fallback on `OpenAIError`; no prompt-injection hardening or citation validation.
+- **Miscellaneous**:
+  - `backend/package.json` contains a duplicate `"dependencies"` JSON key.
+  - `ai-service/requirements.txt` and `requirements-production.txt` contain `pytest` and lack upper/lockfile reproducibility guarantees.
+
+### Metric Terminology Correction
+- Original `ai-service/evaluation/evaluate_retrieval.py` named binary presence `any(...)` as `recall_at_k`. That actually computes **Hit@k**.
+- Original `ai-service/evaluation/results.txt` labeled those figures `Recall@1/3/5`; updated with an explicit correction header preserving the exact historical values as `Hit@1/3/5`.
+- `evaluate_retrieval.py` now implements separate `hit_at_k` (binary) and `recall_at_k` (fraction of unique expected `(filename, page_number)` pairs in top `k`), lazy-imports DB/ML modules for clean testing, records `embed_ms`/`retrieve_ms`/`total_ms` latency distributions, and supports `--output-json`.
+
+### Baseline Evidence
+- Existing CI-safe suite (`ai-service`): **25 passed** in 4.27s (offline HF mode, excluding DB test `tests/test_database.py`).
+- Environment & dataset manifest generated via `ai-service/evaluation/capture_baseline_env.py` -> `benchmarks/baseline/environment.json`.
+- Metric unit tests added in `ai-service/tests/test_evaluation_metrics.py`.
+
+## Key Decisions
+1. Isolate all DB tests and benchmarks to a local PostgreSQL instance; never touch `ai-service/.env` or production Supabase.
+2. Prefer PostgreSQL-backed durable queues over Redis/Kafka to minimize moving parts and memory footprint on 16 GB unified memory.
+3. Run cached HuggingFace models with `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` for deterministic offline execution.
+4. Keep local agent instructions in `AGENTS.md` excluded via `.git/info/exclude`.
+
+## Blockers & Limitations
+- **Historical evaluation non-reproducible**: Source PDFs referenced by `questions.json` (`chapter02.pdf`, `chapter03.pdf`, `Handout.pdf`) and `questions_single_layer.json` (`Single_Layer_Neural_Network.pdf`) are absent from the repository.
+- **pgvector local availability (resolved in M4)**: Compiled and installed `pgvector 1.0.0` against Homebrew `postgresql@17` (`17.10`) without upgrading shared system libraries. Isolated PG clusters can now run in `/tmp` for Milestones 5–6.
+- **High-dimensional synthetic ANN recall**: In M4's synthetic workload, isotropic noise (`0.25 * N(0, I_384)`, norm ≈ 4.9) dominated unit cluster centers (norm 1.0), yielding worst-case uniform-on-`S^383` ANN recall (`hnsw_ef100=0.251`, `ivfflat_p20=0.373` at 100K); real embeddings have lower intrinsic dimensionality. 1M scale was safely capped at 100K (projected heap `1.57 GB`, HNSW `1.95 GB`).
+- **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
+
+## Deferred Milestone 10 — Interactive Engineering Showcase (for Future Codex Implementation)
+
+Preserve all existing CampusAI functionality and UI style. Implement a responsive, public-safe showcase route in `apps/web` using actual APIs and committed benchmark artifacts (never fabricate live metrics; protect admin/private data):
+- Retrieval inspector comparing lexical, dense, and hybrid search.
+- Source highlighting and citation navigation.
+- Live ingestion progress, processing stages, and failure states.
+- Document version history and replacement status.
+- Interactive retrieval quality, latency, and vector index benchmark comparisons using committed JSON artifacts (`benchmarks/eval_m3/`, `benchmarks/eval_m4/`, `benchmarks/eval_m4_semantic/`, `benchmarks/eval_m5/`, `benchmarks/eval_m8/`, `benchmarks/eval_m8b/`).
+- Safe public demonstration using synthetic or licensed public data only.
+- Responsive, polished UI consistent with the existing Next.js application.
+
+## Exact Next Task
+Backend release-readiness audit complete on `perf/retrieval-infrastructure` (see `docs/MIGRATION_AND_ROLLOUT.md`). Future work: implement deferred Milestone 10 above.

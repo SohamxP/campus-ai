@@ -52,6 +52,9 @@ def get_current_user_id(
                 detail="Token does not contain a user id.",
             )
 
+        from app.reliability import tenant_user_id_var
+
+        tenant_user_id_var.set(str(user_id))
         return str(user_id)
 
     except HTTPException:

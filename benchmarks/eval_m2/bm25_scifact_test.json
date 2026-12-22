@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-22T00:18:04.810891+00:00",
+  "environment": {
+    "python": "3.14.10 (main, Oct 25 2026, 17:12:00) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "dataset_dir": "../benchmarks/datasets/beir_scifact",
+  "split": "test",
+  "corpus_size": 5183,
+  "total_queries": 300,
+  "retriever": "bm25_okapi_stdlib",
+  "params": {
+    "k1": 1.5,
+    "b": 0.75,
+    "top_k": 10
+  },
+  "index_build_ms": 503.597,
+  "timing_boundary": "in-memory BM25 query scoring & sorting only (excludes index build)",
+  "metrics": {
+    "answerable": {
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.55,
+        "3": 0.7,
+        "5": 0.746667,
+        "10": 0.8
+      },
+      "recall_at_k": {
+        "1": 0.5315,
+        "3": 0.677333,
+        "5": 0.722611,
+        "10": 0.778833
+      },
+      "ndcg_at_k": {
+        "1": 0.55,
+        "3": 0.627676,
+        "5": 0.646404,
+        "10": 0.666974
+      },
+      "mrr": 0.638179
+    },
+    "unanswerable": {
+      "query_count": 0,
+      "top1_score_summary": null
+    },
+    "mrr_cutoff_k": 10,
+    "by_category": {
+      "multi_passage": {
+        "query_count": 23,
+        "hit_at_k": {
+          "1": 0.391304,
+          "3": 0.652174,
+          "5": 0.782609,
+          "10": 0.956522
+        },
+        "recall_at_k": {
+          "1": 0.15,
+          "3": 0.356522,
+          "5": 0.468841,
+          "10": 0.680435
+        },
+        "ndcg_at_k": {
+          "1": 0.391304,
+          "3": 0.374485,
+          "5": 0.422307,
+          "10": 0.514368
+        },
+        "mrr": 0.558385
+      },
+      "single_passage": {
+        "query_count": 277,
+        "hit_at_k": {
+          "1": 0.563177,
+          "3": 0.703971,
+          "5": 0.743682,
+          "10": 0.787004
+        },
+        "recall_at_k": {
+          "1": 0.563177,
+          "3": 0.703971,
+          "5": 0.743682,
+          "10": 0.787004
+        },
+        "ndcg_at_k": {
+          "1": 0.563177,
+          "3": 0.648699,
+          "5": 0.665011,
+          "10": 0.679645
+        },
+        "mrr": 0.644804
+      }
+    },
+    "hard_negative_top1_error_rate": null,
+    "hard_negative_evaluated_queries": 0,
+    "latency_ms": {
+      "count": 300,
+      "mean": 3.628,
+      "p50": 3.451,
+      "p95": 6.995,
+      "p99": 7.731,
+      "max": 8.153
+    }
+  }
+}

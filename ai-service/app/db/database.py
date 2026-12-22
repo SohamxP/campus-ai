@@ -1,10 +1,12 @@
-"""Bounded, lazy PostgreSQL connection pool with standard transaction semantics."""
+"""Bounded, lazy PostgreSQL connection pool with transaction-local RLS identity."""
+from contextlib import contextmanager
 from threading import Lock
 
 import psycopg
 from psycopg_pool import ConnectionPool
 
 from app.core_config import settings
+from app.reliability import tenant_user_id_var
 
 _pool = None
 _lock = Lock()
@@ -31,10 +33,37 @@ def _get_pool():
         return _pool
 
 
+@contextmanager
+def _rls_scoped_connection(conn_ctx):
+    uid = tenant_user_id_var.get() or ""
+    with conn_ctx as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT set_config('app.current_user_id', %s, true)",
+                (uid,),
+            )
+        try:
+            yield conn
+        finally:
+            # Clear session-level GUC on return as defense-in-depth for pooled reuse.
+            if not conn.closed and not conn.broken:
+                try:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT set_config('app.current_user_id', '', false)")
+                except psycopg.Error:
+                    pass
+
+
 def get_connection():
     if not settings.db_pool_enabled:
-        return psycopg.connect(settings.database_url, prepare_threshold=None, connect_timeout=5)
-    return _get_pool().connection()
+        conn_ctx = psycopg.connect(
+            settings.database_url, prepare_threshold=None, connect_timeout=5
+        )
+    else:
+        conn_ctx = _get_pool().connection()
+    if settings.enforce_db_rls:
+        return _rls_scoped_connection(conn_ctx)
+    return conn_ctx
 
 
 def close_pool():

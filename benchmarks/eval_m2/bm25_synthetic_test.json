@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-22T00:18:01.719358+00:00",
+  "environment": {
+    "python": "3.14.10 (main, Oct 25 2026, 17:12:00) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "dataset_dir": "../benchmarks/datasets/campus_synthetic",
+  "split": "test",
+  "corpus_size": 36,
+  "total_queries": 35,
+  "retriever": "bm25_okapi_stdlib",
+  "params": {
+    "k1": 1.5,
+    "b": 0.75,
+    "top_k": 10
+  },
+  "index_build_ms": 1.116,
+  "timing_boundary": "in-memory BM25 query scoring & sorting only (excludes index build)",
+  "metrics": {
+    "answerable": {
+      "query_count": 30,
+      "hit_at_k": {
+        "1": 0.933333,
+        "3": 0.966667,
+        "5": 0.966667,
+        "10": 0.966667
+      },
+      "recall_at_k": {
+        "1": 0.755556,
+        "3": 0.933333,
+        "5": 0.95,
+        "10": 0.966667
+      },
+      "ndcg_at_k": {
+        "1": 0.911111,
+        "3": 0.913465,
+        "5": 0.922267,
+        "10": 0.929547
+      },
+      "mrr": 0.944444
+    },
+    "unanswerable": {
+      "query_count": 5,
+      "top1_score_summary": {
+        "count": 5,
+        "mean": 4.177,
+        "p50": 5.041,
+        "p95": 5.088,
+        "p99": 5.097,
+        "max": 5.099
+      }
+    },
+    "mrr_cutoff_k": 10,
+    "by_category": {
+      "exact_term": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 1.0
+      },
+      "hard_negative": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 1.0
+      },
+      "multi_hop": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.466667,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 0.866667,
+          "3": 0.951585,
+          "5": 0.951585,
+          "10": 0.951585
+        },
+        "mrr": 1.0
+      },
+      "multi_passage": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 0.466667,
+          "3": 0.8,
+          "5": 0.9,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 0.829203,
+          "5": 0.882017,
+          "10": 0.925698
+        },
+        "mrr": 1.0
+      },
+      "paraphrase": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 0.6,
+          "3": 0.8,
+          "5": 0.8,
+          "10": 0.8
+        },
+        "recall_at_k": {
+          "1": 0.6,
+          "3": 0.8,
+          "5": 0.8,
+          "10": 0.8
+        },
+        "ndcg_at_k": {
+          "1": 0.6,
+          "3": 0.7,
+          "5": 0.7,
+          "10": 0.7
+        },
+        "mrr": 0.666667
+      },
+      "table": {
+        "query_count": 5,
+        "hit_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "recall_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "ndcg_at_k": {
+          "1": 1.0,
+          "3": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "mrr": 1.0
+      }
+    },
+    "hard_negative_top1_error_rate": 0.0,
+    "hard_negative_evaluated_queries": 5,
+    "latency_ms": {
+      "count": 35,
+      "mean": 0.017,
+      "p50": 0.017,
+      "p95": 0.027,
+      "p99": 0.029,
+      "max": 0.03
+    }
+  }
+}

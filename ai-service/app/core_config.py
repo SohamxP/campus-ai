@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     ai_max_concurrent_per_user: int = Field(default=1, ge=1, le=4)
     embedding_timeout_seconds: float = Field(default=20.0, ge=5, le=60)
 
+    # Opt-in durable queue, versioning/lifecycle, and DB-layer RLS flags.
+    ingestion_mode: str = "in_process"  # "in_process" | "queue"
+    lifecycle_enabled: bool = False
+    enforce_db_rls: bool = False
+    max_in_flight_requests: int = Field(default=32, ge=1, le=256)
+
     frontend_url: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(

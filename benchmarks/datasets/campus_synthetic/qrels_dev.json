@@ -1,0 +1,107 @@
+{
+  "syn-mp-01": {
+    "sys-vm-paging": 2,
+    "sys-tlb-cache": 2
+  },
+  "syn-mp-03": {
+    "db-mvcc": 2,
+    "db-vacuum": 2
+  },
+  "syn-mp-05": {
+    "sys-tcp-congestion": 2,
+    "sys-tcp-flow": 2
+  },
+  "syn-mp-07": {
+    "db-skip-locked": 2,
+    "db-sqlstate": 2
+  },
+  "syn-mp-09": {
+    "sec-tenant-isolation": 2,
+    "sec-prompt-injection": 2
+  },
+  "syn-hn-01": {
+    "ml-l2-regularization": 2
+  },
+  "syn-hn-03": {
+    "sys-tcp-flow": 2
+  },
+  "syn-hn-05": {
+    "sys-tlb-cache": 2
+  },
+  "syn-hn-07": {
+    "sec-jwt-alg": 2
+  },
+  "syn-hn-09": {
+    "db-b-tree-hash": 2
+  },
+  "syn-par-01": {
+    "sys-vm-paging": 2
+  },
+  "syn-par-03": {
+    "sys-locks-mutex": 2
+  },
+  "syn-par-05": {
+    "ml-rrf-fusion": 2
+  },
+  "syn-par-07": {
+    "db-skip-locked": 2
+  },
+  "syn-par-09": {
+    "sec-prompt-injection": 2
+  },
+  "syn-ex-01": {
+    "db-sqlstate": 2
+  },
+  "syn-ex-03": {
+    "sys-tcp-congestion": 2
+  },
+  "syn-ex-05": {
+    "db-wal-durability": 2
+  },
+  "syn-ex-07": {
+    "db-pgvector-table": 2
+  },
+  "syn-ex-09": {
+    "ml-l2-regularization": 2
+  },
+  "syn-tab-01": {
+    "sys-sched-table": 2
+  },
+  "syn-tab-03": {
+    "ml-optim-table": 2
+  },
+  "syn-tab-05": {
+    "db-pgvector-table": 2
+  },
+  "syn-tab-07": {
+    "db-isolation-table": 2
+  },
+  "syn-tab-09": {
+    "sec-password-hashing": 2
+  },
+  "syn-mh-01": {
+    "db-skip-locked": 2,
+    "db-sqlstate": 2
+  },
+  "syn-mh-03": {
+    "ml-cross-encoder": 2,
+    "ml-ir-metrics": 2
+  },
+  "syn-mh-05": {
+    "sec-ssrf-zip": 2,
+    "sec-tenant-isolation": 2
+  },
+  "syn-mh-07": {
+    "ml-bias-variance": 2,
+    "ml-calibration": 2
+  },
+  "syn-mh-09": {
+    "sys-signals-exit": 2,
+    "sys-vm-paging": 1
+  },
+  "syn-un-01": {},
+  "syn-un-03": {},
+  "syn-un-05": {},
+  "syn-un-07": {},
+  "syn-un-09": {}
+}

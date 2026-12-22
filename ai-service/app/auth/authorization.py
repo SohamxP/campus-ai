@@ -7,6 +7,9 @@ def require_course_owner(
     course_id: str,
     user_id: str,
 ) -> dict:
+    from app.reliability import tenant_user_id_var
+
+    tenant_user_id_var.set(str(user_id))
     course = get_course(course_id)
 
     if course is None or course["user_id"] != user_id:

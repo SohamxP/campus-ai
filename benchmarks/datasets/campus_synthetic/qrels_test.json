@@ -1,0 +1,109 @@
+{
+  "syn-mp-02": {
+    "ml-l1-regularization": 2,
+    "ml-l2-regularization": 2
+  },
+  "syn-mp-04": {
+    "sec-jwt-alg": 2,
+    "sec-jwt-claims": 2
+  },
+  "syn-mp-06": {
+    "ml-cross-encoder": 2,
+    "ml-rrf-fusion": 2,
+    "ml-ir-metrics": 1
+  },
+  "syn-mp-08": {
+    "sys-deadlock": 2,
+    "sys-locks-mutex": 2
+  },
+  "syn-mp-10": {
+    "db-wal-durability": 2,
+    "db-mvcc": 2
+  },
+  "syn-hn-02": {
+    "ml-l1-regularization": 2
+  },
+  "syn-hn-04": {
+    "sys-tcp-congestion": 2
+  },
+  "syn-hn-06": {
+    "sec-jwt-claims": 2
+  },
+  "syn-hn-08": {
+    "db-vacuum": 2
+  },
+  "syn-hn-10": {
+    "ml-ir-metrics": 2
+  },
+  "syn-par-02": {
+    "sys-fs-inode": 2
+  },
+  "syn-par-04": {
+    "ml-roc-pr": 2
+  },
+  "syn-par-06": {
+    "ml-calibration": 2
+  },
+  "syn-par-08": {
+    "db-wal-durability": 2
+  },
+  "syn-par-10": {
+    "sec-rate-limit": 2
+  },
+  "syn-ex-02": {
+    "sys-signals-exit": 2
+  },
+  "syn-ex-04": {
+    "db-gin-fts": 2
+  },
+  "syn-ex-06": {
+    "sec-tls-hsts": 2
+  },
+  "syn-ex-08": {
+    "sec-csrf-cors": 2
+  },
+  "syn-ex-10": {
+    "ml-rrf-fusion": 2
+  },
+  "syn-tab-02": {
+    "sys-sched-table": 2
+  },
+  "syn-tab-04": {
+    "ml-optim-table": 2
+  },
+  "syn-tab-06": {
+    "db-pgvector-table": 2
+  },
+  "syn-tab-08": {
+    "db-isolation-table": 2
+  },
+  "syn-tab-10": {
+    "sec-password-hashing": 2
+  },
+  "syn-mh-02": {
+    "db-pgvector-table": 2,
+    "db-gin-fts": 2
+  },
+  "syn-mh-04": {
+    "sec-csrf-cors": 2,
+    "sec-rate-limit": 2
+  },
+  "syn-mh-06": {
+    "sys-tlb-cache": 2,
+    "sys-locks-mutex": 2
+  },
+  "syn-mh-08": {
+    "db-isolation-table": 2,
+    "db-mvcc": 2
+  },
+  "syn-mh-10": {
+    "ml-rrf-fusion": 2,
+    "ml-cross-encoder": 1,
+    "ml-roc-pr": 1
+  },
+  "syn-un-02": {},
+  "syn-un-04": {},
+  "syn-un-06": {},
+  "syn-un-08": {},
+  "syn-un-10": {}
+}

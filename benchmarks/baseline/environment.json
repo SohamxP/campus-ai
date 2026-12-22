@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "milestone": "1-reproducible-baseline",
+  "captured_at_utc": "2026-12-22T00:14:15.732784+00:00",
+  "git": {
+    "branch": "perf/retrieval-infrastructure",
+    "head": "b7beaac4af6c6231241784e8b67b7f8876675980"
+  },
+  "hardware": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu_brand": "Apple M4",
+    "memory_bytes": 17179869184
+  },
+  "runtime": {
+    "python_executable": "ai-service/.venv/bin/python",
+    "python_version": "3.14.10 (main, Oct 25 2026, 17:12:00) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "packages": {
+      "fastapi": "0.141.1",
+      "numpy": "2.5.3",
+      "openai": "3.8.0",
+      "pgvector": "0.5.0",
+      "psycopg": "3.3.5",
+      "psycopg-binary": "3.3.5",
+      "pydantic": "2.13.5",
+      "pydantic-settings": "2.15.0",
+      "pypdf": "6.17.0",
+      "pytest": "9.1.1",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.18.1",
+      "sentence-transformers": "6.0.1",
+      "torch": "2.14.0",
+      "transformers": "5.16.1"
+    }
+  },
+  "models": {
+    "sentence-transformers/all-MiniLM-L6-v2": {
+      "cached": true,
+      "revisions": [
+        "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      ]
+    },
+    "cross-encoder/ms-marco-MiniLM-L-6-v2": {
+      "cached": true,
+      "revisions": [
+        "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+      ]
+    }
+  },
+  "database_environment": {
+    "psql_path": "/opt/homebrew/opt/postgresql@17/bin/psql",
+    "pg_ctl_path": "/opt/homebrew/opt/postgresql@17/bin/pg_ctl",
+    "docker_path": "/usr/local/bin/docker",
+    "pg_isready": null,
+    "homebrew_pg17_pgvector_files": []
+  },
+  "existing_datasets": [
+    {
+      "file": "ai-service/evaluation/questions.json",
+      "question_count": 42,
+      "multi_page_or_multi_source_count": 12,
+      "referenced_filenames": [
+        "Handout.pdf",
+        "chapter02.pdf",
+        "chapter03.pdf"
+      ],
+      "source_pdfs_present_in_repo": {
+        "Handout.pdf": false,
+        "chapter02.pdf": false,
+        "chapter03.pdf": false
+      }
+    },
+    {
+      "file": "ai-service/evaluation/questions_single_layer.json",
+      "question_count": 10,
+      "multi_page_or_multi_source_count": 4,
+      "referenced_filenames": [
+        "Single_Layer_Neural_Network.pdf"
+      ],
+      "source_pdfs_present_in_repo": {
+        "Single_Layer_Neural_Network.pdf": false
+      }
+    }
+  ]
+}

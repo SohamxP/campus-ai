@@ -1,35 +1,46 @@
-CampusAI Retrieval Evaluation
-=============================
+CampusAI Retrieval Evaluation (Historical Baseline Record)
+===========================================================
 
-Historical results (not rerun in Phase 3).
-The original script called its binary any-relevant-source metric Recall@K;
-these values are correctly labeled Hit@K below. Do not compare directly with
-chunk-level recall on the new synthetic corpus. Source PDFs are not bundled.
+TERMINOLOGY CORRECTION & PROVENANCE (not rerun in Phase 3 / M1 audit):
+The original script `evaluate_retrieval.py` called its binary
+any-relevant-source metric `recall_at_k`:
+`int(any(is_relevant(result, expected_sources) for result in results[:k]))`.
+That measures **Hit@k** (binary presence of at least one expected source in
+top k), NOT **Recall@k** (fraction of expected sources retrieved in top k).
+The historical values below are preserved verbatim with their true metric
+names. Do not compare directly with chunk-level recall on synthetic corpora.
 
-Benchmark:
+PROVENANCE & REPRODUCIBILITY LIMITATION:
+- Source PDFs referenced by `questions.json` (`chapter02.pdf`, `chapter03.pdf`,
+  `Handout.pdf`) and `questions_single_layer.json`
+  (`Single_Layer_Neural_Network.pdf`) are NOT stored in this repository.
+- No raw per-query JSON output, latency measurements, database config, or model
+  revision SHAs were recorded with the original run.
+
+Historical Benchmark:
 - 42 labeled questions
-- 3 course documents
+- 3 course documents (not committed)
 - Filename + page-level relevance labels
-- Multiple valid sources supported where appropriate
+- Multiple valid sources listed where appropriate
 
 Vector retrieval
-Hit@1: 64.29%
-Hit@3: 83.33%
-Hit@5: 92.86%
+Hit@1 (formerly labeled Recall@1): 64.29%
+Hit@3 (formerly labeled Recall@3): 83.33%
+Hit@5 (formerly labeled Recall@5): 92.86%
 MRR@5:      0.745
 
 Hybrid retrieval
-Hit@1: 66.67%
-Hit@3: 85.71%
-Hit@5: 95.24%
+Hit@1 (formerly labeled Recall@1): 66.67%
+Hit@3 (formerly labeled Recall@3): 85.71%
+Hit@5 (formerly labeled Recall@5): 95.24%
 MRR@5:      0.769
 
 Hybrid + reranker
-Hit@1: 85.71%
-Hit@3: 92.86%
-Hit@5: 97.62%
+Hit@1 (formerly labeled Recall@1): 85.71%
+Hit@3 (formerly labeled Recall@3): 92.86%
+Hit@5 (formerly labeled Recall@5): 97.62%
 MRR@5:      0.900
 
 Improvement over vector-only retrieval:
-- Hit@1: +21.42 percentage points
+- Hit@1 (formerly labeled Recall@1): +21.42 percentage points
 - MRR@5: 0.745 -> 0.900

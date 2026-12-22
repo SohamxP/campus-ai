@@ -1,8 +1,8 @@
 import numpy as np
 from pgvector.psycopg import register_vector
 
-from app.db.database import get_connection
 from app.core_config import settings
+from app.db.database import get_connection
 from app.observability import count_event, stage
 
 
@@ -27,6 +27,51 @@ def retrieve_vector_chunks(
 
     with get_connection() as conn:
         register_vector(conn)
+
+        if settings.lifecycle_enabled:
+            from app.db.lifecycle import get_active_index_version
+
+            active = get_active_index_version(conn)
+            if active is None:
+                return []
+            if len(embedding_vector) != active["dimensions"]:
+                raise ValueError(
+                    f"Query embedding dimension mismatch: got {len(embedding_vector)}, "
+                    f"expected {active['dimensions']}"
+                )
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT
+                        dc.id,
+                        dc.document_id,
+                        d.filename,
+                        dc.page_number,
+                        dc.chunk_index,
+                        dc.content,
+                        1 - (dc.embedding <=> %s) AS score
+                    FROM document_chunks dc
+                    JOIN documents d
+                        ON d.id = dc.document_id AND d.course_id = dc.course_id
+                    WHERE dc.course_id = %s
+                      AND d.deleted_at IS NULL
+                      AND d.status = 'ready'
+                      AND dc.document_version_id = d.active_version_id
+                      AND dc.index_version_id = %s
+                      AND dc.embedding IS NOT NULL
+                    ORDER BY dc.embedding <=> %s
+                    LIMIT %s
+                    """,
+                    (
+                        embedding_vector,
+                        course_id,
+                        active["id"],
+                        embedding_vector,
+                        limit,
+                    ),
+                )
+                rows = cur.fetchall()
+            return [_serialize_row(row) for row in rows]
 
         with conn.cursor() as cur:
             cur.execute(
@@ -75,7 +120,45 @@ def retrieve_keyword_chunks(
         if relaxed else "websearch_to_tsquery('english', %s)"
     )
     rank_expression = "ts_rank" if relaxed else "ts_rank_cd"
+
     with get_connection() as conn:
+        if settings.lifecycle_enabled:
+            from app.db.lifecycle import get_active_index_version
+
+            active = get_active_index_version(conn)
+            if active is None:
+                return []
+            with conn.cursor() as cur:
+                cur.execute(
+                    f"""
+                    WITH search AS (SELECT {query_expression} AS query)
+                    SELECT
+                        dc.id,
+                        dc.document_id,
+                        d.filename,
+                        dc.page_number,
+                        dc.chunk_index,
+                        dc.content,
+                        {rank_expression}(to_tsvector('english', dc.content), search.query) AS score
+                    FROM document_chunks dc
+                    JOIN documents d
+                        ON d.id = dc.document_id AND d.course_id = dc.course_id
+                    CROSS JOIN search
+                    WHERE dc.course_id = %s
+                      AND d.deleted_at IS NULL
+                      AND d.status = 'ready'
+                      AND dc.document_version_id = d.active_version_id
+                      AND dc.index_version_id = %s
+                      AND numnode(search.query) > 0
+                      AND to_tsvector('english', dc.content) @@ search.query
+                    ORDER BY score DESC, dc.id
+                    LIMIT %s
+                    """,
+                    (question, course_id, active["id"], limit),
+                )
+                rows = cur.fetchall()
+            return [_serialize_row(row) for row in rows]
+
         with conn.cursor() as cur:
             cur.execute(
                 f"""

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="400" viewBox="0 0 780 400">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1f2937}.grid{stroke:#e5e7eb;stroke-dasharray:3,3}.axis{stroke:#9ca3af}.lbl{font-size:10.5px}.tick{font-size:11px;fill:#6b7280}</style>
+<rect width="780" height="400" fill="#fff"/>
+<text x="68" y="28" font-size="16" font-weight="600">Authenticated Hybrid Retrieval: Saturation &amp; Admission Control</text>
+<text x="68" y="46" font-size="12" fill="#4b5563">POST /query/retrieve-hybrid | real RS256 JWT + MiniLM + pgvector HNSW + FTS + campusai_app RLS | max_in_flight=4</text>
+<line class="grid" x1="68" y1="330.0" x2="744" y2="330.0"/>
+<text class="tick" x="60" y="334.0" text-anchor="end">0</text>
+<line class="grid" x1="68" y1="262.0" x2="744" y2="262.0"/>
+<text class="tick" x="60" y="266.0" text-anchor="end">29</text>
+<line class="grid" x1="68" y1="194.0" x2="744" y2="194.0"/>
+<text class="tick" x="60" y="198.0" text-anchor="end">58</text>
+<line class="grid" x1="68" y1="126.0" x2="744" y2="126.0"/>
+<text class="tick" x="60" y="130.0" text-anchor="end">87</text>
+<line class="grid" x1="68" y1="58.0" x2="744" y2="58.0"/>
+<text class="tick" x="60" y="62.0" text-anchor="end">116</text>
+<line class="axis" x1="68" y1="58" x2="68" y2="330"/>
+<line class="axis" x1="68" y1="330" x2="744" y2="330"/>
+<text transform="translate(20,194.0) rotate(-90)" font-size="12" text-anchor="middle">Requests / sec</text>
+<rect x="107.9" y="306.3" width="37.3" height="23.7" fill="#94a3b8"/>
+<rect x="150.5" y="306.3" width="37.3" height="23.7" fill="#2563eb"/>
+<rect x="193.1" y="330.0" width="37.3" height="0.0" fill="#dc2626"/>
+<text class="lbl" x="152.5" y="348" text-anchor="middle">steady_10rps</text>
+<text class="tick" x="152.5" y="364" text-anchor="middle">429=0% | err=0</text>
+<rect x="276.9" y="236.4" width="37.3" height="93.6" fill="#94a3b8"/>
+<rect x="319.5" y="294.1" width="37.3" height="35.9" fill="#2563eb"/>
+<rect x="362.1" y="272.3" width="37.3" height="57.7" fill="#dc2626"/>
+<text class="lbl" x="321.5" y="348" text-anchor="middle">ramp_40rps</text>
+<text class="tick" x="321.5" y="364" text-anchor="middle">429=62% | err=0</text>
+<rect x="445.9" y="99.5" width="37.3" height="230.5" fill="#94a3b8"/>
+<rect x="488.5" y="291.3" width="37.3" height="38.7" fill="#2563eb"/>
+<rect x="531.1" y="138.2" width="37.3" height="191.8" fill="#dc2626"/>
+<text class="lbl" x="490.5" y="348" text-anchor="middle">overload_100rps</text>
+<text class="tick" x="490.5" y="364" text-anchor="middle">429=83% | err=0</text>
+<rect x="614.9" y="306.3" width="37.3" height="23.7" fill="#94a3b8"/>
+<rect x="657.5" y="306.3" width="37.3" height="23.7" fill="#2563eb"/>
+<rect x="700.1" y="330.0" width="37.3" height="0.0" fill="#dc2626"/>
+<text class="lbl" x="659.5" y="348" text-anchor="middle">recovery_10rps</text>
+<text class="tick" x="659.5" y="364" text-anchor="middle">429=0% | err=0</text>
+<rect x="68" y="380" width="10" height="10" fill="#94a3b8"/>
+<text class="tick" x="82" y="389">Offered RPS</text>
+<rect x="183" y="380" width="10" height="10" fill="#2563eb"/>
+<text class="tick" x="197" y="389">Goodput 200 RPS</text>
+<rect x="323" y="380" width="10" height="10" fill="#dc2626"/>
+<text class="tick" x="337" y="389">Shed 429 RPS</text>
+</svg>
