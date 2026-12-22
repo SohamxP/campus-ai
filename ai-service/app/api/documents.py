@@ -297,6 +297,7 @@ async def replace_document(
         )
 
     from app.db.lifecycle import create_staging_version, get_active_index_version
+    from app.reliability import retrieval_cache
     from app.worker.queue import compute_idempotency_key, enqueue_job
 
     with get_connection() as conn:
@@ -317,6 +318,7 @@ async def replace_document(
             document_version_id=ver["id"],
             index_version_id=active["id"],
         )
+    retrieval_cache.invalidate_course(course_id)
 
     return {
         "document_id": str(document_id),
@@ -352,9 +354,12 @@ def remove_document(
 
     if settings.lifecycle_enabled:
         from app.db.lifecycle import soft_delete_document
+        from app.reliability import retrieval_cache
 
         with get_connection() as conn:
             deleted = soft_delete_document(conn, str(document_id))
+        if deleted:
+            retrieval_cache.invalidate_course(course_id)
     else:
         deleted = delete_document(str(document_id))
 

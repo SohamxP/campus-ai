@@ -20,8 +20,9 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 6 | Document and index lifecycle | Done | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py` |
 | 6b | End-to-end API, retrieval, and lifecycle integration | Done | `ai-service/sql/004_queue_lifecycle_link.sql`, wired `app/api/documents.py`, `app/db/retrieval_repository.py`, `app/worker/{queue,runner}.py`, `ai-service/tests/test_e2e_lifecycle_api.py` |
 | 7 | Answer quality and tenant isolation | Done | `ai-service/app/services/generation_service.py`, `ai-service/evaluation/answer_eval.py`, `ai-service/tests/test_security_and_isolation.py`, `docs/HUMAN_REVIEW_PROTOCOL.md`, `benchmarks/eval_m7/answer_eval_simulated_report.json` |
-| 8 | Distributed reliability and load testing | Next | Pending (admission control, bounded concurrency, structured logs/trace correlation, metrics, open-loop mixed retrieval+ingestion load test & fault injection) |
-| 9 | Public engineering evidence | Pending | Pending |
+| 8 | Distributed reliability and load testing | Done | `ai-service/sql/005_rls_and_runtime_reliability.sql`, `ai-service/app/reliability.py`, `ai-service/tests/test_reliability_and_rls.py`, `ai-service/evaluation/benchmark_load.py`, `benchmarks/eval_m8/` |
+| 9 | Public engineering evidence | Next | Architecture/lifecycle/recovery Mermaid diagrams, case study, reproducibility guide, README update, security/dependency/CI audit |
+| 10 | Interactive Engineering Showcase | Pending (deferred until after M9) | Upgrade existing Next.js frontend: retrieval inspector (lexical/dense/hybrid), source highlighting & citations, live ingestion progress/failures, version history/replacement, benchmark comparisons using committed artifacts, responsive public-safe demo |
 
 ## Milestone 1: Baseline Audit Findings
 
@@ -73,7 +74,7 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
 ## Exact Next Task
-**Milestone 8 — Distributed reliability and load testing**:
-1. Add lightweight admission control (token bucket / bounded concurrency), request timeout/cancellation safety, structured JSON logging with trace IDs (never logging private document content or prompts), and retrieval/queue metrics endpoint in `ai-service/app/`.
-2. Benchmark mixed retrieval + ingestion workloads with independent FastAPI + worker processes against isolated PostgreSQL 17 under open-loop arrival rates, sustained load, and overload shedding (`429`).
-3. Measure p50/p95/p99 latency, throughput, goodput, rejection/error rates, and fault-injection recovery time (worker `SIGKILL`, transient DB faults). Document single-machine limits.
+**Milestone 9 — Public engineering evidence** (followed by Milestone 10 — Interactive Engineering Showcase, then final release audit):
+1. Publish architecture, ingestion lifecycle, and crash-recovery Mermaid diagrams plus a concise engineering case study linking every numerical claim to raw benchmark JSON/SVG artifacts.
+2. Update `README.md` with measured results, engineering trade-offs, exact reproduction commands, and explicit limitations.
+3. Run final regression, security, dependency, and documentation audits (preserving deployment compatibility).

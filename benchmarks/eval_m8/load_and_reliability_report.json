@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "milestone": "8-distributed-reliability-and-load-testing",
+  "timestamp_utc": "2026-12-22T01:08:02.729763+00:00",
+  "topology": "single-machine: 1 uvicorn FastAPI process + 2 OS worker processes + isolated PostgreSQL 17",
+  "phases": [
+    {
+      "target_rps": 25,
+      "duration_s": 3.0,
+      "actual_wall_s": 2.975,
+      "total_requests": 75,
+      "goodput_2xx": 75,
+      "goodput_rps": 25.21,
+      "throughput_rps": 25.21,
+      "shed_429": 0,
+      "rejection_rate": 0.0,
+      "errors_5xx_or_timeout": 0,
+      "error_rate": 0.0,
+      "ingested_jobs_enqueued": 8,
+      "latency_ms": {
+        "count": 75,
+        "mean": 8.495,
+        "p50": 8.833,
+        "p95": 11.532,
+        "p99": 11.956,
+        "max": 12.395
+      },
+      "name": "sustained_25rps"
+    },
+    {
+      "target_rps": 90,
+      "duration_s": 2.0,
+      "actual_wall_s": 1.993,
+      "total_requests": 180,
+      "goodput_2xx": 180,
+      "goodput_rps": 90.32,
+      "throughput_rps": 90.32,
+      "shed_429": 0,
+      "rejection_rate": 0.0,
+      "errors_5xx_or_timeout": 0,
+      "error_rate": 0.0,
+      "ingested_jobs_enqueued": 9,
+      "latency_ms": {
+        "count": 180,
+        "mean": 2.154,
+        "p50": 1.967,
+        "p95": 3.357,
+        "p99": 4.888,
+        "max": 17.559
+      },
+      "name": "overload_90rps"
+    },
+    {
+      "target_rps": 25,
+      "duration_s": 2.0,
+      "actual_wall_s": 1.974,
+      "total_requests": 50,
+      "goodput_2xx": 50,
+      "goodput_rps": 25.32,
+      "throughput_rps": 25.32,
+      "shed_429": 0,
+      "rejection_rate": 0.0,
+      "errors_5xx_or_timeout": 0,
+      "error_rate": 0.0,
+      "ingested_jobs_enqueued": 0,
+      "latency_ms": {
+        "count": 50,
+        "mean": 9.701,
+        "p50": 7.832,
+        "p95": 16.034,
+        "p99": 52.505,
+        "max": 69.941
+      },
+      "name": "post_fault_25rps"
+    }
+  ],
+  "fault_injection": {
+    "event": "SIGKILL worker-0 during active queue workload",
+    "fault_job_status": "succeeded",
+    "recovery_window_ms": 1983.5,
+    "final_job_counts": {
+      "succeeded": 18
+    }
+  },
+  "server_metrics_snapshot": {
+    "requests_total": 306,
+    "requests_by_status": {
+      "2xx": 306
+    },
+    "shed_429_total": 0,
+    "retrieval_latency_histogram_ms": {
+      "5.0": 0,
+      "10.0": 0,
+      "25.0": 0,
+      "50.0": 0,
+      "100.0": 0,
+      "250.0": 0,
+      "500.0": 0,
+      "1000.0": 0,
+      "+Inf": 0
+    },
+    "retrieval_latency_ms": {
+      "count": 0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0
+    },
+    "slo": {
+      "target_retrieval_p95_ms": 100.0,
+      "target_error_rate": 0.01,
+      "actual_error_rate": 0.0,
+      "retrieval_p95_ok": true,
+      "error_rate_ok": true
+    },
+    "in_flight": 0,
+    "max_in_flight": 8,
+    "cache": {
+      "hits": 0,
+      "misses": 0,
+      "invalidations": 0
+    }
+  },
+  "limitations": [
+    "Single-machine loopback network only; does not claim multi-node or production internet scale.",
+    "Load generator targeted /health/ready (DB round-trip) to avoid JWKS external auth calls; real retrieval latency measured in M4/M4b."
+  ]
+}
