@@ -92,7 +92,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - [x] Grounded study workflows and citation inspection.
 - [x] Interactive retrieval and ranking comparisons.
 - [x] Vector index configuration and workload explorer.
-- [ ] Durable ingestion and version lifecycle scenarios.
+- [x] Durable ingestion and version lifecycle scenarios.
 - [ ] Reliability, isolation and saturation experiments.
 - [ ] Architecture explorer and case study.
 - [ ] Release audit, screenshots and reproducibility checks.
@@ -121,3 +121,10 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - Added public `/engineering-lab/vectors` explorer backed by `apps/web/public/lab/vectors.json`, a verbatim snapshot of `benchmarks/eval_m4_semantic/pgvector_semantic_report.json` and `benchmarks/eval_m4/pgvector_scaling_report.json`. Updated `/engineering-lab` to link directly to the new route.
 - Covers exact scan, IVFFlat and HNSW with an interactive recall-latency Pareto chart (p50/p95 toggle, log/linear axis, recall target filter, 17K/100K/stress overlay), keyboard-selectable points and table rows, recorded `EXPLAIN ANALYZE` plans, course-scoped hot/cold filtering (including IVFFlat under-filling and HNSW iterative scan), build/storage/300-row write overhead, 100K concurrency snapshot, semantic-vs-synthetic comparison, and the unexecuted 1M projection.
 - Verified verbatim artifact fidelity via `apps/web/tests/vectors-lab.test.mjs`, all 21 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 5 verification
+
+- Added public `/engineering-lab/ingestion` explorer backed by `apps/web/public/lab/ingestion.json` (verbatim copy of `benchmarks/eval_m5/durable_queue_report.json`) and updated `/engineering-lab` to link directly to it.
+- Clearly separates recorded PostgreSQL 17 OS-worker throughput/SIGKILL recovery data from deterministic step-through simulations covering `FOR UPDATE SKIP LOCKED` claiming, leases, fencing (`lease_owner`), idempotency keys, exponential backoff retries, dead-letter isolation, atomic version swaps, failed staging, soft delete, and resumable index backfill/switch/rollback.
+- Left authenticated course workspace unchanged because job-progress and version-history GET endpoints are not exposed and production feature flags remain off (`POST /documents/{id}/replace` requires `ingestion_mode=queue` and `lifecycle_enabled=true`).
+- Verified verbatim artifact fidelity via `apps/web/tests/ingestion-lab.test.mjs`, all 22 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
