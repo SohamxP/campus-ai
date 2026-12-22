@@ -15,12 +15,10 @@ def health():
 
 
 @router.get("/health/ready")
-def health_ready():
+def readiness():
     try:
         with get_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute("SELECT 1")
-                cur.fetchone()
+            conn.execute("SELECT 1").fetchone()
         return {"status": "ready"}
     except Exception:
         return JSONResponse(status_code=503, content={"status": "unavailable"})

@@ -63,15 +63,14 @@ def test_prompt_injection_breakout_tags_are_neutralized():
 
 
 def test_invalid_citations_detected_and_stripped_mocked_llm(monkeypatch):
-    def fake_create(**_kwargs):
-        return SimpleNamespace(
-            output_text="Fact A [Source 1]. Hallucinated [Source 99] and [Source 0]."
-        )
+    def fake_generate(_prompt, _user_id, **_kwargs):
+        return "Fact A [Source 1]. Hallucinated [Source 99] and [Source 0]."
 
-    monkeypatch.setattr(generation_service.client.responses, "create", fake_create)
+    monkeypatch.setattr(generation_service, "generate", fake_generate)
     answer = generation_service.generate_grounded_answer(
         question="Explain Fact A",
         chunks=[{"filename": "lec.pdf", "page_number": 2, "content": "Fact A is true."}],
+        user_id="owner-a",
     )
     assert "[Source 1]" in answer
     assert "[Source 99]" not in answer
@@ -86,11 +85,11 @@ def test_invalid_citations_detected_and_stripped_mocked_llm(monkeypatch):
 
 
 def test_empty_context_abstains_without_calling_llm(monkeypatch):
-    def should_not_be_called(**_kwargs):
+    def should_not_be_called(*_args, **_kwargs):
         raise AssertionError("LLM must not be called when chunks are empty")
 
-    monkeypatch.setattr(generation_service.client.responses, "create", should_not_be_called)
-    ans = generation_service.generate_grounded_answer("Missing topic?", chunks=[])
+    monkeypatch.setattr(generation_service, "generate", should_not_be_called)
+    ans = generation_service.generate_grounded_answer("Missing topic?", chunks=[], user_id="owner-a")
     assert generation_service.is_abstention(ans) is True
 
 

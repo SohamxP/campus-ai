@@ -1,8 +1,14 @@
+from contextlib import asynccontextmanager
+import logging
 import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from openai import APIError
+from psycopg import OperationalError
+from psycopg.errors import QueryCanceled
+from psycopg_pool import PoolTimeout, TooManyRequests
 
 from app.api.courses import router as courses_router
 from app.api.documents import router as documents_router
@@ -10,6 +16,8 @@ from app.api.health import router as health_router
 from app.api.query import router as query_router
 from app.api.study import router as study_router
 from app.core_config import settings
+from app.db.database import close_pool
+from app.observability import RequestTelemetry, count_event
 from app.reliability import (
     concurrency_limiter,
     emit_structured_log,
@@ -18,11 +26,29 @@ from app.reliability import (
     tenant_user_id_var,
     trace_id_var,
 )
+from app.services.query_embedding_cache import query_cache
+
+
+@asynccontextmanager
+async def lifespan(app):
+    try:
+        yield
+    finally:
+        close_pool()
+        query_cache.clear()
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="CampusAI AI Service",
     version="0.3.0",
 )
+
+logging.getLogger("campusai.telemetry").setLevel(logging.INFO)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+logging.getLogger("openai").setLevel(logging.WARNING)
+logging.getLogger("uvicorn.access").disabled = True
 
 concurrency_limiter.max_in_flight = max(1, int(settings.max_in_flight_requests))
 
@@ -78,6 +104,8 @@ async def reliability_middleware(request: Request, call_next):
         tenant_user_id_var.reset(tenant_tok)
         trace_id_var.reset(token)
 
+
+app.add_middleware(RequestTelemetry)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -88,6 +116,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID", "X-Trace-ID", "Retry-After"],
 )
 
 app.include_router(health_router)
@@ -104,3 +133,24 @@ def root():
         "version": "0.3.0",
         "status": "running",
     }
+
+
+@app.exception_handler(PoolTimeout)
+@app.exception_handler(TooManyRequests)
+@app.exception_handler(OperationalError)
+@app.exception_handler(QueryCanceled)
+async def database_unavailable(request: Request, exc: Exception):
+    count_event("database_unavailable")
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Database temporarily unavailable. Try again shortly."},
+    )
+
+
+@app.exception_handler(APIError)
+async def embedding_unavailable(request: Request, exc: Exception):
+    count_event("embedding_unavailable")
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Embedding service temporarily unavailable. Try again shortly."},
+    )

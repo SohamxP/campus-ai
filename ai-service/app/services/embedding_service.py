@@ -5,9 +5,10 @@ from openai import OpenAI
 from app.core_config import settings
 
 
-_openai_client = OpenAI(
-    api_key=settings.openai_api_key,
-)
+def _embedding_client():
+    if not settings.openai_api_key:
+        raise ValueError("OpenAI embedding credentials are missing.")
+    return OpenAI(api_key=settings.openai_api_key, timeout=settings.embedding_timeout_seconds, max_retries=0)
 
 _local_model = None
 _local_model_lock = threading.Lock()
@@ -30,7 +31,7 @@ def _get_local_model():
 
 def create_embedding(text: str) -> list[float]:
     if settings.embedding_provider == "openai":
-        response = _openai_client.embeddings.create(
+        response = _embedding_client().embeddings.create(
             model=settings.openai_embedding_model,
             input=text,
             dimensions=settings.embedding_dimensions,
@@ -38,6 +39,8 @@ def create_embedding(text: str) -> list[float]:
 
         return response.data[0].embedding
 
+    if settings.embedding_provider != "local":
+        raise ValueError("Unknown embedding provider.")
     model = _get_local_model()
 
     # Serialize local SentenceTransformer inference to prevent Rust tokenizer
@@ -58,7 +61,7 @@ def create_embeddings(
         return []
 
     if settings.embedding_provider == "openai":
-        response = _openai_client.embeddings.create(
+        response = _embedding_client().embeddings.create(
             model=settings.openai_embedding_model,
             input=texts,
             dimensions=settings.embedding_dimensions,
@@ -74,6 +77,8 @@ def create_embeddings(
             for item in ordered
         ]
 
+    if settings.embedding_provider != "local":
+        raise ValueError("Unknown embedding provider.")
     model = _get_local_model()
 
     with _local_model_lock:

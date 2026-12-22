@@ -1,7 +1,9 @@
 import numpy as np
 from pgvector.psycopg import register_vector
 
+from app.core_config import settings
 from app.db.database import get_connection
+from app.observability import count_event, stage
 
 
 def _serialize_row(row):
@@ -21,8 +23,6 @@ def retrieve_vector_chunks(
     query_embedding: list[float],
     limit: int = 5,
 ):
-    from app.core_config import settings
-
     embedding_vector = np.array(query_embedding, dtype=np.float32)
 
     with get_connection() as conn:
@@ -52,7 +52,7 @@ def retrieve_vector_chunks(
                         1 - (dc.embedding <=> %s) AS score
                     FROM document_chunks dc
                     JOIN documents d
-                        ON d.id = dc.document_id
+                        ON d.id = dc.document_id AND d.course_id = dc.course_id
                     WHERE dc.course_id = %s
                       AND d.deleted_at IS NULL
                       AND d.status = 'ready'
@@ -86,8 +86,9 @@ def retrieve_vector_chunks(
                     1 - (dc.embedding <=> %s) AS score
                 FROM document_chunks dc
                 JOIN documents d
-                    ON d.id = dc.document_id
+                    ON d.id = dc.document_id AND d.course_id = dc.course_id
                 WHERE dc.course_id = %s
+                  AND d.status = 'ready'
                   AND dc.embedding IS NOT NULL
                 ORDER BY dc.embedding <=> %s
                 LIMIT %s
@@ -109,8 +110,16 @@ def retrieve_keyword_chunks(
     course_id: str,
     question: str,
     limit: int = 5,
+    *,
+    relaxed: bool = True,
 ):
-    from app.core_config import settings
+    # Convert natural-language text to normalized lexemes before relaxing AND to OR.
+    # Never interpret user punctuation as tsquery operators. Both SQL fragments are constants.
+    query_expression = (
+        "replace(plainto_tsquery('english', %s)::text, ' & ', ' | ')::tsquery"
+        if relaxed else "websearch_to_tsquery('english', %s)"
+    )
+    rank_expression = "ts_rank" if relaxed else "ts_rank_cd"
 
     with get_connection() as conn:
         if settings.lifecycle_enabled:
@@ -121,7 +130,8 @@ def retrieve_keyword_chunks(
                 return []
             with conn.cursor() as cur:
                 cur.execute(
-                    """
+                    f"""
+                    WITH search AS (SELECT {query_expression} AS query)
                     SELECT
                         dc.id,
                         dc.document_id,
@@ -129,37 +139,30 @@ def retrieve_keyword_chunks(
                         dc.page_number,
                         dc.chunk_index,
                         dc.content,
-                        ts_rank_cd(
-                            to_tsvector('english', dc.content),
-                            websearch_to_tsquery('english', %s)
-                        ) AS score
+                        {rank_expression}(to_tsvector('english', dc.content), search.query) AS score
                     FROM document_chunks dc
                     JOIN documents d
-                        ON d.id = dc.document_id
+                        ON d.id = dc.document_id AND d.course_id = dc.course_id
+                    CROSS JOIN search
                     WHERE dc.course_id = %s
                       AND d.deleted_at IS NULL
                       AND d.status = 'ready'
                       AND dc.document_version_id = d.active_version_id
                       AND dc.index_version_id = %s
-                      AND to_tsvector('english', dc.content)
-                          @@ websearch_to_tsquery('english', %s)
-                    ORDER BY score DESC
+                      AND numnode(search.query) > 0
+                      AND to_tsvector('english', dc.content) @@ search.query
+                    ORDER BY score DESC, dc.id
                     LIMIT %s
                     """,
-                    (
-                        question,
-                        course_id,
-                        active["id"],
-                        question,
-                        limit,
-                    ),
+                    (question, course_id, active["id"], limit),
                 )
                 rows = cur.fetchall()
             return [_serialize_row(row) for row in rows]
 
         with conn.cursor() as cur:
             cur.execute(
-                """
+                f"""
+                WITH search AS (SELECT {query_expression} AS query)
                 SELECT
                     dc.id,
                     dc.document_id,
@@ -167,27 +170,19 @@ def retrieve_keyword_chunks(
                     dc.page_number,
                     dc.chunk_index,
                     dc.content,
-                    ts_rank_cd(
-                        to_tsvector('english', dc.content),
-                        websearch_to_tsquery('english', %s)
-                    ) AS score
+                    {rank_expression}(to_tsvector('english', dc.content), search.query) AS score
                 FROM document_chunks dc
-                JOIN documents d
-                    ON d.id = dc.document_id
+                JOIN documents d ON d.id = dc.document_id AND d.course_id = dc.course_id
+                CROSS JOIN search
                 WHERE dc.course_id = %s
-                  AND to_tsvector('english', dc.content)
-                      @@ websearch_to_tsquery('english', %s)
-                ORDER BY score DESC
+                  AND d.status = 'ready'
+                  AND numnode(search.query) > 0
+                  AND to_tsvector('english', dc.content) @@ search.query
+                ORDER BY score DESC, dc.id
                 LIMIT %s
                 """,
-                (
-                    question,
-                    course_id,
-                    question,
-                    limit,
-                ),
+                (question, course_id, limit),
             )
-
             rows = cur.fetchall()
 
     return [_serialize_row(row) for row in rows]
@@ -198,6 +193,7 @@ def reciprocal_rank_fusion(
     keyword_results: list[dict],
     limit: int = 5,
     k: int = 60,
+    keyword_weight: float = 1.0,
 ):
     fused = {}
 
@@ -226,7 +222,7 @@ def reciprocal_rank_fusion(
                 "keyword_rank": None,
             }
 
-        fused[chunk_id]["rrf_score"] += 1 / (k + rank)
+        fused[chunk_id]["rrf_score"] += keyword_weight / (k + rank)
         fused[chunk_id]["keyword_rank"] = rank
 
     ranked = sorted(
@@ -243,25 +239,28 @@ def retrieve_hybrid_chunks(
     question: str,
     query_embedding: list[float],
     limit: int = 5,
+    *,
+    relaxed_keyword: bool = True,
 ):
     candidate_limit = max(limit * 2, 20)
 
-    vector_results = retrieve_vector_chunks(
-        course_id=course_id,
-        query_embedding=query_embedding,
-        limit=candidate_limit,
-    )
+    with stage("vector_search"):
+        vector_results = retrieve_vector_chunks(
+            course_id=course_id, query_embedding=query_embedding, limit=candidate_limit,
+        )
 
-    keyword_results = retrieve_keyword_chunks(
-        course_id=course_id,
-        question=question,
-        limit=candidate_limit,
-    )
+    with stage("keyword_search"):
+        keyword_results = retrieve_keyword_chunks(
+            course_id=course_id, question=question, limit=candidate_limit, relaxed=relaxed_keyword,
+        )
 
     return reciprocal_rank_fusion(
         vector_results=vector_results,
         keyword_results=keyword_results,
         limit=limit,
+        # Broad keyword matching is noisier; let semantic matches lead.
+        k=10 if relaxed_keyword else 60,
+        keyword_weight=0.15 if relaxed_keyword else 1.0,
     )
 
 
@@ -283,20 +282,27 @@ def retrieve_reranked_chunks(
     question: str,
     query_embedding: list[float],
     limit: int = 5,
+    *,
+    relaxed_keyword: bool = True,
+    candidate_limit: int | None = None,
 ):
-    from app.services.reranker_service import rerank_chunks
-
-    candidate_limit = max(limit * 4, 20)
+    if candidate_limit is None:
+        candidate_limit = 10 if settings.compact_reranking and relaxed_keyword and limit <= 5 else max(limit * 4, 20)
+    candidate_limit = max(limit, candidate_limit)
 
     candidates = retrieve_hybrid_chunks(
         course_id=course_id,
         question=question,
         query_embedding=query_embedding,
         limit=candidate_limit,
+        relaxed_keyword=relaxed_keyword,
     )
 
-    return rerank_chunks(
-        question=question,
-        chunks=candidates,
-        limit=limit,
-    )
+    try:
+        with stage("reranking"):
+            from app.services.reranker_service import rerank_chunks
+            return rerank_chunks(question=question, chunks=candidates, limit=limit)
+    except (RuntimeError, OSError, ValueError, ImportError):
+        # Retrieval errors are outside this block and must propagate.
+        count_event("reranker_fallback")
+        return candidates[:limit]

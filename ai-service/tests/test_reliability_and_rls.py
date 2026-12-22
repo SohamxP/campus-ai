@@ -229,3 +229,63 @@ def test_active_db_connection_termination_and_recovery(pg_m8):
         with fresh.cursor() as cur:
             cur.execute("SELECT 1")
             assert cur.fetchone() == (1,)
+
+
+def test_pooled_connection_rls_zero_cross_tenant_bleed(pg_m8, monkeypatch):
+    """Force pool size=1 so identical backend PID serves Tenant A, Tenant B, and None."""
+    from app.core_config import settings
+    from app.db import database
+    from app.reliability import tenant_user_id_var
+
+    user_a, user_b = str(uuid.uuid4()), str(uuid.uuid4())
+    with pg_m8.cursor() as cur:
+        cur.execute(
+            """
+            DO $$
+            BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'campusai_pool_rls') THEN
+                    CREATE ROLE campusai_pool_rls LOGIN PASSWORD 'poolpass'
+                        IN ROLE campusai_app NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;
+                END IF;
+            END $$;
+            """
+        )
+        cur.execute("INSERT INTO courses (user_id, name) VALUES (%s, 'PoolA')", (user_a,))
+        cur.execute("INSERT INTO courses (user_id, name) VALUES (%s, 'PoolB')", (user_b,))
+    pg_m8.commit()
+
+    # Build pool DSN pointing at the non-superuser NOBYPASSRLS role on the same isolated DB.
+    from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+    info = conninfo_to_dict(TEST_DB_URL)
+    info["user"] = "campusai_pool_rls"
+    info["password"] = "poolpass"
+    pool_dsn = make_conninfo(**info)
+
+    database.close_pool()
+    monkeypatch.setattr(settings, "database_url", pool_dsn)
+    monkeypatch.setattr(settings, "db_pool_enabled", True)
+    monkeypatch.setattr(settings, "db_pool_max_size", 1)
+    monkeypatch.setattr(settings, "enforce_db_rls", True)
+    try:
+        tok = tenant_user_id_var.set(user_a)
+        with database.get_connection() as c1:
+            pid_a = c1.info.backend_pid
+            assert [r[0] for r in c1.execute("SELECT name FROM courses").fetchall()] == ["PoolA"]
+        tenant_user_id_var.reset(tok)
+
+        tok = tenant_user_id_var.set(user_b)
+        with database.get_connection() as c2:
+            pid_b = c2.info.backend_pid
+            assert [r[0] for r in c2.execute("SELECT name FROM courses").fetchall()] == ["PoolB"]
+        tenant_user_id_var.reset(tok)
+
+        tok = tenant_user_id_var.set(None)
+        with database.get_connection() as c3:
+            pid_none = c3.info.backend_pid
+            assert c3.execute("SELECT name FROM courses").fetchall() == []
+        tenant_user_id_var.reset(tok)
+
+        assert pid_a == pid_b == pid_none
+    finally:
+        database.close_pool()

@@ -124,6 +124,8 @@ All hyperparameters tuned strictly on `beir_scifact/dev` (`n=200`); evaluated on
 ![Authenticated Hybrid Retrieval Saturation](../benchmarks/eval_m8b/retrieval_saturation_goodput.svg)
 ![Hybrid Retrieval Latency Ramp](../benchmarks/eval_m8b/retrieval_latency_ramp.svg)
 
+- **Post-merge pooled + per-user admission re-run** ([retrieval_saturation_report.json](../benchmarks/eval_m8b_pooled/retrieval_saturation_report.json)): preserving `origin/main`'s `ConnectionPool` (`db_pool_max_size=4`) + `ai_max_concurrent_per_user=1` alongside our transaction-local RLS reset kept **100% of served `200 OK` requests (148/148) below `74 ms`** across all phases (`steady_10rps p95=66.4ms`, `ramp_40rps p95=67.9ms` with `74` clean `429`s, `overload_100rps p95=70.8ms / p99=72.4ms` with `208` clean `429`s, `recovery_10rps p95=59.7ms`, `0` errors). Pre-merge unpooled baseline in `benchmarks/eval_m8b/` preserved verbatim for provenance.
+
 ## Known Technical Debt / Audit Notes
 - Resolved in final backend audit: removed duplicate `"dependencies"` key in `backend/package.json` (preserving `ws`), removed `pytest` from `ai-service/requirements-production.txt`, redacted local absolute path from `benchmarks/baseline/environment.json`, added `evaluation` to CI `compileall`, and verified active `pg_terminate_backend` interruption + recovery.
 - Legacy `lifecycle_enabled`, `ingestion_mode="queue"`, and `enforce_db_rls` default to opt-in for backward compatibility with unmigrated databases (see [MIGRATION_AND_ROLLOUT.md](MIGRATION_AND_ROLLOUT.md)).

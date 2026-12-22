@@ -110,13 +110,11 @@ def summarize_latency_ms(samples: list[float]) -> dict[str, float | int]:
 
 def _git_head() -> str | None:
     try:
-        return (
-            subprocess.check_output(
-                ["git", "rev-parse", "HEAD"],
-                stderr=subprocess.DEVNULL,
-                text=True,
-            ).strip()
-        )
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
     except Exception:
         return None
 
@@ -142,6 +140,8 @@ def evaluate(
     output_json: Path | None = None,
     k_values: tuple[int, ...] = (1, 3, 5),
 ):
+    # Legacy evaluation uses the configured database and embedding provider.
+    # For a credential-free benchmark, use evaluation.phase3.run or evaluation.run_benchmark instead.
     from app.db.database import get_connection
     from app.db.retrieval_repository import (
         retrieve_hybrid_chunks,

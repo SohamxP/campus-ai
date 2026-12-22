@@ -4,10 +4,15 @@ import { useEffect, useState } from "react";
 import {
   MasteryItem,
   getMastery,
+  getStudyPlan,
+  type StudyPlan,
 } from "@/lib/api";
+
+import { previewMastery } from "@/lib/preview-study";
 
 type Props = {
   courseId: string;
+  demo?: boolean;
 };
 
 function masteryLabel(percentage: number) {
@@ -22,20 +27,25 @@ function masteryLabel(percentage: number) {
   return "Strong";
 }
 
-export default function ProgressPanel({ courseId }: Props) {
-  const [mastery, setMastery] = useState<MasteryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function ProgressPanel({ courseId, demo = false }: Props) {
+  const [mastery, setMastery] = useState<MasteryItem[]>(demo?previewMastery:[]);
+  const [loading, setLoading] = useState(!demo);
   const [error, setError] = useState("");
+  const [studyPlan, setStudyPlan] = useState<StudyPlan | null>(null);
 
   async function loadMastery() {
     try {
       setLoading(true);
       setError("");
 
-      const data = await getMastery(courseId);
+      const data = demo ? previewMastery : await getMastery(courseId);
       setMastery(data);
-    } catch {
-      setError("Could not load mastery data.");
+      if (!demo) {
+        try { setStudyPlan(await getStudyPlan(courseId)); }
+        catch { setStudyPlan(null); } // Keep legacy progress available during backend rollout.
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load mastery data.");
     } finally {
       setLoading(false);
     }
@@ -43,7 +53,7 @@ export default function ProgressPanel({ courseId }: Props) {
 
   useEffect(() => {
     loadMastery();
-  }, [courseId]);
+  }, [courseId, demo]);
 
   const totalAttempts = mastery.reduce(
     (sum, item) => sum + item.attempts,
@@ -61,11 +71,11 @@ export default function ProgressPanel({ courseId }: Props) {
       : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold">Progress</h2>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Topic mastery based on your quiz performance.
           </p>
         </div>
@@ -73,31 +83,46 @@ export default function ProgressPanel({ courseId }: Props) {
         <button
           onClick={loadMastery}
           disabled={loading}
-          className="rounded-xl border border-zinc-700 px-4 py-2 text-sm transition hover:bg-zinc-800 disabled:opacity-50"
+          className="rounded-md border border-[var(--border-strong)] px-4 py-2 text-sm transition hover:bg-[var(--hover)] disabled:opacity-50"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-900 bg-red-950/30 p-4 text-sm text-red-300">
+        <div className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger)]">
           {error}
         </div>
       )}
 
+      {!demo && studyPlan && <section className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-5">
+        <h3 className="font-semibold">Recommended next steps</h3>
+        <p className="mt-1 text-xs text-[var(--muted)]">Estimates use up to 12 distinct first attempts per topic, emphasizing recent answers. Review dates are topic-level suggestions, not card-level schedules.</p>
+        {studyPlan.next_quiz.focus.length ? <div className="mt-3 space-y-2">
+          {studyPlan.next_quiz.focus.map(item => <div className="flex flex-wrap justify-between gap-2 text-sm" key={item.topic}><span>{item.topic}</span><span className="text-[var(--muted)]">{item.count} questions · {item.difficulty}</span></div>)}
+          <p className="text-xs text-[var(--muted)]">Open Quiz and select Generate Adaptive Quiz. Actual focus depends on available course sources.</p>
+        </div> : <p className="mt-3 text-sm">Answer at least three distinct questions in a topic to establish a learning profile.</p>}
+        {studyPlan.topics.length > 0 && <div className="mt-4 border-t border-[var(--border)] pt-3 space-y-2">
+          {studyPlan.topics.slice(0, 8).map(topic => <div key={topic.topic} className="flex flex-wrap justify-between gap-2 text-xs">
+            <span>{topic.topic} · {topic.distinct_questions} first attempts</span>
+            <span className="text-[var(--muted)]">{topic.level === "insufficient_evidence" ? "More evidence needed" : topic.review_due ? "Review due" : `Review in ${topic.review_in_days}d`}</span>
+          </div>)}
+        </div>}
+      </section>}
+
       {mastery.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-5">
-            <p className="text-xs uppercase tracking-wide text-zinc-500">
-              Overall mastery
+          <div className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-5">
+            <p className="text-xs uppercase tracking-wide text-[var(--muted)]">
+              Quiz accuracy
             </p>
             <p className="mt-2 text-3xl font-semibold">
-              {overallPercentage}%
+              {totalAttempts ? overallPercentage+"%" : "—"}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-5">
-            <p className="text-xs uppercase tracking-wide text-zinc-500">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-5">
+            <p className="text-xs uppercase tracking-wide text-[var(--muted)]">
               Questions answered
             </p>
             <p className="mt-2 text-3xl font-semibold">
@@ -105,8 +130,8 @@ export default function ProgressPanel({ courseId }: Props) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-5">
-            <p className="text-xs uppercase tracking-wide text-zinc-500">
+          <div className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-5">
+            <p className="text-xs uppercase tracking-wide text-[var(--muted)]">
               Correct answers
             </p>
             <p className="mt-2 text-3xl font-semibold">
@@ -117,22 +142,22 @@ export default function ProgressPanel({ courseId }: Props) {
       )}
 
       {loading && mastery.length === 0 && (
-        <div className="flex min-h-48 items-center justify-center rounded-2xl border border-zinc-800">
+        <div className="flex min-h-48 items-center justify-center rounded-md border border-[var(--border)]">
           <div className="text-center">
-            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-zinc-600 border-t-white" />
-            <p className="mt-3 text-sm text-zinc-400">
+            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--accent)]" />
+            <p className="mt-3 text-sm text-[var(--muted)]">
               Loading progress...
             </p>
           </div>
         </div>
       )}
 
-      {!loading && mastery.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/30 p-10 text-center">
-          <p className="font-medium text-zinc-300">
+      {!loading && !error && mastery.length === 0 && (
+        <div className="rounded-md border border-dashed border-[var(--border)] bg-[var(--subtle)] p-10 text-center">
+          <p className="font-medium text-[var(--foreground)]">
             No mastery data yet
           </p>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-[var(--muted)]">
             Answer quiz questions to build your mastery profile.
           </p>
         </div>
@@ -147,7 +172,7 @@ export default function ProgressPanel({ courseId }: Props) {
           return (
             <div
               key={item.topic}
-              className="rounded-2xl border border-zinc-800 bg-zinc-950/30 p-5"
+              className="rounded-md border border-[var(--border)] bg-[var(--subtle)] p-5"
             >
               <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
@@ -155,7 +180,7 @@ export default function ProgressPanel({ courseId }: Props) {
                     {item.topic}
                   </div>
 
-                  <div className="mt-1 text-xs text-zinc-500">
+                  <div className="mt-1 text-xs text-[var(--muted)]">
                     {item.correct}/{item.attempts} correct
                   </div>
                 </div>
@@ -165,15 +190,15 @@ export default function ProgressPanel({ courseId }: Props) {
                     {percentage}%
                   </div>
 
-                  <span className="mt-1 inline-block rounded-full bg-zinc-800 px-2.5 py-1 text-xs text-zinc-300">
-                    {masteryLabel(percentage)}
+                  <span className="mt-1 inline-block rounded-full bg-[var(--subtle)] px-2.5 py-1 text-xs text-[var(--foreground)]">
+                    {item.attempts < 3 ? "More evidence needed" : masteryLabel(percentage)}
                   </span>
                 </div>
               </div>
 
-              <div className="h-2 overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
                 <div
-                  className="h-full rounded-full bg-white transition-all duration-500"
+                  className="h-full rounded-full bg-[var(--brand)] transition-all duration-500"
                   style={{
                     width: `${percentage}%`,
                   }}
