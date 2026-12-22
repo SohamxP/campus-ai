@@ -103,12 +103,26 @@ All hyperparameters tuned strictly on `beir_scifact/dev` (`n=200`); evaluated on
   - API auth returns `404` on cross-tenant retrieve/upload/replace/delete.
   - Prompt fences escape closing tags; fabricated `[Source N]` markers are stripped.
   - Simulated zero-API-cost eval ([answer_eval_simulated_report.json](../benchmarks/eval_m7/answer_eval_simulated_report.json)): `citation_validity=1.0`, `unanswerable_abstention=1.0 (5/5)`. **No paid LLM or human review run executed** (see [HUMAN_REVIEW_PROTOCOL.md](HUMAN_REVIEW_PROTOCOL.md)).
-- **Open-loop load & fault injection** ([load_and_reliability_report.json](../benchmarks/eval_m8/load_and_reliability_report.json), `1 uvicorn + 2 workers + PG17`):
+- **Open-loop health/root baseline (M8)** ([load_and_reliability_report.json](../benchmarks/eval_m8/load_and_reliability_report.json), `1 uvicorn + 2 workers + PG17`, `/health/ready` & `/`):
   - `sustained_25rps`: `25.21 RPS` goodput, `p95=11.53ms`, `0%` errors.
   - `overload_90rps`: `90.32 RPS` goodput, `p95=3.36ms`, `0%` errors (`L=λW ≈ 0.18 < max_in_flight=8`).
   - `SIGKILL worker-0`: `18/18` jobs succeeded, `fault.pdf` recovered in `1,983.5ms`, `post_fault_25rps` `p95=16.03ms`.
 
-![Open-Loop Load Test Goodput](../benchmarks/eval_m8/load_latency_timeline.svg)
+![Open-Loop Health/Root Baseline Goodput](../benchmarks/eval_m8/load_latency_timeline.svg)
+
+- **Real authenticated hybrid-retrieval saturation & recovery (Task 8b)** ([retrieval_saturation_report.json](../benchmarks/eval_m8b/retrieval_saturation_report.json), local RS256 JWKS, `uvicorn` connected as `campusai_app_login` `NOBYPASSRLS`, `2,000` real SciFact chunks with HNSW + GIN FTS, `max_in_flight=4`, offline `all-MiniLM-L6-v2` + 2 OS worker processes):
+  - **Real bugs caught & fixed under load**:
+    1. Sync FastAPI dependency threadpools dropped `ContextVar` values (`tenant_user_id_var`), fixed by setting tenant context inside `require_course_owner` / document route entrypoints.
+    2. Unserialized concurrent `SentenceTransformer.encode()` raised tail latency to `p95=360ms` and caused crashes under `140 RPS`; adding `_local_model_lock` in `embedding_service.py` dropped `10 RPS` `p95` from `360.2ms → 68.6ms` (`~5.2×`) with zero 5xx errors.
+  - **Open-loop arrival-rate ramp**:
+    - `steady_10rps`: `10.10 RPS` goodput, `p50=65.3ms`, `p95=68.6ms`, `0` 429s, `0` errors.
+    - `ramp_40rps`: `39.11 RPS` goodput (`38.78` SLO ≤100ms), `p95=89.3ms`, `1` 429 (`0.8%`), `0` errors.
+    - `overload_100rps`: `97.94` offered → `30.56 RPS` goodput (`27.42` SLO), **`172` clean `429` rejections (`68.8%`)**, `0` errors.
+    - `recovery_10rps` (after `SIGKILL worker-0`): `10.08 RPS` goodput, `p95=71.9ms`, `0` 429s, `0` errors; `17/17` ingestion jobs succeeded.
+  - **Reliability checks**: client socket cancellations left `in_flight=0`; cross-process PostgreSQL `course_cache_epochs` bump (`0 → 1`) purged `1` stale entry with `0` stale hits; `campusai_app_login` returned `404` on cross-tenant retrieve and `0` leaked chunks; post-DB-terminate probe returned `200` (`520ms`, `0` lingering idle backends to terminate).
+
+![Authenticated Hybrid Retrieval Saturation](../benchmarks/eval_m8b/retrieval_saturation_goodput.svg)
+![Hybrid Retrieval Latency Ramp](../benchmarks/eval_m8b/retrieval_latency_ramp.svg)
 
 ## Known Technical Debt / Audit Notes
 - `backend/package.json` contains a duplicate `"dependencies"` JSON key (flagged in M1 audit; untouched to preserve backend scope).

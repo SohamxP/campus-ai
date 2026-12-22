@@ -18,6 +18,7 @@ import psycopg
 
 
 trace_id_var: ContextVar[str] = ContextVar("trace_id", default="")
+tenant_user_id_var: ContextVar[str | None] = ContextVar("tenant_user_id", default=None)
 
 _log = logging.getLogger("campusai.reliability")
 if not _log.handlers:
@@ -126,6 +127,48 @@ class VersionedRetrievalCache:
                 self._entries.pop(k, None)
             self.invalidations += 1
             return len(stale)
+
+    def sync_course_epoch(self, course_id: str, external_epoch: int) -> int:
+        """Synchronize local cache epoch with shared PostgreSQL epoch across processes."""
+        with self._lock:
+            current = self._course_epochs.get(course_id, 0)
+            if external_epoch <= current:
+                return 0
+            self._course_epochs[course_id] = external_epoch
+            stale = [k for k in self._entries if k[0] == course_id]
+            for k in stale:
+                self._entries.pop(k, None)
+            self.invalidations += 1
+            return len(stale)
+
+
+def bump_course_cache_epoch(conn: psycopg.Connection, course_id: str) -> int:
+    """Atomically increment a course's shared cache epoch in PostgreSQL."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO course_cache_epochs (course_id, epoch, updated_at)
+            VALUES (%s, 1, now())
+            ON CONFLICT (course_id) DO UPDATE SET
+                epoch = course_cache_epochs.epoch + 1,
+                updated_at = now()
+            RETURNING epoch
+            """,
+            (course_id,),
+        )
+        epoch = int(cur.fetchone()[0])
+    conn.commit()
+    return epoch
+
+
+def get_course_cache_epoch(conn: psycopg.Connection, course_id: str) -> int:
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT epoch FROM course_cache_epochs WHERE course_id = %s",
+            (course_id,),
+        )
+        row = cur.fetchone()
+    return int(row[0]) if row else 0
 
 
 HISTOGRAM_BUCKETS_MS = (5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0)

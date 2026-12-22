@@ -15,6 +15,7 @@ from app.reliability import (
     emit_structured_log,
     metrics_registry,
     new_trace_id,
+    tenant_user_id_var,
     trace_id_var,
 )
 
@@ -30,6 +31,7 @@ concurrency_limiter.max_in_flight = max(1, int(settings.max_in_flight_requests))
 async def reliability_middleware(request: Request, call_next):
     tid = new_trace_id(request.headers.get("x-trace-id"))
     token = trace_id_var.set(tid)
+    tenant_tok = tenant_user_id_var.set(None)
     t0 = time.perf_counter()
     path = request.url.path
     skip_limit = path.startswith("/health") or path == "/metrics"
@@ -44,6 +46,7 @@ async def reliability_middleware(request: Request, call_next):
             status_code=429,
             latency_ms=round(lat_ms, 3),
         )
+        tenant_user_id_var.reset(tenant_tok)
         trace_id_var.reset(token)
         return JSONResponse(
             status_code=429,
@@ -72,6 +75,7 @@ async def reliability_middleware(request: Request, call_next):
                 status_code=status_code,
                 latency_ms=round(lat_ms, 3),
             )
+        tenant_user_id_var.reset(tenant_tok)
         trace_id_var.reset(token)
 
 app.add_middleware(

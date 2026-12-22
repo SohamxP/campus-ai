@@ -279,7 +279,9 @@ async def replace_document(
     user_id: str = Depends(get_current_user_id),
 ):
     from app.core_config import settings
+    from app.reliability import tenant_user_id_var
 
+    tenant_user_id_var.set(str(user_id))
     validate_pdf(file)
     course_id = get_document_course_id(str(document_id))
     if course_id is None:
@@ -336,7 +338,9 @@ def remove_document(
     user_id: str = Depends(get_current_user_id),
 ):
     from app.core_config import settings
+    from app.reliability import tenant_user_id_var
 
+    tenant_user_id_var.set(str(user_id))
     course_id = get_document_course_id(
         str(document_id)
     )

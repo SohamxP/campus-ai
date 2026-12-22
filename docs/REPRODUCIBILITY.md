@@ -55,6 +55,9 @@ cd ai-service && .venv/bin/python -m evaluation.benchmark_pgvector_semantic --ds
 cd ai-service && .venv/bin/python -m evaluation.benchmark_queue --dsn "postgresql://postgres@127.0.0.1:55432/campusai_local" --out-json ../benchmarks/eval_m5/durable_queue_report.json
 cd ai-service && .venv/bin/python -m evaluation.benchmark_load --dsn "postgresql://postgres@127.0.0.1:55432/campusai_local" --out-dir ../benchmarks/eval_m8
 
+# Run Task 8b authenticated hybrid retrieval saturation benchmark (real RS256 JWKS + campusai_app_login RLS + MiniLM)
+cd ai-service && HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 .venv/bin/python -m evaluation.benchmark_retrieval_saturation --admin-dsn "postgresql://postgres@127.0.0.1:55432/campusai_local" --app-dsn "postgresql://campusai_app_login:benchpass@127.0.0.1:55432/campusai_local" --out-dir ../benchmarks/eval_m8b
+
 # Clean up temporary cluster
 /opt/homebrew/opt/postgresql@17/bin/pg_ctl -D /tmp/campusai_pg_local stop -m fast && rm -rf /tmp/campusai_pg_local
 ```

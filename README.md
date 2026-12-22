@@ -587,7 +587,8 @@ spend). See the full [Engineering Case Study](docs/ENGINEERING_CASE_STUDY.md),
 | Semantic `pgvector` (`17K` real chunks) | `hnsw_ef20`: **`Recall@10 = 0.9533`**, `p95 = 0.224ms`, `6,452 QPS` (`8.2×` vs exact) | [report](benchmarks/eval_m4_semantic/pgvector_semantic_report.json) |
 | Semantic `pgvector` (`100K` scaled) | `hnsw_ef160`: **`Recall@10 = 0.9727`**, `p95 = 0.958ms`, `1,623 QPS` (`10.5×` vs exact) | [plot](benchmarks/eval_m4_semantic/pgvector_semantic_pareto.svg) |
 | Durable PG queue (`SKIP LOCKED`) | `4 workers × 2`: **`297.06 jobs/s`**, `0` duplicate chunks; `SIGKILL` recovery `~667ms` | [report](benchmarks/eval_m5/durable_queue_report.json) |
-| Open-loop mixed load & fault injection | `25 RPS` (`p95=11.5ms`), `90 RPS` (`p95=3.4ms`), `0%` error; `18/18` jobs survived `SIGKILL` | [report](benchmarks/eval_m8/load_and_reliability_report.json) |
+| Open-loop health/root baseline (M8) | `/health/ready` & `/`: `25 RPS` (`p95=11.5ms`), `90 RPS` (`p95=3.4ms`), `0%` error; `18/18` jobs survived `SIGKILL` | [report](benchmarks/eval_m8/load_and_reliability_report.json) |
+| Authenticated hybrid saturation (Task 8b) | `POST /query/retrieve-hybrid` (`RS256` + `campusai_app_login` RLS + MiniLM + HNSW): `40 RPS` (`p95=89.3ms`, `0.8%` 429); `100 RPS` (`68.8%` clean `429`, `0` 5xx); `10 RPS` recovery (`p95=71.9ms`) | [report](benchmarks/eval_m8b/retrieval_saturation_report.json) |
 | Tenant isolation & prompt security | Permanent `FORCE RLS` (`campusai_app`, `NOBYPASSRLS`), `404` API auth checks, prompt-fence escaping, invalid citation stripping | [tests](ai-service/tests/test_security_and_isolation.py) |
 
 Limitations: single-machine benchmarks only; `1M` vector scale safely capped at
