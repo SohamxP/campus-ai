@@ -12,8 +12,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 | # | Milestone | Status | Key Artifact / Evidence |
 | --- | --- | --- | --- |
 | 1 | Reproducible baseline | Done | `benchmarks/baseline/environment.json`, `ai-service/evaluation/evaluate_retrieval.py`, `ai-service/evaluation/results.txt`, `ai-service/tests/test_evaluation_metrics.py` |
-| 2 | Realistic retrieval evaluation | Next | Pending (target 300-1,000 labeled queries, BEIR subset + public docs, dev/test split, dataset card) |
-| 3 | Retrieval and ranking optimization | Pending | Pending |
+| 2 | Realistic retrieval evaluation | Done | `benchmarks/datasets/DATASET_CARD.md`, `benchmarks/datasets/campus_synthetic/`, `benchmarks/eval_m2/*.json`, `ai-service/evaluation/{metrics,prepare_beir_scifact,build_synthetic_dataset,run_benchmark}.py`, `ai-service/tests/test_ir_metrics.py` |
+| 3 | Retrieval and ranking optimization | Next | Pending (compare BM25, dense, hybrid RRF, cross-encoder reranking; tune on `dev`, evaluate on `test`; Pareto plots & failure examples) |
 | 4 | Vector database scaling | Pending | Pending |
 | 5 | Durable ingestion and distributed workers | Pending | Pending |
 | 6 | Document and index lifecycle | Pending | Pending |
@@ -70,8 +70,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL**: Repository lacks SQL migrations for `courses`, `documents`, and `document_chunks`. Local schema DDL will be authored for isolated testing in Milestones 4–6.
 
 ## Exact Next Task
-**Milestone 2 — Realistic retrieval evaluation**:
-1. Build a reproducible, licensed public-document evaluation dataset (target 300–1,000 labeled queries, e.g., BEIR subset and/or public-domain/CC-licensed structured technical docs) with dev/held-out splits.
-2. Cover multi-passage relevance, hard negatives, paraphrases, exact-term queries, tables, multi-hop questions, and unanswerable queries.
-3. Implement and deterministically test `Recall@k`, `Hit@k`, `MRR`, `nDCG@k`, and latency distributions.
-4. Publish a dataset card documenting provenance, labeling methodology, and limitations.
+**Milestone 3 — Retrieval and ranking optimization**:
+1. Extend `ai-service/evaluation/run_benchmark.py` with dense (`all-MiniLM-L6-v2` cached offline), hybrid RRF, and cross-encoder reranking (`ms-marco-MiniLM-L-6-v2` cached offline).
+2. Sweep BM25 params, RRF `k`, candidate pool budget, and chunk size/overlap strictly on `dev` splits (`beir_scifact/dev`, `campus_synthetic/dev`).
+3. Evaluate selected configurations on held-out `test` splits (`beir_scifact/test`, `campus_synthetic/test`).
+4. Report quality, p50/p95/p99 latency, throughput, peak memory, Pareto comparisons, negative results, and concrete failure examples.

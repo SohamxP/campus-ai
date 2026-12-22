@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "dataset": "campus_synthetic",
+  "built_at_utc": "2026-12-22T00:18:01.482913+00:00",
+  "license": "CC0-1.0 (original synthetic content)",
+  "label_methodology": "author_synthetic_unverified (NOT independently human-verified)",
+  "course_ids": [
+    "cs101-systems",
+    "cs220-ml",
+    "cs310-databases",
+    "cs405-security"
+  ],
+  "corpus_doc_count": 36,
+  "splits": {
+    "dev": {
+      "query_count": 35,
+      "answerable_count": 30,
+      "unanswerable_count": 5,
+      "categories": {
+        "exact_term": 5,
+        "hard_negative": 5,
+        "multi_hop": 5,
+        "multi_passage": 5,
+        "paraphrase": 5,
+        "table": 5,
+        "unanswerable": 5
+      }
+    },
+    "test": {
+      "query_count": 35,
+      "answerable_count": 30,
+      "unanswerable_count": 5,
+      "categories": {
+        "exact_term": 5,
+        "hard_negative": 5,
+        "multi_hop": 5,
+        "multi_passage": 5,
+        "paraphrase": 5,
+        "table": 5,
+        "unanswerable": 5
+      }
+    }
+  },
+  "dev_test_overlap": 0
+}
