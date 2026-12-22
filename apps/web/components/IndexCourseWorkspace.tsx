@@ -45,7 +45,9 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
        if(!active)return;
        if(!session)throw new Error("Sign in again.");
        const owner=session.user.id;
-       const {course:c,documents:docs}=await getCourseWorkspace(courseId,owner,controller.signal);
+       const cachedCourse=courseSnapshot.readCourse(owner,courseId);
+       if(cachedCourse)setCourse(cachedCourse);
+       const {course:c,documents:docs}=await getCourseWorkspace(courseId,owner,controller.signal,session.access_token);
        if(!active)return;
        setCourse(c);setDocuments(docs);setLoading(false);
        try{const key="campusai-recent:"+owner;const raw=JSON.parse(localStorage.getItem(key)||"[]");localStorage.setItem(key,JSON.stringify(recordRecent(Array.isArray(raw)?raw:[],courseId)));}catch{}
@@ -55,9 +57,9 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
  },[courseId,demo,reload]);
  useEffect(()=>{
    if(demo||!processing)return;
-   let active=true;let busy=false;
-   const interval=window.setInterval(async()=>{if(busy)return;busy=true;try{const docs=await getDocuments(courseId);if(active){setDocuments(docs);setStatusDelayed(false);}}catch{if(active)setStatusDelayed(true);}finally{busy=false;}},2000);
-   return ()=>{active=false;window.clearInterval(interval);};
+   let active=true;let busy=false;const controller=new AbortController();
+   const interval=window.setInterval(async()=>{if(busy)return;busy=true;try{const docs=await getDocuments(courseId,controller.signal);if(active){setDocuments(docs);setStatusDelayed(false);}}catch{if(active&&!controller.signal.aborted)setStatusDelayed(true);}finally{busy=false;}},2000);
+   return ()=>{active=false;controller.abort();window.clearInterval(interval);};
  },[courseId,demo,processing]);
  async function handleUpload(event:FormEvent){
    event.preventDefault();if(!selectedFile||uploading||demo)return;
@@ -91,7 +93,7 @@ export default function IndexCourseWorkspace({courseId,demo=false}:{courseId:str
        <header className="index-course-heading"><h1>{course?.name||(loading?"Loading course…":"Course unavailable")}</h1><p>{course?.code?course.code+" · ":""}{loading?"Loading materials":!course?"":ready+" ready "+(ready===1?"document":"documents")}{processing?" · "+processing+" processing":""}</p>{course&&<a className="materials-jump lab-link" href="#course-materials">Course materials ↓</a>}</header>
        {error&&<div role="alert" className="workspace-message">{error}</div>}
        {!course&&!loading&&<button className="workspace-secondary" onClick={()=>setReload(n=>n+1)}>Try again</button>}
-       {loading?<div className="workspace-empty" role="status">Loading your course…</div>:course&&<div className="index-course-grid">
+       {loading?<div className="index-course-grid" role="status" aria-label="Loading your course"><div className="index-study-panel animate-pulse space-y-3" aria-hidden="true"><div className="h-5 w-40 rounded bg-[var(--subtle)]"/><div className="h-24 w-full rounded bg-[var(--subtle)]"/></div><aside className="index-docs animate-pulse space-y-3 p-4" aria-hidden="true"><div className="h-4 w-32 rounded bg-[var(--subtle)]"/><div className="h-10 w-full rounded bg-[var(--subtle)]"/></aside></div>:course&&<div className="index-course-grid">
          <section className="index-study-panel" aria-label={tabs.find(t=>t.id===activeTab)?.label}>
            <div hidden={activeTab!=="ask"}><CourseConversation key={courseId+":"+conversationRevision} courseId={courseId} demo={demo} ready={ready>0}/></div>
            {activeTab==="flashcards"&&<FlashcardsPanel courseId={courseId} demo={demo} ready={ready>0}/>}

@@ -1,0 +1,1202 @@
+{
+  "version": "159.0.8154.113",
+  "node": "v22.23.1",
+  "trials": [
+    {
+      "app": "React",
+      "trial": 1,
+      "cold": {
+        "ready": 162.5,
+        "load": 97.10000002384186,
+        "jsGzip": 222721,
+        "jsRaw": 802330,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            7743
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            9536
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            40739
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            4450
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            3088
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            71312
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            13175
+          ],
+          [
+            "/_next/static/chunks/0-bjme.ur4ikl.js",
+            12018,
+            12318
+          ],
+          [
+            "/_next/static/chunks/0z9j5x11c02r~.js",
+            62760,
+            63060
+          ]
+        ],
+        "htmlGzip": 3902,
+        "api": [
+          "/courses/dashboard/overview"
+        ]
+      },
+      "warm": {
+        "ready": 101.5,
+        "load": 35.10000002384186,
+        "jsGzip": 222721,
+        "jsRaw": 802330,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            0
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            0
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            0
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            0
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            0
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            0
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            0
+          ],
+          [
+            "/_next/static/chunks/0-bjme.ur4ikl.js",
+            12018,
+            0
+          ],
+          [
+            "/_next/static/chunks/0z9j5x11c02r~.js",
+            62760,
+            0
+          ]
+        ],
+        "htmlGzip": 3902,
+        "api": [
+          "/courses/dashboard/overview"
+        ]
+      },
+      "course0": {
+        "ready": 96.29999995231628,
+        "api": [
+          "/courses/c0/workspace"
+        ]
+      },
+      "course1": {
+        "ready": 94.29999995231628,
+        "api": [
+          "/courses/c1/workspace"
+        ]
+      },
+      "stream": {
+        "frames": [
+          [
+            1,
+            57.60000002384186
+          ],
+          [
+            2,
+            91.39999997615814
+          ],
+          [
+            3,
+            107.10000002384186
+          ],
+          [
+            4,
+            140.70000004768372
+          ],
+          [
+            5,
+            175
+          ],
+          [
+            6,
+            192
+          ],
+          [
+            7,
+            225.30000007152557
+          ],
+          [
+            8,
+            241.80000007152557
+          ],
+          [
+            9,
+            274.7000000476837
+          ],
+          [
+            10,
+            308.60000002384186
+          ],
+          [
+            11,
+            324.8000000715256
+          ],
+          [
+            12,
+            357.7000000476837
+          ],
+          [
+            13,
+            375.2000000476837
+          ],
+          [
+            14,
+            407.8000000715256
+          ],
+          [
+            15,
+            425.10000002384186
+          ],
+          [
+            16,
+            458.7000000476837
+          ],
+          [
+            17,
+            492.10000002384186
+          ],
+          [
+            18,
+            508.5
+          ],
+          [
+            19,
+            541.8999999761581
+          ],
+          [
+            20,
+            558
+          ]
+        ],
+        "api": [
+          "/query/conversation/stream"
+        ]
+      },
+      "overview": {
+        "ready": 43.40000009536743,
+        "load": 39.5,
+        "jsGzip": 150447,
+        "jsRaw": 524429,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            0
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            0
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            0
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            0
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            0
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            0
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            0
+          ],
+          [
+            "/_next/static/chunks/0ka051yepewro.js",
+            2504,
+            2804
+          ]
+        ],
+        "htmlGzip": 4664,
+        "api": []
+      },
+      "retrieval": {
+        "ready": 47,
+        "load": 41.90000009536743,
+        "jsGzip": 163710,
+        "jsRaw": 561478,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            0
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            0
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            0
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            0
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            0
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            0
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            0
+          ],
+          [
+            "/_next/static/chunks/0cx.hbjg_l7g4.js",
+            15767,
+            16067
+          ]
+        ],
+        "htmlGzip": 7132,
+        "api": []
+      },
+      "vectors": {
+        "ready": 56.300000071525574,
+        "load": 41,
+        "jsGzip": 163196,
+        "jsRaw": 591123,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            0
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            0
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            0
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            0
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            0
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            0
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            0
+          ],
+          [
+            "/_next/static/chunks/0-r.ixa5fk66k.js",
+            15253,
+            15553
+          ]
+        ],
+        "htmlGzip": 10681,
+        "api": []
+      },
+      "ingestion": {
+        "ready": 51.39999997615814,
+        "load": 48.5,
+        "jsGzip": 157795,
+        "jsRaw": 559287,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            0
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            0
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            0
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            0
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            0
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            0
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            0
+          ],
+          [
+            "/_next/static/chunks/0~fe5ddiwsp0s.js",
+            9852,
+            10152
+          ]
+        ],
+        "htmlGzip": 6781,
+        "api": []
+      },
+      "reliability": {
+        "ready": 50,
+        "load": 43.200000047683716,
+        "jsGzip": 158232,
+        "jsRaw": 562776,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            0
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            0
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            0
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            0
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            0
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            0
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            0
+          ],
+          [
+            "/_next/static/chunks/08kldviilh3i9.js",
+            10289,
+            10589
+          ]
+        ],
+        "htmlGzip": 9568,
+        "api": []
+      },
+      "architecture": {
+        "ready": 57.300000071525574,
+        "load": 54.60000002384186,
+        "jsGzip": 177225,
+        "jsRaw": 619960,
+        "scripts": [
+          [
+            "/_next/static/chunks/0bzupvr5gt3k9.js",
+            7443,
+            0
+          ],
+          [
+            "/_next/static/chunks/0pqt~8bl3ukh4.js",
+            9236,
+            0
+          ],
+          [
+            "/_next/static/chunks/07lhk_q6pmm3r.js",
+            71012,
+            0
+          ],
+          [
+            "/_next/static/chunks/0x~d-uw7zrjqi.js",
+            40439,
+            0
+          ],
+          [
+            "/_next/static/chunks/turbopack-0j_ad_~wxace0.js",
+            4150,
+            0
+          ],
+          [
+            "/_next/static/chunks/01qxw_6m0ilcx.js",
+            2788,
+            0
+          ],
+          [
+            "/_next/static/chunks/0d3shmwh5_nmn.js",
+            12875,
+            0
+          ],
+          [
+            "/_next/static/chunks/0nx8xc050zici.js",
+            29282,
+            29582
+          ]
+        ],
+        "htmlGzip": 7762,
+        "api": []
+      }
+    },
+    {
+      "app": "Vue",
+      "trial": 1,
+      "cold": {
+        "ready": 138.09999990463257,
+        "load": 32,
+        "jsGzip": 202169,
+        "jsRaw": 644320,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            122993
+          ],
+          [
+            "/assets/DashboardView-BAStPvcs.js",
+            6357,
+            6657
+          ],
+          [
+            "/assets/AppShell-DZFWsdvU.js",
+            24703,
+            25003
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            19025
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            1844
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            5318
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            2385
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            442
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            12774
+          ],
+          [
+            "/assets/TextInput.vue_vue_type_script_setup_true_lang-BKXWEmEV.js",
+            1928,
+            2228
+          ],
+          [
+            "/assets/debounce-BZxFdfud.js",
+            155,
+            455
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            514
+          ],
+          [
+            "/assets/file-text-D97grcTO.js",
+            6131,
+            6431
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": [
+          "/courses/dashboard/overview"
+        ]
+      },
+      "warm": {
+        "ready": 120.69999992847443,
+        "load": 33.5,
+        "jsGzip": 202169,
+        "jsRaw": 644320,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            0
+          ],
+          [
+            "/assets/DashboardView-BAStPvcs.js",
+            6357,
+            0
+          ],
+          [
+            "/assets/AppShell-DZFWsdvU.js",
+            24703,
+            0
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            0
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            0
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            0
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            0
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            0
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            0
+          ],
+          [
+            "/assets/file-text-D97grcTO.js",
+            6131,
+            0
+          ],
+          [
+            "/assets/TextInput.vue_vue_type_script_setup_true_lang-BKXWEmEV.js",
+            1928,
+            0
+          ],
+          [
+            "/assets/debounce-BZxFdfud.js",
+            155,
+            0
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            0
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": [
+          "/courses/dashboard/overview"
+        ]
+      },
+      "course0": {
+        "ready": 107.70000004768372,
+        "api": [
+          "/courses/c0/workspace",
+          "/query/courses/c0/conversations"
+        ]
+      },
+      "course1": {
+        "ready": 85.39999997615814,
+        "api": [
+          "/courses/c1/workspace",
+          "/query/courses/c1/conversations"
+        ]
+      },
+      "stream": {
+        "frames": [
+          [
+            1,
+            73.09999990463257
+          ],
+          [
+            2,
+            106.79999995231628
+          ],
+          [
+            3,
+            122.89999997615814
+          ],
+          [
+            4,
+            157.29999995231628
+          ],
+          [
+            5,
+            190
+          ],
+          [
+            6,
+            206.5
+          ],
+          [
+            7,
+            239
+          ],
+          [
+            8,
+            256.6999999284744
+          ],
+          [
+            9,
+            290.09999990463257
+          ],
+          [
+            10,
+            323.39999997615814
+          ],
+          [
+            11,
+            340
+          ],
+          [
+            12,
+            373.2999999523163
+          ],
+          [
+            13,
+            390.09999990463257
+          ],
+          [
+            14,
+            423.1999999284744
+          ],
+          [
+            15,
+            440.1999999284744
+          ],
+          [
+            16,
+            473.09999990463257
+          ],
+          [
+            17,
+            489.89999997615814
+          ],
+          [
+            18,
+            523.3999999761581
+          ],
+          [
+            19,
+            556.7999999523163
+          ],
+          [
+            20,
+            573.5
+          ]
+        ],
+        "api": [
+          "/query/conversation/stream"
+        ]
+      },
+      "overview": {
+        "ready": 40.60000002384186,
+        "load": 21.100000023841858,
+        "jsGzip": 191317,
+        "jsRaw": 597834,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            0
+          ],
+          [
+            "/assets/LabView-CzdVom0s.js",
+            26347,
+            26647
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            0
+          ],
+          [
+            "/assets/PublicLayout-DMdvlzp8.js",
+            1567,
+            1867
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            0
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            0
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            0
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            0
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            0
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            0
+          ],
+          [
+            "/assets/layers-QfmFuZT5.js",
+            302,
+            0
+          ],
+          [
+            "/assets/arrow-up-right-iRnY2eWa.js",
+            206,
+            0
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": []
+      },
+      "retrieval": {
+        "ready": 61.39999997615814,
+        "load": 25.700000047683716,
+        "jsGzip": 191317,
+        "jsRaw": 597834,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            0
+          ],
+          [
+            "/assets/LabView-CzdVom0s.js",
+            26347,
+            0
+          ],
+          [
+            "/assets/PublicLayout-DMdvlzp8.js",
+            1567,
+            0
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            0
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            0
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            0
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            0
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            0
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            0
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            0
+          ],
+          [
+            "/assets/layers-QfmFuZT5.js",
+            302,
+            0
+          ],
+          [
+            "/assets/arrow-up-right-iRnY2eWa.js",
+            206,
+            0
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": []
+      },
+      "vectors": {
+        "ready": 75.79999995231628,
+        "load": 30.59999990463257,
+        "jsGzip": 191317,
+        "jsRaw": 597834,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            0
+          ],
+          [
+            "/assets/LabView-CzdVom0s.js",
+            26347,
+            0
+          ],
+          [
+            "/assets/PublicLayout-DMdvlzp8.js",
+            1567,
+            0
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            0
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            0
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            0
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            0
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            0
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            0
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            0
+          ],
+          [
+            "/assets/layers-QfmFuZT5.js",
+            302,
+            0
+          ],
+          [
+            "/assets/arrow-up-right-iRnY2eWa.js",
+            206,
+            0
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": []
+      },
+      "ingestion": {
+        "ready": 56.60000002384186,
+        "load": 32,
+        "jsGzip": 191317,
+        "jsRaw": 597834,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            0
+          ],
+          [
+            "/assets/LabView-CzdVom0s.js",
+            26347,
+            0
+          ],
+          [
+            "/assets/PublicLayout-DMdvlzp8.js",
+            1567,
+            0
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            0
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            0
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            0
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            0
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            0
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            0
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            0
+          ],
+          [
+            "/assets/layers-QfmFuZT5.js",
+            302,
+            0
+          ],
+          [
+            "/assets/arrow-up-right-iRnY2eWa.js",
+            206,
+            0
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": []
+      },
+      "reliability": {
+        "ready": 56.800000071525574,
+        "load": 26.600000023841858,
+        "jsGzip": 191317,
+        "jsRaw": 597834,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            0
+          ],
+          [
+            "/assets/LabView-CzdVom0s.js",
+            26347,
+            0
+          ],
+          [
+            "/assets/PublicLayout-DMdvlzp8.js",
+            1567,
+            0
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            0
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            0
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            0
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            0
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            0
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            0
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            0
+          ],
+          [
+            "/assets/layers-QfmFuZT5.js",
+            302,
+            0
+          ],
+          [
+            "/assets/arrow-up-right-iRnY2eWa.js",
+            206,
+            0
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": []
+      },
+      "architecture": {
+        "ready": 43.700000047683716,
+        "load": 21.700000047683716,
+        "jsGzip": 191317,
+        "jsRaw": 597834,
+        "scripts": [
+          [
+            "/assets/index-BvKmdgta.js",
+            122693,
+            0
+          ],
+          [
+            "/assets/LabView-CzdVom0s.js",
+            26347,
+            0
+          ],
+          [
+            "/assets/PublicLayout-DMdvlzp8.js",
+            1567,
+            0
+          ],
+          [
+            "/assets/ConnectionNotice.vue_vue_type_script_setup_true_lang-C3gvC-R5.js",
+            5018,
+            0
+          ],
+          [
+            "/assets/Select-hFmBaClw.js",
+            18725,
+            0
+          ],
+          [
+            "/assets/invalidBorder-DuA2Sqi6.js",
+            1544,
+            0
+          ],
+          [
+            "/assets/flask-conical-DH3jYcap.js",
+            2085,
+            0
+          ],
+          [
+            "/assets/useDirection-CHvsmUto.js",
+            142,
+            0
+          ],
+          [
+            "/assets/PopperContent-DcYDCkSF.js",
+            12474,
+            0
+          ],
+          [
+            "/assets/search-cAkyWEd2.js",
+            214,
+            0
+          ],
+          [
+            "/assets/layers-QfmFuZT5.js",
+            302,
+            0
+          ],
+          [
+            "/assets/arrow-up-right-iRnY2eWa.js",
+            206,
+            0
+          ]
+        ],
+        "htmlGzip": 366,
+        "api": []
+      }
+    }
+  ]
+}

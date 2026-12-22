@@ -1,0 +1,89 @@
+{
+  "recorded_from_clean_lockfile_installs": true,
+  "web_vue": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "web_react": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 1,
+      "moderate": 9,
+      "high": 8,
+      "critical": 2,
+      "total": 20
+    },
+    "critical_packages": [
+      {
+        "name": "cross-spawn",
+        "isDirect": false,
+        "fixAvailable": true
+      },
+      {
+        "name": "next",
+        "isDirect": true,
+        "fixAvailable": {
+          "name": "next",
+          "version": "16.5.3",
+          "isSemVerMajor": false
+        }
+      }
+    ],
+    "high_packages": [
+      {
+        "name": "brace-expansion",
+        "isDirect": false,
+        "fixAvailable": true
+      },
+      {
+        "name": "browserslist",
+        "isDirect": false,
+        "fixAvailable": true
+      },
+      {
+        "name": "js-yaml",
+        "isDirect": false,
+        "fixAvailable": true
+      },
+      {
+        "name": "nanoid",
+        "isDirect": false,
+        "fixAvailable": true
+      },
+      {
+        "name": "postcss",
+        "isDirect": false,
+        "fixAvailable": {
+          "name": "next",
+          "version": "16.5.3",
+          "isSemVerMajor": false
+        }
+      },
+      {
+        "name": "sharp",
+        "isDirect": false,
+        "fixAvailable": {
+          "name": "next",
+          "version": "16.5.3",
+          "isSemVerMajor": false
+        }
+      },
+      {
+        "name": "source-map-js",
+        "isDirect": false,
+        "fixAvailable": true
+      },
+      {
+        "name": "zod",
+        "isDirect": false,
+        "fixAvailable": true
+      }
+    ]
+  }
+}

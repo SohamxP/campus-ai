@@ -15,7 +15,7 @@ CampusAI is a study workspace for organizing course materials and asking questio
 ## Architecture
 
 ```text
-Next.js / React web app
+Web app (React / Next.js in apps/web; parallel Vue 3 / Frappe UI candidate in apps/web-vue)
     -> Node.js / Express application API
     -> Python / FastAPI study service
         -> PostgreSQL / pgvector (documents, embeddings, study data)
@@ -23,7 +23,7 @@ Next.js / React web app
         -> Gemini generation
 ```
 
-Supabase provides authentication and PostgreSQL. The Expo mobile client is experimental.
+`apps/web` remains preserved until preview deployment and live parity checks complete for `apps/web-vue`. Supabase provides authentication and PostgreSQL. The Expo mobile client is experimental.
 
 ## Retrieval Pipeline
 
@@ -52,7 +52,7 @@ A historical course-specific evaluation reported 97.62% Hit@5 across 42 question
 
 | Layer | Technologies |
 | --- | --- |
-| Web | Next.js, React, TypeScript |
+| Web | Next.js / React (`apps/web`) & parallel Vue 3 / Frappe UI (`apps/web-vue`), TypeScript |
 | App API | Node.js, Express |
 | Study service | Python, FastAPI |
 | Database | PostgreSQL, pgvector, Supabase |
@@ -104,6 +104,37 @@ npm run dev
 
 Open http://localhost:3000. See [web setup](apps/web/README.md).
 
+### Vue 3 / Frappe UI web app (`apps/web-vue`)
+
+```bash
+cd apps/web-vue
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:5173. See [migration audit, deployment & rollback](docs/FRONTEND_MIGRATION_AUDIT.md) for Vercel settings, env var mapping (`NEXT_PUBLIC_*` → `VITE_*`) and Supabase auth callback setup.
+
+## Frappe UI Migration Preview
+
+Parallel Vue 3 / Frappe UI candidate (`apps/web-vue`) with native Frappe UI components, light/dark themes, zero npm audit advisories, deferred history fetching and split Engineering Lab bundles. Full parity matrix, security audit, and controlled React-vs-Vue measurements: [FRONTEND_MIGRATION_AUDIT.md](docs/FRONTEND_MIGRATION_AUDIT.md). All screenshots below use synthetic data.
+
+| Landing (Light) | Landing (Dark) |
+| --- | --- |
+| ![Frappe UI landing light](docs/screenshots/frappe-ui/welcome-desktop-light.png) | ![Frappe UI landing dark](docs/screenshots/frappe-ui/welcome-desktop-dark.png) |
+
+| Dashboard (Light) | Dashboard (Dark) |
+| --- | --- |
+| ![Frappe UI dashboard light](docs/screenshots/frappe-ui/dashboard-desktop-light.png) | ![Frappe UI dashboard dark](docs/screenshots/frappe-ui/dashboard-desktop-dark.png) |
+
+| Citation Inspector | Study Workspace (Dark) |
+| --- | --- |
+| ![Frappe UI citation modal](docs/screenshots/frappe-ui/study-citation-light.png) | ![Frappe UI study workspace dark](docs/screenshots/frappe-ui/study-desktop-dark.png) |
+
+| Learning Progress | Vector Search Lab (Dark) | Dashboard (Mobile) |
+| --- | --- | --- |
+| ![Frappe UI progress](docs/screenshots/frappe-ui/progress-desktop-light.png) | ![Frappe UI vectors lab dark](docs/screenshots/frappe-ui/lab-vectors-dark.png) | ![Frappe UI dashboard mobile](docs/screenshots/frappe-ui/dashboard-mobile-light.png) |
+
 ## Testing
 
 ```bash
@@ -117,7 +148,15 @@ npm test
 npm run build
 ```
 
-The December 2 reference CI run passed 86 backend tests, isolated database checks, retrieval and reliability gates, and frontend checks. See [release verification](docs/release-verification.md) for exact scope and commit.
+```bash
+cd apps/web-vue
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+The December 2 reference CI run passed 86 backend tests, isolated database checks, retrieval and reliability gates, and frontend checks. See [release verification](docs/release-verification.md) and [frontend migration audit](docs/FRONTEND_MIGRATION_AUDIT.md) for exact scope and commit.
 
 ## Technical Notes
 
