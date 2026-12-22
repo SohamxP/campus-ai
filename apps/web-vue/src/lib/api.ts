@@ -140,13 +140,15 @@ async function routeMissing(response: Response): Promise<boolean> {
   return data?.detail === 'Not Found'
 }
 
+export class StudyRequestError extends Error {}
+
 async function studyError(response: Response, fallback: string): Promise<never> {
   let detail: unknown
   try { detail = (await response.json()).detail } catch { /* ignore non-JSON body */ }
   if ([400, 401, 404, 409, 429, 502, 503].includes(response.status) && typeof detail === 'string' && detail.length <= 300) {
-    throw new Error(detail)
+    throw new StudyRequestError(detail)
   }
-  throw new Error(`${fallback} (HTTP ${response.status}).`)
+  throw new StudyRequestError(`${fallback} (HTTP ${response.status}).`)
 }
 
 export async function listCourses(signal?: AbortSignal, accessToken?: string): Promise<Course[]> {
@@ -343,15 +345,16 @@ export async function getSourceExcerpt(courseId: string, chunkId: string, ownerI
   return response.json()
 }
 
-export async function getFlashcards(courseId: string, accessToken?: string): Promise<Flashcard[]> {
-  const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/flashcards`, { headers: await authHeaders(accessToken) })
+export async function getFlashcards(courseId: string, accessToken?: string, signal?: AbortSignal): Promise<Flashcard[]> {
+  const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/flashcards`, { signal, cache: 'no-store', headers: await authHeaders(accessToken) })
   if (!response.ok) return studyError(response, 'Failed to load flashcards')
   return (await response.json()).flashcards
 }
 
-export async function generateFlashcards(courseId: string, count = 5, accessToken?: string): Promise<Flashcard[]> {
+export async function generateFlashcards(courseId: string, count = 5, accessToken?: string, signal?: AbortSignal): Promise<Flashcard[]> {
   const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/flashcards/generate`, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json', ...(await authHeaders(accessToken)) },
     body: JSON.stringify({ count }),
   })
@@ -359,18 +362,20 @@ export async function generateFlashcards(courseId: string, count = 5, accessToke
   return (await response.json()).flashcards
 }
 
-export async function getDueFlashcards(courseId: string, accessToken?: string): Promise<{ cards: DueFlashcard[]; due_count: number }> {
+export async function getDueFlashcards(courseId: string, accessToken?: string, signal?: AbortSignal): Promise<{ cards: DueFlashcard[]; due_count: number }> {
   const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/flashcards/due`, {
     cache: 'no-store',
+    signal,
     headers: await authHeaders(accessToken),
   })
   if (!response.ok) return studyError(response, 'Could not load due flashcards')
   return response.json()
 }
 
-export async function rateFlashcard(courseId: string, card: DueFlashcard, rating: ReviewRating, requestId: string, accessToken?: string): Promise<ReviewState> {
+export async function rateFlashcard(courseId: string, card: DueFlashcard, rating: ReviewRating, requestId: string, accessToken?: string, signal?: AbortSignal): Promise<ReviewState> {
   const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/flashcards/${encodeURIComponent(card.id)}/review`, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json', ...(await authHeaders(accessToken)) },
     body: JSON.stringify({ rating, expected_version: card.version, request_id: requestId }),
   })
@@ -378,15 +383,16 @@ export async function rateFlashcard(courseId: string, card: DueFlashcard, rating
   return response.json()
 }
 
-export async function getQuiz(courseId: string, accessToken?: string): Promise<QuizQuestion[]> {
-  const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/quiz`, { headers: await authHeaders(accessToken) })
+export async function getQuiz(courseId: string, accessToken?: string, signal?: AbortSignal): Promise<QuizQuestion[]> {
+  const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/quiz`, { signal, cache: 'no-store', headers: await authHeaders(accessToken) })
   if (!response.ok) return studyError(response, 'Failed to load quiz')
   return (await response.json()).questions
 }
 
-export async function generateQuiz(courseId: string, count = 5, accessToken?: string): Promise<QuizQuestion[]> {
+export async function generateQuiz(courseId: string, count = 5, accessToken?: string, signal?: AbortSignal): Promise<QuizQuestion[]> {
   const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/quiz/generate`, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json', ...(await authHeaders(accessToken)) },
     body: JSON.stringify({ count }),
   })
@@ -394,9 +400,10 @@ export async function generateQuiz(courseId: string, count = 5, accessToken?: st
   return (await response.json()).questions
 }
 
-export async function generateAdaptiveQuiz(courseId: string, count = 5, accessToken?: string): Promise<{ questions: QuizQuestion[]; plan: AdaptivePlan; personalized: boolean }> {
+export async function generateAdaptiveQuiz(courseId: string, count = 5, accessToken?: string, signal?: AbortSignal): Promise<{ questions: QuizQuestion[]; plan: AdaptivePlan; personalized: boolean }> {
   const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/quiz/adaptive`, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json', ...(await authHeaders(accessToken)) },
     body: JSON.stringify({ count }),
   })
@@ -404,19 +411,28 @@ export async function generateAdaptiveQuiz(courseId: string, count = 5, accessTo
   return response.json()
 }
 
-export async function submitQuizAnswer(questionId: string, selectedAnswer: string, accessToken?: string): Promise<QuizAnswerResult> {
+export async function submitQuizAnswer(questionId: string, selectedAnswer: string, accessToken?: string, signal?: AbortSignal): Promise<QuizAnswerResult> {
   const response = await fetch(`${AI_API_URL}/quiz/${encodeURIComponent(questionId)}/answer`, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json', ...(await authHeaders(accessToken)) },
     body: JSON.stringify({ selected_answer: selectedAnswer }),
   })
-  if (!response.ok) return studyError(response, 'Failed to submit quiz answer')
-  return response.json()
+  if (!response.ok) {
+    if (response.status >= 500) throw new Error('Grade unconfirmed.')
+    return studyError(response, 'Failed to submit quiz answer')
+  }
+  const grade = await response.json()
+  if (typeof grade?.is_correct !== 'boolean' || typeof grade.correct_answer !== 'string') {
+    throw new Error('Grade unconfirmed.')
+  }
+  return grade
 }
 
-export async function getStudyPlan(courseId: string, accessToken?: string): Promise<StudyPlan> {
+export async function getStudyPlan(courseId: string, accessToken?: string, signal?: AbortSignal): Promise<StudyPlan> {
   const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/study-plan`, {
     cache: 'no-store',
+    signal,
     headers: await authHeaders(accessToken),
   })
   if (!response.ok) return studyError(response, 'Could not load personalized study plan')
