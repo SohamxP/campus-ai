@@ -12,5 +12,9 @@ test("snapshot bounded by time and account",()=>{
 test("snapshot rejects mismatched data and clears on mutation",()=>{
   const cache=createCourseSnapshot();
   assert.throws(()=>cache.write("bob",value),/ownership/);
-  cache.write("alice",value);cache.clear();assert.equal(cache.read("alice"),null);
+  cache.write("alice",value);
+  assert.deepEqual(cache.readCourse("alice","a"),value.courses[0]);
+  assert.equal(cache.readCourse("alice","missing"),null);
+  assert.equal(cache.readCourse("bob","a"),null);
+  cache.clear();assert.equal(cache.read("alice"),null);
 });

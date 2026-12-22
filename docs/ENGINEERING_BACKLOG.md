@@ -150,3 +150,32 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - Verification results: frontend **25/25 tests**, **0 lint errors/warnings**, `tsc --noEmit` passed, `next build` passed (12/12 static pages), backend `tsc` passed, `ai-service` CI-safe pytest **123 passed, 18 skipped (DB-gated), 1 Starlette/anyio deprecation warning**.
 - Headless Chrome CDP audit verified **27/27 route × viewport checks** (`375px`, `768px`, `1440px`) across all 5 Engineering Lab routes, `/engineering-lab`, `/auth`, `/design-preview`, and `/design-preview/course`: HTTP 200, 0 horizontal overflows, 0 console/page errors, 0 broken internal links, theme toggle, and all interactive controls (including delayed-flush check confirming ingestion step buttons advance to `Step 3 / 6` and `Step 4 / 5`).
 - Branch `feat/engineering-showcase` is fast-forward clean from `origin/main` (0 merge conflicts). Remaining notes: `next/font/google` (`Geist`/`Geist Mono`) requires HTTPS during build; 18 DB-gated pytest cases require local PostgreSQL; 1M-vector scale remains projected only; pool-acquire wait time was not instrumented separately; production flags (`INGESTION_MODE=queue`, `LIFECYCLE_ENABLED=true`, `ENFORCE_DB_RLS=true`) remain opt-in.
+
+## Frappe UI Migration Checklist (`feat/frappe-ui-migration`)
+
+Controlled migration from Next.js/React (`apps/web`) to a parallel Vue 3/Vite frontend using Frappe UI natively, preserving all existing functionality, API contracts, and Engineering Lab artifacts.
+
+- [x] **M1 — Course loading diagnosis & safe improvements** (`benchmarks/eval_m1_course_loading/course_loading_report.json`, `ai-service/evaluation/benchmark_course_loading.py`, `ai-service/sql/007_course_loading_indexes.sql`, `docs/course-loading.md`, `apps/web` session-token reuse, abort cancellation, workspace snapshot seeding, skeleton states)
+- [ ] **M2 — Frappe UI migration foundation** (parallel Vue 3/Vite app, Router, auth/API contracts, shell, tokens, light/dark themes, Vercel compatibility)
+- [ ] **M3 — Public landing page & authentication** (positioning, Engineering Lab entry, sign-in/register/reset flows)
+- [ ] **M4 — Course dashboard & navigation** (distinct cards, search/sort/view toggle, create/edit/delete, progressive stats, empty states)
+- [ ] **M5 — AI study workspace & document management** (streaming chat, stop control, saved chats, citation inspector, drag-drop upload, polling, privacy disclosures)
+- [ ] **M6 — Flashcards, quizzes & learning analytics** (front/back shortcuts, SR scheduling, standard/adaptive quizzes, real mastery data)
+- [ ] **M7 — Engineering Lab migration** (all 5 routes + raw snapshots, fidelity tests, charts, simulations, anonymous access)
+- [ ] **M8 — Parity, performance & release audit** (feature matrix, old-vs-new measurements, light/dark screenshots, docs, rollback guide)
+
+### M1 measured course-loading results (local isolated PostgreSQL 17 synthetic)
+
+Dataset: `200` users, `2,000` courses, `10,000` documents, `6,000` `concept_mastery` rows (`PRIMARY KEY (course_id, topic)`). Excludes production Supabase RTT/TLS, JWKS refresh HTTPS latency, and Render cold starts.
+
+| Workload | Before | After | Change |
+| --- | ---: | ---: | --- |
+| `course_overview` SQL (warm median / blocks) | `0.414 ms` / `177` | `0.069 ms` / `66` | `6.0×` faster, `-62.7%` blocks |
+| `course_overview` `EXPLAIN` (warm) | `0.554 ms` | `0.047 ms` | `11.8×` faster (`Seq Scan` → `Index Only Scan`) |
+| `course_workspace` SQL (warm median / blocks) | `0.261 ms` / `127` | `0.039 ms` / `6` | `6.7×` faster, `-95.3%` blocks |
+| `course_workspace` `EXPLAIN` (warm) | `0.217 ms` | `0.008 ms` | `27.1×` faster |
+| HTTP overview (unpooled vs pooled, post-index) | `3.480 ms` (max `14.871`) | `1.143 ms` | `3.0×` faster |
+| 10-course dashboard (legacy `21` reqs vs `1` req) | `25.614 ms` | `1.143 ms` | `22.4×` faster locally |
+| Workspace (`2` reqs vs `1` req) | `2.182 ms` | `1.008 ms` | `2.2×` faster locally |
+
+Carry-over requirements for the Vue 3/Frappe UI frontend are documented in `docs/course-loading.md`.

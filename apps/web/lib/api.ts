@@ -5,7 +5,13 @@ const API_URL = process.env.NEXT_PUBLIC_CAMPUS_PREVIEW === "true"
   ? "/preview-api"
   : process.env.NEXT_PUBLIC_AI_API_URL || "http://127.0.0.1:8001";
 
-async function authHeaders(): Promise<Record<string, string>> {
+async function authHeaders(accessToken?: string): Promise<Record<string, string>> {
+  if (accessToken) {
+    return {
+      Authorization: `Bearer ${accessToken}`,
+    };
+  }
+
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -77,8 +83,8 @@ export async function createCourse(
   return response.json();
 }
 
-export async function listCourses(): Promise<Course[]> {
-  const response = await fetch(`${API_URL}/courses`, { cache: "no-store", headers: await authHeaders() });
+export async function listCourses(signal?: AbortSignal, accessToken?: string): Promise<Course[]> {
+  const response = await fetch(`${API_URL}/courses`, { cache: "no-store", signal, headers: await authHeaders(accessToken) });
   if (!response.ok) throw new Error("Could not load your courses.");
   const data = await response.json();
   return data.courses;
@@ -101,13 +107,16 @@ export async function removeCourse(courseId: string): Promise<void> {
 
 export async function getCourse(
   courseId: string,
+  signal?: AbortSignal,
+  accessToken?: string,
 ): Promise<Course> {
-  const headers = await authHeaders();
+  const headers = await authHeaders(accessToken);
 
   const response = await fetch(
     `${API_URL}/courses/${courseId}`,
     {
       cache: "no-store",
+      signal,
       headers,
     },
   );
@@ -121,13 +130,16 @@ export async function getCourse(
 
 export async function getDocuments(
   courseId: string,
+  signal?: AbortSignal,
+  accessToken?: string,
 ): Promise<DocumentItem[]> {
-  const headers = await authHeaders();
+  const headers = await authHeaders(accessToken);
 
   const response = await fetch(
     `${API_URL}/courses/${courseId}/documents`,
     {
       cache: "no-store",
+      signal,
       headers,
     },
   );
@@ -369,12 +381,15 @@ export async function submitQuizAnswer(
 
 export async function getMastery(
   courseId: string,
+  signal?: AbortSignal,
+  accessToken?: string,
 ): Promise<MasteryItem[]> {
-  const headers = await authHeaders();
+  const headers = await authHeaders(accessToken);
 
   const response = await fetch(
     `${API_URL}/courses/${courseId}/mastery`,
     {
+      signal,
       headers,
     },
   );
@@ -523,14 +538,15 @@ async function routeMissing(response:Response){
   return data?.detail==="Not Found";
 }
 
-async function ownedHeaders(ownerId:string){
+async function ownedHeaders(ownerId:string, accessToken?:string){
+  if(accessToken)return {Authorization:`Bearer ${accessToken}`};
   const {data:{session}}=await supabase.auth.getSession();
   if(!session||session.user.id!==ownerId)throw new Error("Your session changed. Sign in again.");
   return {Authorization:`Bearer ${session.access_token}`};
 }
 
-export async function getCourseOverview(ownerId:string,signal?:AbortSignal):Promise<CourseOverview|null>{
-  const response=await fetch(`${API_URL}/courses/dashboard/overview`,{cache:"no-store",signal,headers:await ownedHeaders(ownerId)});
+export async function getCourseOverview(ownerId:string,signal?:AbortSignal,accessToken?:string):Promise<CourseOverview|null>{
+  const response=await fetch(`${API_URL}/courses/dashboard/overview`,{cache:"no-store",signal,headers:await ownedHeaders(ownerId,accessToken)});
   if(await routeMissing(response))return null;
   if(!response.ok)return studyError(response,"Could not load courses");
   const result:CourseOverview=await response.json();
@@ -538,10 +554,11 @@ export async function getCourseOverview(ownerId:string,signal?:AbortSignal):Prom
   return result;
 }
 
-export async function getCourseWorkspace(courseId:string,ownerId:string,signal?:AbortSignal):Promise<{course:Course;documents:DocumentItem[]}>{
-  const response=await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}/workspace`,{cache:"no-store",signal,headers:await ownedHeaders(ownerId)});
+export async function getCourseWorkspace(courseId:string,ownerId:string,signal?:AbortSignal,accessToken?:string):Promise<{course:Course;documents:DocumentItem[]}>{
+  const response=await fetch(`${API_URL}/courses/${encodeURIComponent(courseId)}/workspace`,{cache:"no-store",signal,headers:await ownedHeaders(ownerId,accessToken)});
   if(await routeMissing(response)){
-    const [course,documents]=await Promise.all([getCourse(courseId),getDocuments(courseId)]);
+    const token=accessToken||(await supabase.auth.getSession()).data.session?.access_token;
+    const [course,documents]=await Promise.all([getCourse(courseId,signal,token),getDocuments(courseId,signal,token)]);
     if(course.user_id!==ownerId||course.id!==courseId)throw new Error("Course ownership mismatch.");
     return {course,documents};
   }

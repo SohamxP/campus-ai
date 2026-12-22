@@ -1,0 +1,183 @@
+{
+  "scope": "local_isolated_postgresql_17_synthetic",
+  "dataset": {
+    "users": 200,
+    "courses": 2000,
+    "documents": 10000,
+    "concept_mastery_rows": 6000
+  },
+  "limitations": [
+    "Synthetic local loopback data only; excludes production Supabase RTT, TLS handshake, Render free-tier cold starts, and Supabase JWKS HTTPS fetch latency.",
+    "concept_mastery models PRIMARY KEY (course_id, topic) as implied by study_repository.py ON CONFLICT clause.",
+    "Production metadata audit in docs/course-loading.md reported missing secondary indexes on courses and documents."
+  ],
+  "sql_before_indexes": {
+    "course_overview": {
+      "cold_explain": {
+        "execution_time_ms": 0.855,
+        "planning_time_ms": 0.357,
+        "shared_hit_blocks": 180,
+        "shared_read_blocks": 0,
+        "scan_types": [
+          "CTE Scan",
+          "Index Scan(concept_mastery)",
+          "Seq Scan(courses)",
+          "Seq Scan(documents)"
+        ]
+      },
+      "warm_explain": {
+        "execution_time_ms": 0.554,
+        "planning_time_ms": 0.068,
+        "shared_hit_blocks": 177,
+        "shared_read_blocks": 0,
+        "scan_types": [
+          "CTE Scan",
+          "Index Scan(concept_mastery)",
+          "Seq Scan(courses)",
+          "Seq Scan(documents)"
+        ]
+      },
+      "warm_latency": {
+        "n": 60,
+        "min_ms": 0.37,
+        "median_ms": 0.414,
+        "p95_ms": 0.593,
+        "max_ms": 1.483
+      }
+    },
+    "course_workspace": {
+      "cold_explain": {
+        "execution_time_ms": 0.206,
+        "planning_time_ms": 0.026,
+        "shared_hit_blocks": 127,
+        "shared_read_blocks": 0,
+        "scan_types": [
+          "Index Scan(courses)",
+          "Seq Scan(documents)"
+        ]
+      },
+      "warm_explain": {
+        "execution_time_ms": 0.217,
+        "planning_time_ms": 0.019,
+        "shared_hit_blocks": 127,
+        "shared_read_blocks": 0,
+        "scan_types": [
+          "Index Scan(courses)",
+          "Seq Scan(documents)"
+        ]
+      },
+      "warm_latency": {
+        "n": 60,
+        "min_ms": 0.243,
+        "median_ms": 0.261,
+        "p95_ms": 0.284,
+        "max_ms": 0.307
+      }
+    }
+  },
+  "sql_after_indexes": {
+    "course_overview": {
+      "cold_explain": {
+        "execution_time_ms": 0.138,
+        "planning_time_ms": 0.448,
+        "shared_hit_blocks": 59,
+        "shared_read_blocks": 10,
+        "scan_types": [
+          "Bitmap Heap Scan(courses)",
+          "Bitmap Index Scan",
+          "CTE Scan",
+          "Index Only Scan(documents)",
+          "Index Scan(concept_mastery)"
+        ]
+      },
+      "warm_explain": {
+        "execution_time_ms": 0.047,
+        "planning_time_ms": 0.074,
+        "shared_hit_blocks": 66,
+        "shared_read_blocks": 0,
+        "scan_types": [
+          "Bitmap Heap Scan(courses)",
+          "Bitmap Index Scan",
+          "CTE Scan",
+          "Index Only Scan(documents)",
+          "Index Scan(concept_mastery)"
+        ]
+      },
+      "warm_latency": {
+        "n": 60,
+        "min_ms": 0.066,
+        "median_ms": 0.069,
+        "p95_ms": 0.235,
+        "max_ms": 0.289
+      }
+    },
+    "course_workspace": {
+      "cold_explain": {
+        "execution_time_ms": 0.014,
+        "planning_time_ms": 0.035,
+        "shared_hit_blocks": 6,
+        "shared_read_blocks": 0,
+        "scan_types": [
+          "Bitmap Heap Scan(documents)",
+          "Bitmap Index Scan",
+          "Index Scan(courses)"
+        ]
+      },
+      "warm_explain": {
+        "execution_time_ms": 0.008,
+        "planning_time_ms": 0.019,
+        "shared_hit_blocks": 6,
+        "shared_read_blocks": 0,
+        "scan_types": [
+          "Bitmap Heap Scan(documents)",
+          "Bitmap Index Scan",
+          "Index Scan(courses)"
+        ]
+      },
+      "warm_latency": {
+        "n": 60,
+        "min_ms": 0.036,
+        "median_ms": 0.039,
+        "p95_ms": 0.078,
+        "max_ms": 0.095
+      }
+    }
+  },
+  "http_and_pool_after_indexes": {
+    "overview_unpooled_ms": {
+      "n": 25,
+      "min_ms": 3.063,
+      "median_ms": 3.48,
+      "p95_ms": 4.404,
+      "max_ms": 14.871
+    },
+    "overview_pooled_ms": {
+      "n": 60,
+      "min_ms": 1.105,
+      "median_ms": 1.143,
+      "p95_ms": 1.266,
+      "max_ms": 1.318
+    },
+    "legacy_dashboard_10courses_21reqs_ms": {
+      "n": 15,
+      "min_ms": 25.132,
+      "median_ms": 25.614,
+      "p95_ms": 26.59,
+      "max_ms": 29.986
+    },
+    "workspace_batched_1req_ms": {
+      "n": 60,
+      "min_ms": 0.977,
+      "median_ms": 1.008,
+      "p95_ms": 1.088,
+      "max_ms": 1.145
+    },
+    "workspace_legacy_2reqs_ms": {
+      "n": 60,
+      "min_ms": 2.103,
+      "median_ms": 2.182,
+      "p95_ms": 2.261,
+      "max_ms": 2.99
+    }
+  }
+}
