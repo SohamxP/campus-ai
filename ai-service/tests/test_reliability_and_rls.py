@@ -188,3 +188,44 @@ def test_distributed_postgres_token_bucket_across_connections(pg_m8):
         pg_m8, key, capacity=5.0, refill_rate_per_sec=1.0
     )
     assert allowed_after_refill is True
+
+
+def test_active_db_connection_termination_and_recovery(pg_m8):
+    """Terminate an actively executing backend PID and confirm clean error + recovery."""
+    import threading
+
+    started = threading.Event()
+    victim_pid_box: list[int] = []
+    errors: list[BaseException] = []
+
+    def run_active_query() -> None:
+        try:
+            with psycopg.connect(TEST_DB_URL, autocommit=True) as victim:
+                victim_pid_box.append(victim.info.backend_pid)
+                started.set()
+                with victim.cursor() as cur:
+                    cur.execute("SELECT pg_sleep(10)")
+        except BaseException as exc:
+            errors.append(exc)
+
+    th = threading.Thread(target=run_active_query, daemon=True)
+    th.start()
+    assert started.wait(timeout=5.0)
+    time.sleep(0.15)  # ensure pg_sleep(10) is actively running
+
+    victim_pid = victim_pid_box[0]
+    with pg_m8.cursor() as cur:
+        cur.execute("SELECT pg_terminate_backend(%s)", (victim_pid,))
+        terminated = bool(cur.fetchone()[0])
+    pg_m8.commit()
+
+    th.join(timeout=5.0)
+    assert terminated is True, "Expected an active backend connection to be terminated"
+    assert len(errors) == 1
+    assert isinstance(errors[0], psycopg.Error)
+
+    # Confirm immediate clean recovery on a fresh connection.
+    with psycopg.connect(TEST_DB_URL) as fresh:
+        with fresh.cursor() as cur:
+            cur.execute("SELECT 1")
+            assert cur.fetchone() == (1,)

@@ -23,7 +23,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 8 | Distributed reliability and load testing | Done (`/health/ready` & `/` baseline) | `benchmarks/eval_m8/` (open-loop health/root baseline; real retrieval saturation moved to Task 8b) |
 | 8b | Real retrieval saturation and recovery benchmark | Done | `ai-service/sql/006_cache_epochs.sql`, `ai-service/evaluation/benchmark_retrieval_saturation.py`, thread-safe `embedding_service.py` lock, RLS `ContextVar` fix, `benchmarks/eval_m8b/` |
 | 9 | Public engineering evidence | Done | `docs/ENGINEERING_CASE_STUDY.md`, `docs/REPRODUCIBILITY.md`, updated `README.md` (now includes Task 8b results) |
-| 10 | Interactive Engineering Showcase | Next | Upgrade existing Next.js frontend: retrieval inspector (lexical/dense/hybrid), source highlighting & citations, live ingestion progress/failures, version history/replacement, benchmark comparisons using committed artifacts, responsive public-safe demo |
+| 10 | Interactive Engineering Showcase | Deferred (for Codex) | Requirements preserved below; do not implement in backend release |
+| — | Final backend release audit | Done | `docs/MIGRATION_AND_ROLLOUT.md`, fixed `backend/package.json` duplicate key, removed `pytest` from `requirements-production.txt`, redacted path in `environment.json`, verified active `pg_terminate_backend` recovery, full AI/backend/web regression |
 
 ## Milestone 1: Baseline Audit Findings
 
@@ -74,9 +75,16 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **High-dimensional synthetic ANN recall**: In M4's synthetic workload, isotropic noise (`0.25 * N(0, I_384)`, norm ≈ 4.9) dominated unit cluster centers (norm 1.0), yielding worst-case uniform-on-`S^383` ANN recall (`hnsw_ef100=0.251`, `ivfflat_p20=0.373` at 100K); real embeddings have lower intrinsic dimensionality. 1M scale was safely capped at 100K (projected heap `1.57 GB`, HNSW `1.95 GB`).
 - **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
+## Deferred Milestone 10 — Interactive Engineering Showcase (for Future Codex Implementation)
+
+Preserve all existing CampusAI functionality and UI style. Implement a responsive, public-safe showcase route in `apps/web` using actual APIs and committed benchmark artifacts (never fabricate live metrics; protect admin/private data):
+- Retrieval inspector comparing lexical, dense, and hybrid search.
+- Source highlighting and citation navigation.
+- Live ingestion progress, processing stages, and failure states.
+- Document version history and replacement status.
+- Interactive retrieval quality, latency, and vector index benchmark comparisons using committed JSON artifacts (`benchmarks/eval_m3/`, `benchmarks/eval_m4/`, `benchmarks/eval_m4_semantic/`, `benchmarks/eval_m5/`, `benchmarks/eval_m8/`, `benchmarks/eval_m8b/`).
+- Safe public demonstration using synthetic or licensed public data only.
+- Responsive, polished UI consistent with the existing Next.js application.
+
 ## Exact Next Task
-**Milestone 10 — Interactive Engineering Showcase** (followed by final release audit):
-1. Inspect `apps/web` layout, styling tokens, and existing routes/components.
-2. Add a public-safe, responsive engineering showcase route reusing committed benchmark JSON artifacts (`eval_m3`, `eval_m4_semantic`, `eval_m5`, `eval_m8`, `eval_m8b`) and synthetic demo data (no private course data, no fabricated live metrics).
-3. Include retrieval inspector (lexical/dense/hybrid), source highlighting & citation navigation, ingestion progress/failure states, and version history/replacement views.
-4. Build and verify `apps/web` (`npm run build`), then execute the final release audit.
+Backend release-readiness audit complete on `perf/retrieval-infrastructure` (see `docs/MIGRATION_AND_ROLLOUT.md`). Future work: implement deferred Milestone 10 above.

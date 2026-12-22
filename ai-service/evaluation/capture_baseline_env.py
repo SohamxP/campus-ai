@@ -124,6 +124,13 @@ def _postgres_probe() -> dict:
     }
 
 
+def _relative_or_basename(path_str: str) -> str:
+    try:
+        return str(Path(path_str).resolve().relative_to(REPO_ROOT.resolve()))
+    except ValueError:
+        return Path(path_str).name
+
+
 def build_manifest() -> dict:
     mem_bytes = _run(["sysctl", "-n", "hw.memsize"])
     return {
@@ -141,7 +148,7 @@ def build_manifest() -> dict:
             "memory_bytes": int(mem_bytes) if mem_bytes and mem_bytes.isdigit() else None,
         },
         "runtime": {
-            "python_executable": sys.executable,
+            "python_executable": _relative_or_basename(sys.executable),
             "python_version": sys.version,
             "packages": _package_versions(),
         },

@@ -41,7 +41,7 @@ jobs:
 
       - name: Compile Python source
         run: |
-          python -m compileall app tests
+          python -m compileall -q app tests evaluation
 
       - name: Run CI-safe tests
         run: |

@@ -125,7 +125,7 @@ All hyperparameters tuned strictly on `beir_scifact/dev` (`n=200`); evaluated on
 ![Hybrid Retrieval Latency Ramp](../benchmarks/eval_m8b/retrieval_latency_ramp.svg)
 
 ## Known Technical Debt / Audit Notes
-- `backend/package.json` contains a duplicate `"dependencies"` JSON key (flagged in M1 audit; untouched to preserve backend scope).
-- `ai-service/requirements.txt` and `requirements-production.txt` include `pytest`.
-- Legacy `lifecycle_enabled` and `ingestion_mode="queue"` default to opt-in for backward compatibility with unmigrated databases.
+- Resolved in final backend audit: removed duplicate `"dependencies"` key in `backend/package.json` (preserving `ws`), removed `pytest` from `ai-service/requirements-production.txt`, redacted local absolute path from `benchmarks/baseline/environment.json`, added `evaluation` to CI `compileall`, and verified active `pg_terminate_backend` interruption + recovery.
+- Legacy `lifecycle_enabled`, `ingestion_mode="queue"`, and `enforce_db_rls` default to opt-in for backward compatibility with unmigrated databases (see [MIGRATION_AND_ROLLOUT.md](MIGRATION_AND_ROLLOUT.md)).
+- `ai-service/requirements.txt` retains `pytest` for CI.
 - Single-machine benchmarks do not substitute for multi-node production load testing.
