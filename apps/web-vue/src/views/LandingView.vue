@@ -194,7 +194,7 @@ const labLinks = [
   margin: 18px 0 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .inline-link {
@@ -224,7 +224,7 @@ const labLinks = [
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .section-title {
@@ -256,7 +256,7 @@ const labLinks = [
 .pillar-index {
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink-gray-4);
+  color: var(--ink-gray-6);
   font-variant-numeric: tabular-nums;
 }
 

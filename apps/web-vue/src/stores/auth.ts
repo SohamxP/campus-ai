@@ -49,8 +49,8 @@ export function initAuth(): Promise<void> {
     try {
       const supabase = getSupabase()
       const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-        // Defer state transitions out of the Supabase auth callback.
-        window.setTimeout(() => applySession(session), 0)
+        // Synchronous local state only. Clear old account data before the next render.
+        applySession(session)
       })
       unsubscribe = () => subscription.unsubscribe()
       const { data, error } = await supabase.auth.getSession()

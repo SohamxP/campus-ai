@@ -80,7 +80,6 @@ async function listHistory() {
     if (listing === request) historyLoading.value = false
   }
 }
-void listHistory()
 
 function remember(chat: SavedChat) {
   chats.value = [chat, ...chats.value.filter(item => item.id !== chat.id)]

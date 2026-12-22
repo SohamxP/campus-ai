@@ -267,8 +267,9 @@ watch(
 watch(
   () => authState.user?.id,
   nextId => {
-    if (nextId) void load(false)
+    if (!nextId) router.replace('/auth')
   },
+  { immediate: true },
 )
 
 onMounted(() => {

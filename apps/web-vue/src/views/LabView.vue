@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, watch, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { Badge, Button } from 'frappe-ui'
 import { ArrowUpRight, BookOpen, Code, FlaskConical, Search, Database, Layers, Activity, Network } from '@lucide/vue'
@@ -7,12 +7,13 @@ import PublicLayout from '@/components/PublicLayout.vue'
 import { evidence, repository, source } from '@/lab/evidence'
 import { useReports, type Section, type Reports } from '@/lab/reports'
 import Highlights from '@/lab/Highlights.vue'
-import RankingLab from '@/lab/RankingLab.vue'
-import VectorLab from '@/lab/VectorLab.vue'
-import IngestionLab from '@/lab/IngestionLab.vue'
-import ReliabilityLab from '@/lab/ReliabilityLab.vue'
-import ArchitectureLab from '@/lab/ArchitectureLab.vue'
 import '@/lab/lab.css'
+
+const RankingLab = defineAsyncComponent(() => import('@/lab/RankingLab.vue'))
+const VectorLab = defineAsyncComponent(() => import('@/lab/VectorLab.vue'))
+const IngestionLab = defineAsyncComponent(() => import('@/lab/IngestionLab.vue'))
+const ReliabilityLab = defineAsyncComponent(() => import('@/lab/ReliabilityLab.vue'))
+const ArchitectureLab = defineAsyncComponent(() => import('@/lab/ArchitectureLab.vue'))
 
 const labs = [
   { id: 'retrieval', name: 'Retrieval', title: 'Retrieval and ranking', icon: Search,

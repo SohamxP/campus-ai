@@ -51,3 +51,11 @@ export function recoveryTokens(hash) {
   if (params.has("error") || params.has("error_code") || params.get("type") !== "recovery" || !access_token || !refresh_token) return null;
   return { access_token, refresh_token };
 }
+
+/** Allow the persistent client to consume only non-recovery implicit callbacks on /auth. @param {string} pathname @param {string} hash */
+export function shouldDetectSessionInUrl(pathname, hash) {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (normalized !== "/auth") return false;
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  return params.get("type") !== "recovery";
+}

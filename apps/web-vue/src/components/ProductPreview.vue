@@ -68,7 +68,7 @@ const masteryTopics = [
         <span class="preview-dot" aria-hidden="true" />
         <span class="preview-course-title">CS 240 · Operating Systems</span>
       </div>
-      <Badge theme="amber" variant="subtle" size="sm" label="Synthetic preview · Not live output" />
+      <Badge theme="gray" variant="subtle" size="sm" label="Synthetic preview · Not live output" />
     </div>
 
     <Tabs v-model="activeTab">
@@ -273,6 +273,14 @@ const masteryTopics = [
   overflow-x: auto;
 }
 
+.preview-tabs :deep([role='tab'][aria-selected='false']) {
+  color: var(--ink-gray-6);
+}
+
+.preview-tabs :deep([role='tab'][aria-selected='false'] > span) {
+  color: var(--ink-gray-6);
+}
+
 .preview-body {
   padding: 20px;
   min-height: 290px;
@@ -284,7 +292,7 @@ const masteryTopics = [
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
   margin-bottom: 6px;
 }
 
@@ -369,7 +377,7 @@ const masteryTopics = [
 .source-hint {
   margin: 8px 0 0;
   font-size: 11.5px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .doc-list {
@@ -413,7 +421,7 @@ const masteryTopics = [
 .doc-meta {
   margin: 2px 0 0;
   font-size: 12px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .flashcard {
@@ -443,7 +451,7 @@ const masteryTopics = [
   gap: 6px;
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .flashcard-topic {
@@ -462,7 +470,7 @@ const masteryTopics = [
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .rating-row {
@@ -476,7 +484,7 @@ const masteryTopics = [
   margin: 12px 0 0;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .quiz-prompt {
@@ -548,7 +556,7 @@ const masteryTopics = [
 
 .mastery-note {
   font-size: 11.5px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .mastery-row {

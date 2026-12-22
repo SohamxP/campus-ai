@@ -1,0 +1,424 @@
+{
+  "environment": {
+    "browser": "Chromium 159.0.8154.113",
+    "node": "v22.23.1",
+    "viewport": "1440x900",
+    "transport": "loopback HTTP with gzip encoding, 50 ms synthetic API delay, 25 ms SSE delta interval",
+    "trials_per_frontend": 5,
+    "order": "alternating (odd: React then Vue; even: Vue then React)",
+    "hardware_note": "Single Apple M4 MacBook Air, 16 GB unified memory, passive cooling; local synthetic fixtures only, not production performance."
+  },
+  "frontends": {
+    "React": {
+      "routes": {
+        "cold": {
+          "ready_ms": {
+            "median": 120.1,
+            "min": 111.5,
+            "max": 181.7
+          },
+          "load_ms": {
+            "median": 50.8,
+            "min": 49.2,
+            "max": 113.7
+          },
+          "js_gzip_bytes": 222721,
+          "js_raw_bytes": 802330,
+          "network_js_gzip_bytes": 222721,
+          "html_gzip_bytes": 3902,
+          "api_calls": [
+            "/courses/dashboard/overview"
+          ]
+        },
+        "warm": {
+          "ready_ms": {
+            "median": 101.9,
+            "min": 91.6,
+            "max": 106.8
+          },
+          "load_ms": {
+            "median": 33.3,
+            "min": 22.5,
+            "max": 35
+          },
+          "js_gzip_bytes": 222721,
+          "js_raw_bytes": 802330,
+          "network_js_gzip_bytes": 0,
+          "html_gzip_bytes": 3902,
+          "api_calls": [
+            "/courses/dashboard/overview"
+          ]
+        },
+        "overview": {
+          "ready_ms": {
+            "median": 44.7,
+            "min": 37.1,
+            "max": 48
+          },
+          "load_ms": {
+            "median": 44.4,
+            "min": 41.7,
+            "max": 53
+          },
+          "js_gzip_bytes": 150447,
+          "js_raw_bytes": 524429,
+          "network_js_gzip_bytes": 150447,
+          "html_gzip_bytes": 4664,
+          "api_calls": []
+        },
+        "retrieval": {
+          "ready_ms": {
+            "median": 45.7,
+            "min": 41.3,
+            "max": 48.3
+          },
+          "load_ms": {
+            "median": 43.4,
+            "min": 41,
+            "max": 44.8
+          },
+          "js_gzip_bytes": 163710,
+          "js_raw_bytes": 561478,
+          "network_js_gzip_bytes": 15767,
+          "html_gzip_bytes": 7132,
+          "api_calls": []
+        },
+        "vectors": {
+          "ready_ms": {
+            "median": 57.7,
+            "min": 54.5,
+            "max": 63.9
+          },
+          "load_ms": {
+            "median": 47,
+            "min": 45.9,
+            "max": 48.2
+          },
+          "js_gzip_bytes": 163196,
+          "js_raw_bytes": 591123,
+          "network_js_gzip_bytes": 15253,
+          "html_gzip_bytes": 10681,
+          "api_calls": []
+        },
+        "ingestion": {
+          "ready_ms": {
+            "median": 48.5,
+            "min": 27.1,
+            "max": 51.8
+          },
+          "load_ms": {
+            "median": 45.5,
+            "min": 24.6,
+            "max": 47.2
+          },
+          "js_gzip_bytes": 157795,
+          "js_raw_bytes": 559287,
+          "network_js_gzip_bytes": 9852,
+          "html_gzip_bytes": 6781,
+          "api_calls": []
+        },
+        "reliability": {
+          "ready_ms": {
+            "median": 47.8,
+            "min": 28,
+            "max": 49.7
+          },
+          "load_ms": {
+            "median": 43.2,
+            "min": 25.1,
+            "max": 45
+          },
+          "js_gzip_bytes": 158232,
+          "js_raw_bytes": 562776,
+          "network_js_gzip_bytes": 10289,
+          "html_gzip_bytes": 9568,
+          "api_calls": []
+        },
+        "architecture": {
+          "ready_ms": {
+            "median": 53.9,
+            "min": 46.1,
+            "max": 55.9
+          },
+          "load_ms": {
+            "median": 49.8,
+            "min": 45.9,
+            "max": 54.1
+          },
+          "js_gzip_bytes": 177225,
+          "js_raw_bytes": 619960,
+          "network_js_gzip_bytes": 29282,
+          "html_gzip_bytes": 7762,
+          "api_calls": []
+        }
+      },
+      "navigation": {
+        "course0": {
+          "ready_ms": {
+            "median": 95.3,
+            "min": 94.3,
+            "max": 96.8
+          },
+          "api_calls": [
+            "/courses/c0/workspace"
+          ]
+        },
+        "course1": {
+          "ready_ms": {
+            "median": 84.9,
+            "min": 77.1,
+            "max": 88.2
+          },
+          "api_calls": [
+            "/courses/c1/workspace"
+          ]
+        }
+      },
+      "stream": {
+        "distinct_frames": 20,
+        "first_frame_ms": {
+          "median": 64.5,
+          "min": 56.2,
+          "max": 71.6
+        },
+        "last_frame_ms": {
+          "median": 557.3,
+          "min": 555,
+          "max": 565.1
+        }
+      }
+    },
+    "Vue": {
+      "routes": {
+        "cold": {
+          "ready_ms": {
+            "median": 133.8,
+            "min": 128.4,
+            "max": 140.3
+          },
+          "load_ms": {
+            "median": 29.9,
+            "min": 29.3,
+            "max": 32.9
+          },
+          "js_gzip_bytes": 202096,
+          "js_raw_bytes": 644721,
+          "network_js_gzip_bytes": 202096,
+          "html_gzip_bytes": 366,
+          "api_calls": [
+            "/courses/dashboard/overview"
+          ]
+        },
+        "warm": {
+          "ready_ms": {
+            "median": 119.9,
+            "min": 111.1,
+            "max": 122.2
+          },
+          "load_ms": {
+            "median": 32.6,
+            "min": 30.1,
+            "max": 34.6
+          },
+          "js_gzip_bytes": 202096,
+          "js_raw_bytes": 644721,
+          "network_js_gzip_bytes": 0,
+          "html_gzip_bytes": 366,
+          "api_calls": [
+            "/courses/dashboard/overview"
+          ]
+        },
+        "overview": {
+          "ready_ms": {
+            "median": 43.7,
+            "min": 42.8,
+            "max": 47.7
+          },
+          "load_ms": {
+            "median": 28.4,
+            "min": 28.1,
+            "max": 33
+          },
+          "js_gzip_bytes": 134963,
+          "js_raw_bytes": 431974,
+          "network_js_gzip_bytes": 134963,
+          "html_gzip_bytes": 366,
+          "api_calls": []
+        },
+        "retrieval": {
+          "ready_ms": {
+            "median": 61,
+            "min": 58,
+            "max": 65.9
+          },
+          "load_ms": {
+            "median": 22.4,
+            "min": 20.3,
+            "max": 27.4
+          },
+          "js_gzip_bytes": 172628,
+          "js_raw_bytes": 536723,
+          "network_js_gzip_bytes": 37665,
+          "html_gzip_bytes": 366,
+          "api_calls": []
+        },
+        "vectors": {
+          "ready_ms": {
+            "median": 74.2,
+            "min": 72.6,
+            "max": 76.2
+          },
+          "load_ms": {
+            "median": 25.4,
+            "min": 23.9,
+            "max": 26.9
+          },
+          "js_gzip_bytes": 177702,
+          "js_raw_bytes": 550703,
+          "network_js_gzip_bytes": 7674,
+          "html_gzip_bytes": 366,
+          "api_calls": []
+        },
+        "ingestion": {
+          "ready_ms": {
+            "median": 60.6,
+            "min": 58,
+            "max": 67.2
+          },
+          "load_ms": {
+            "median": 32.7,
+            "min": 32.6,
+            "max": 33.5
+          },
+          "js_gzip_bytes": 175788,
+          "js_raw_bytes": 549635,
+          "network_js_gzip_bytes": 5760,
+          "html_gzip_bytes": 366,
+          "api_calls": []
+        },
+        "reliability": {
+          "ready_ms": {
+            "median": 56.8,
+            "min": 55.9,
+            "max": 57.2
+          },
+          "load_ms": {
+            "median": 27.3,
+            "min": 26.8,
+            "max": 28.5
+          },
+          "js_gzip_bytes": 175536,
+          "js_raw_bytes": 544407,
+          "network_js_gzip_bytes": 3781,
+          "html_gzip_bytes": 366,
+          "api_calls": []
+        },
+        "architecture": {
+          "ready_ms": {
+            "median": 57.3,
+            "min": 41.9,
+            "max": 64.4
+          },
+          "load_ms": {
+            "median": 28.6,
+            "min": 20,
+            "max": 31
+          },
+          "js_gzip_bytes": 176553,
+          "js_raw_bytes": 547274,
+          "network_js_gzip_bytes": 6966,
+          "html_gzip_bytes": 366,
+          "api_calls": []
+        }
+      },
+      "navigation": {
+        "course0": {
+          "ready_ms": {
+            "median": 93.7,
+            "min": 93.6,
+            "max": 95.5
+          },
+          "api_calls": [
+            "/courses/c0/workspace"
+          ]
+        },
+        "course1": {
+          "ready_ms": {
+            "median": 89.3,
+            "min": 83.7,
+            "max": 91.3
+          },
+          "api_calls": [
+            "/courses/c1/workspace"
+          ]
+        }
+      },
+      "stream": {
+        "distinct_frames": 20,
+        "first_frame_ms": {
+          "median": 74.2,
+          "min": 73.5,
+          "max": 75.1
+        },
+        "last_frame_ms": {
+          "median": 574.6,
+          "min": 572.8,
+          "max": 586
+        }
+      }
+    }
+  },
+  "bundle_reduction_vs_react": {
+    "cold": {
+      "js_gzip_pct": -9.3,
+      "js_raw_pct": -19.6,
+      "network_js_delta_bytes": -20625
+    },
+    "overview": {
+      "js_gzip_pct": -10.3,
+      "js_raw_pct": -17.6,
+      "network_js_delta_bytes": -15484
+    },
+    "retrieval": {
+      "js_gzip_pct": 5.4,
+      "js_raw_pct": -4.4,
+      "network_js_delta_bytes": 21898
+    },
+    "vectors": {
+      "js_gzip_pct": 8.9,
+      "js_raw_pct": -6.8,
+      "network_js_delta_bytes": -7579
+    },
+    "ingestion": {
+      "js_gzip_pct": 11.4,
+      "js_raw_pct": -1.7,
+      "network_js_delta_bytes": -4092
+    },
+    "reliability": {
+      "js_gzip_pct": 10.9,
+      "js_raw_pct": -3.3,
+      "network_js_delta_bytes": -6508
+    },
+    "architecture": {
+      "js_gzip_pct": -0.4,
+      "js_raw_pct": -11.7,
+      "network_js_delta_bytes": -22316
+    }
+  },
+  "pre_vs_post_vue": {
+    "note": "n=1 exploratory sample recorded before deferring history fetch and splitting lab bundles",
+    "overview_js_gzip_bytes": {
+      "before": 191317,
+      "after": 134963
+    },
+    "course0_api_calls": {
+      "before": [
+        "/courses/c0/workspace",
+        "/query/courses/c0/conversations"
+      ],
+      "after": [
+        "/courses/c0/workspace"
+      ]
+    }
+  }
+}

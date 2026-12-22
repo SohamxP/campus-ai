@@ -9,3 +9,4 @@ export function errorCode(error: unknown): string;
 export function authError(error: unknown): string;
 export function isPrivateAccountError(error: unknown): boolean;
 export function recoveryTokens(hash: string): { access_token: string; refresh_token: string } | null;
+export function shouldDetectSessionInUrl(pathname: string, hash: string): boolean;
