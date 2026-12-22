@@ -14,8 +14,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 1 | Reproducible baseline | Done | `benchmarks/baseline/environment.json`, `ai-service/evaluation/evaluate_retrieval.py`, `ai-service/evaluation/results.txt`, `ai-service/tests/test_evaluation_metrics.py` |
 | 2 | Realistic retrieval evaluation | Done | `benchmarks/datasets/DATASET_CARD.md`, `benchmarks/datasets/campus_synthetic/`, `benchmarks/eval_m2/*.json`, `ai-service/evaluation/{metrics,prepare_beir_scifact,build_synthetic_dataset,run_benchmark}.py`, `ai-service/tests/test_ir_metrics.py` |
 | 3 | Retrieval and ranking optimization | Done | `benchmarks/eval_m3/retrieval_optimization_report.json`, `benchmarks/eval_m3/pareto_scifact_test.svg`, `ai-service/evaluation/{retrieval_components,optimize_retrieval}.py`, `ai-service/tests/test_retrieval_tuning.py` |
-| 4 | Vector database scaling | Next | Pending (exact vs HNSW vs IVFFlat in PostgreSQL/pgvector; **blocker: local pgvector extension not yet installed**) |
-| 5 | Durable ingestion and distributed workers | Pending | Pending |
+| 4 | Vector database scaling | Done | `ai-service/sql/001_ai_schema.sql`, `ai-service/evaluation/benchmark_pgvector.py`, `ai-service/tests/test_pgvector_schema.py`, `benchmarks/eval_m4/pgvector_scaling_report.json`, `benchmarks/eval_m4/pgvector_recall_latency_100k.svg` |
+| 5 | Durable ingestion and distributed workers | Next | Pending (PostgreSQL `SKIP LOCKED` job queue, leases, heartbeats, idempotency, retries w/ jitter, DLQ, real PG crash/recovery tests) |
 | 6 | Document and index lifecycle | Pending | Pending |
 | 7 | Answer quality and tenant isolation | Pending | Pending |
 | 8 | Distributed reliability and load testing | Pending | Pending |
@@ -66,11 +66,13 @@ modifications to production Supabase, deployed services, or paid API resources.
 
 ## Blockers & Limitations
 - **Historical evaluation non-reproducible**: Source PDFs referenced by `questions.json` (`chapter02.pdf`, `chapter03.pdf`, `Handout.pdf`) and `questions_single_layer.json` (`Single_Layer_Neural_Network.pdf`) are absent from the repository.
-- **No local pgvector extension yet**: Homebrew `postgresql@17` is installed, but `vector*` extension files are absent; Docker daemon is not accessible from the sandbox environment. Needed before Milestone 4 (pgvector scaling) and Milestone 5–6 (real PG integration tests).
-- **Missing AI schema DDL**: Repository lacks SQL migrations for `courses`, `documents`, and `document_chunks`. Local schema DDL will be authored for isolated testing in Milestones 4–6.
+- **pgvector local availability (resolved in M4)**: Compiled and installed `pgvector 1.0.0` against Homebrew `postgresql@17` (`17.10`) without upgrading shared system libraries. Isolated PG clusters can now run in `/tmp` for Milestones 5–6.
+- **High-dimensional synthetic ANN recall**: In M4's synthetic workload, isotropic noise (`0.25 * N(0, I_384)`, norm ≈ 4.9) dominated unit cluster centers (norm 1.0), yielding worst-case uniform-on-`S^383` ANN recall (`hnsw_ef100=0.251`, `ivfflat_p20=0.373` at 100K); real embeddings have lower intrinsic dimensionality. 1M scale was safely capped at 100K (projected heap `1.57 GB`, HNSW `1.95 GB`).
+- **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
 ## Exact Next Task
-**Milestone 4 — Vector database scaling**:
-1. Resolve local `pgvector` availability (install `pgvector` for Homebrew `postgresql@17` or enable Docker with `pgvector/pgvector:pg17`).
-2. Provision isolated local PostgreSQL database with `vector` extension and CampusAI chunk schema DDL (never touch `.env` or prod Supabase).
-3. Benchmark exact scan vs HNSW vs IVFFlat across 10K, 100K, and 1M (where safe within 16 GB RAM) synthetic vectors: recall@k vs exact, build time, disk size, memory, latency p50/p95/p99, QPS, tenant/course filters, update/delete overhead, and `EXPLAIN ANALYZE` plans.
+**Milestone 5 — Durable ingestion and distributed workers**:
+1. Add SQL migration `ai-service/sql/002_ingestion_queue.sql` for durable PostgreSQL `ingestion_jobs` table (status, payload/storage path, attempt count, lease owner/expiry, heartbeat, idempotency key, error/dead-letter fields, progress counters).
+2. Implement transactional `SKIP LOCKED` job claiming, heartbeats, bounded concurrency, exponential backoff with jitter, dead-lettering, and idempotent chunk writes inside a reusable worker module (`ai-service/app/worker/`).
+3. Wire ingestion API or opt-in queue path preserving existing FastAPI tests/compatibility.
+4. Test with real isolated PostgreSQL 17: concurrent workers, worker crash/lease expiry, restart recovery, transient DB errors, poison jobs, and zero duplicate chunks. Measure throughput, lag, processing latency, and recovery time.
