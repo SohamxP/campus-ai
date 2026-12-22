@@ -15,8 +15,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 2 | Realistic retrieval evaluation | Done | `benchmarks/datasets/DATASET_CARD.md`, `benchmarks/datasets/campus_synthetic/`, `benchmarks/eval_m2/*.json`, `ai-service/evaluation/{metrics,prepare_beir_scifact,build_synthetic_dataset,run_benchmark}.py`, `ai-service/tests/test_ir_metrics.py` |
 | 3 | Retrieval and ranking optimization | Done | `benchmarks/eval_m3/retrieval_optimization_report.json`, `benchmarks/eval_m3/pareto_scifact_test.svg`, `ai-service/evaluation/{retrieval_components,optimize_retrieval}.py`, `ai-service/tests/test_retrieval_tuning.py` |
 | 4 | Vector database scaling | Done | `ai-service/sql/001_ai_schema.sql`, `ai-service/evaluation/benchmark_pgvector.py`, `ai-service/tests/test_pgvector_schema.py`, `benchmarks/eval_m4/pgvector_scaling_report.json`, `benchmarks/eval_m4/pgvector_recall_latency_100k.svg` |
-| 5 | Durable ingestion and distributed workers | Next | Pending (PostgreSQL `SKIP LOCKED` job queue, leases, heartbeats, idempotency, retries w/ jitter, DLQ, real PG crash/recovery tests) |
-| 6 | Document and index lifecycle | Pending | Pending |
+| 5 | Durable ingestion and distributed workers | Done | `ai-service/sql/002_ingestion_queue.sql`, `ai-service/app/worker/{queue,runner}.py`, `ai-service/tests/test_durable_queue.py`, `ai-service/evaluation/benchmark_queue.py`, `benchmarks/eval_m5/durable_queue_report.json` |
+| 6 | Document and index lifecycle | Next | Pending (document versioning, safe replacement, deletion propagation, embedding/index version metadata, resumable backfill, atomic switch & rollback) |
 | 7 | Answer quality and tenant isolation | Pending | Pending |
 | 8 | Distributed reliability and load testing | Pending | Pending |
 | 9 | Public engineering evidence | Pending | Pending |
@@ -71,8 +71,7 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
 ## Exact Next Task
-**Milestone 5 — Durable ingestion and distributed workers**:
-1. Add SQL migration `ai-service/sql/002_ingestion_queue.sql` for durable PostgreSQL `ingestion_jobs` table (status, payload/storage path, attempt count, lease owner/expiry, heartbeat, idempotency key, error/dead-letter fields, progress counters).
-2. Implement transactional `SKIP LOCKED` job claiming, heartbeats, bounded concurrency, exponential backoff with jitter, dead-lettering, and idempotent chunk writes inside a reusable worker module (`ai-service/app/worker/`).
-3. Wire ingestion API or opt-in queue path preserving existing FastAPI tests/compatibility.
-4. Test with real isolated PostgreSQL 17: concurrent workers, worker crash/lease expiry, restart recovery, transient DB errors, poison jobs, and zero duplicate chunks. Measure throughput, lag, processing latency, and recovery time.
+**Milestone 6 — Document and index lifecycle**:
+1. Add SQL migration `ai-service/sql/003_document_lifecycle.sql` introducing `document_versions`, `index_versions` (embedding model + revision + dimensions + active flag), and active version pointers so failed ingests never expose partial versions or mix incompatible embeddings.
+2. Implement lifecycle operations (`ai-service/app/db/lifecycle.py`): safe replacement, deletion propagation during in-flight ingestion, resumable backfill, atomic version switch, and rollback.
+3. Verify against real isolated PostgreSQL 17: concurrent updates, delete-during-ingest race safety, interrupted backfill resume, atomic swap, and rollback with consistent retrieval visibility.

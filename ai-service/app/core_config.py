@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     embedding_dimensions: int = 384
 
     enable_reranker: bool = True
+    ingestion_mode: str = "in_process"  # "in_process" | "queue"
 
     frontend_url: str = "http://localhost:3000"
 

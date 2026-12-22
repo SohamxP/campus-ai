@@ -189,6 +189,30 @@ async def ingest_document(
         filename=file.filename or "document.pdf",
     )
 
+    from app.core_config import settings
+
+    if settings.ingestion_mode == "queue":
+        from app.worker.queue import enqueue_job
+
+        with get_connection() as conn:
+            job = enqueue_job(
+                conn=conn,
+                document_id=document_id,
+                course_id=str(course_id),
+                payload_bytes=file_bytes,
+                filename=file.filename or "document.pdf",
+            )
+        return {
+            "document_id": document_id,
+            "job_id": job["job_id"],
+            "deduplicated": job["deduplicated"],
+            "course_id": str(course_id),
+            "filename": file.filename,
+            "page_count": 0,
+            "chunk_count": 0,
+            "status": "queued",
+        }
+
     background_tasks.add_task(
         process_document,
         document_id,
