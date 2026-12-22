@@ -1,0 +1,954 @@
+{
+  "examples": [
+    {
+      "query": {
+        "query_id": "syn-par-02",
+        "question": "How can a file live on disk under two names without copying its contents or storing the name inside its metadata record?",
+        "category": "paraphrase",
+        "label_source": "author_synthetic_unverified"
+      },
+      "relevance": {
+        "sys-fs-inode": 2
+      },
+      "ranks": {
+        "bm25": [
+          "sys-fs-inode",
+          "db-wal-durability",
+          "sec-jwt-alg",
+          "sys-locks-mutex",
+          "sys-vm-paging",
+          "db-gin-fts",
+          "db-skip-locked",
+          "db-vacuum",
+          "sys-tlb-cache",
+          "db-sqlstate"
+        ],
+        "dense": [
+          "sys-fs-inode",
+          "db-wal-durability",
+          "db-vacuum",
+          "sec-ssrf-zip",
+          "db-mvcc",
+          "db-isolation-table",
+          "ml-cross-encoder",
+          "sec-prompt-injection",
+          "sec-tenant-isolation",
+          "sys-tlb-cache"
+        ],
+        "rrf": [
+          "sys-fs-inode",
+          "db-wal-durability",
+          "db-vacuum",
+          "sys-locks-mutex",
+          "sys-vm-paging",
+          "sys-tlb-cache",
+          "sec-ssrf-zip",
+          "sec-prompt-injection",
+          "db-gin-fts",
+          "db-isolation-table"
+        ],
+        "weighted": [
+          "sys-fs-inode",
+          "db-wal-durability",
+          "sys-locks-mutex",
+          "db-vacuum",
+          "sec-jwt-alg",
+          "sys-vm-paging",
+          "db-gin-fts",
+          "sys-tlb-cache",
+          "db-skip-locked",
+          "sec-prompt-injection"
+        ],
+        "rerank": [
+          "sys-fs-inode",
+          "sec-ssrf-zip",
+          "db-wal-durability",
+          "sec-prompt-injection",
+          "db-gin-fts",
+          "sys-vm-paging",
+          "sys-tlb-cache",
+          "db-vacuum",
+          "db-isolation-table",
+          "sys-locks-mutex"
+        ]
+      }
+    },
+    {
+      "query": {
+        "query_id": "syn-par-08",
+        "question": "Why would a database intentionally delay responding to a write confirmation until disk flushing finishes?",
+        "category": "paraphrase",
+        "label_source": "author_synthetic_unverified"
+      },
+      "relevance": {
+        "db-wal-durability": 2
+      },
+      "ranks": {
+        "bm25": [
+          "db-wal-durability",
+          "sys-vm-paging",
+          "sys-fs-inode",
+          "sec-jwt-claims",
+          "db-gin-fts",
+          "ml-calibration",
+          "sys-locks-mutex",
+          "sys-tlb-cache",
+          "sec-rate-limit",
+          "db-isolation-table"
+        ],
+        "dense": [
+          "db-wal-durability",
+          "db-sqlstate",
+          "sys-vm-paging",
+          "db-skip-locked",
+          "db-mvcc",
+          "sec-ssrf-zip",
+          "db-vacuum",
+          "sec-rate-limit",
+          "sys-deadlock",
+          "db-isolation-table"
+        ],
+        "rrf": [
+          "db-wal-durability",
+          "sys-vm-paging",
+          "sys-fs-inode",
+          "sec-rate-limit",
+          "sec-jwt-claims",
+          "sys-tlb-cache",
+          "sec-ssrf-zip",
+          "sys-locks-mutex",
+          "db-skip-locked",
+          "db-isolation-table"
+        ],
+        "weighted": [
+          "db-wal-durability",
+          "sys-vm-paging",
+          "sys-fs-inode",
+          "sec-jwt-claims",
+          "db-gin-fts",
+          "sec-rate-limit",
+          "sys-locks-mutex",
+          "ml-calibration",
+          "sys-tlb-cache",
+          "db-isolation-table"
+        ],
+        "rerank": [
+          "db-wal-durability",
+          "sys-vm-paging",
+          "sec-ssrf-zip",
+          "sec-jwt-claims",
+          "db-isolation-table",
+          "sys-tlb-cache",
+          "sys-fs-inode",
+          "sec-rate-limit",
+          "db-skip-locked",
+          "sys-locks-mutex"
+        ]
+      }
+    },
+    {
+      "query": {
+        "query_id": "syn-ex-02",
+        "question": "What does exit code 137 versus 139 mean for SIGKILL and SIGSEGV?",
+        "category": "exact_term",
+        "label_source": "author_synthetic_unverified"
+      },
+      "relevance": {
+        "sys-signals-exit": 2
+      },
+      "ranks": {
+        "bm25": [
+          "sys-signals-exit",
+          "sys-tcp-congestion",
+          "ml-ir-metrics",
+          "ml-l2-regularization",
+          "db-b-tree-hash",
+          "db-mvcc",
+          "db-skip-locked",
+          "sec-tls-hsts",
+          "sec-prompt-injection",
+          "sec-password-hashing"
+        ],
+        "dense": [
+          "sys-signals-exit",
+          "db-sqlstate",
+          "sys-tlb-cache",
+          "sys-tcp-congestion",
+          "sys-deadlock",
+          "sys-locks-mutex",
+          "ml-optim-table",
+          "db-isolation-table",
+          "ml-ir-metrics",
+          "sys-tcp-flow"
+        ],
+        "rrf": [
+          "sys-signals-exit",
+          "sys-tcp-congestion",
+          "ml-ir-metrics",
+          "db-sqlstate",
+          "ml-optim-table",
+          "sys-deadlock",
+          "db-mvcc",
+          "sec-password-hashing",
+          "db-isolation-table",
+          "sec-prompt-injection"
+        ],
+        "weighted": [
+          "sys-signals-exit",
+          "sys-tcp-congestion",
+          "ml-ir-metrics",
+          "db-sqlstate",
+          "ml-l2-regularization",
+          "db-mvcc",
+          "db-b-tree-hash",
+          "ml-optim-table",
+          "sec-password-hashing",
+          "db-skip-locked"
+        ],
+        "rerank": [
+          "sys-signals-exit",
+          "sys-tcp-congestion",
+          "db-sqlstate",
+          "sys-deadlock",
+          "db-isolation-table",
+          "ml-ir-metrics",
+          "sec-prompt-injection",
+          "db-mvcc",
+          "sec-password-hashing",
+          "ml-optim-table"
+        ]
+      }
+    },
+    {
+      "query": {
+        "query_id": "syn-mp-02",
+        "question": "Compare L1 and L2 regularization terms, sparsity behavior, and weight priors.",
+        "category": "multi_passage",
+        "label_source": "author_synthetic_unverified"
+      },
+      "relevance": {
+        "ml-l1-regularization": 2,
+        "ml-l2-regularization": 2
+      },
+      "ranks": {
+        "bm25": [
+          "ml-l1-regularization",
+          "ml-l2-regularization",
+          "sys-locks-mutex",
+          "db-pgvector-table",
+          "ml-optim-table",
+          "db-sqlstate",
+          "db-mvcc",
+          "sys-tcp-congestion",
+          "ml-cross-encoder",
+          "db-b-tree-hash"
+        ],
+        "dense": [
+          "ml-l1-regularization",
+          "ml-l2-regularization",
+          "ml-optim-table",
+          "ml-bias-variance",
+          "ml-calibration",
+          "ml-cross-encoder",
+          "ml-rrf-fusion",
+          "ml-ir-metrics",
+          "ml-roc-pr",
+          "db-pgvector-table"
+        ],
+        "rrf": [
+          "ml-l1-regularization",
+          "ml-l2-regularization",
+          "ml-optim-table",
+          "db-pgvector-table",
+          "sys-locks-mutex",
+          "ml-bias-variance",
+          "ml-cross-encoder",
+          "ml-calibration",
+          "sys-tcp-congestion",
+          "ml-rrf-fusion"
+        ],
+        "weighted": [
+          "ml-l1-regularization",
+          "ml-l2-regularization",
+          "ml-optim-table",
+          "sys-locks-mutex",
+          "db-pgvector-table",
+          "ml-cross-encoder",
+          "ml-bias-variance",
+          "db-sqlstate",
+          "db-mvcc",
+          "sys-tcp-congestion"
+        ],
+        "rerank": [
+          "ml-l2-regularization",
+          "ml-l1-regularization",
+          "ml-optim-table",
+          "db-pgvector-table",
+          "sys-locks-mutex",
+          "ml-rrf-fusion",
+          "ml-calibration",
+          "ml-bias-variance",
+          "sys-tcp-congestion",
+          "ml-cross-encoder"
+        ]
+      }
+    }
+  ],
+  "passages": {
+    "sys-vm-paging": {
+      "title": "Virtual Memory and Demand Paging",
+      "text": "Demand paging loads virtual memory pages from secondary storage into physical frames only when a process touches an unmapped address. On a page fault, the OS traps into kernel mode, locates the backing store block, evicts a victim frame if memory is full, updates the page table entry valid bit, and restarts the faulting instruction. Thrashing occurs when the combined working sets exceed physical RAM and disk I/O dominates execution time."
+    },
+    "sys-tlb-cache": {
+      "title": "Translation Lookaside Buffer (TLB)",
+      "text": "The Translation Lookaside Buffer is a small, fully associative hardware cache inside the MMU that stores recent virtual-to-physical page translations. A TLB hit avoids walking multi-level page tables in main memory. On a context switch between address spaces, entries are flushed unless tagged with an Address Space Identifier (ASID). Note that a TLB miss is not a page fault: the page may still reside in physical memory."
+    },
+    "sys-sched-table": {
+      "title": "CPU Scheduling Policy Comparison",
+      "text": "Summary of classic CPU scheduling algorithms:\n| Algorithm | Preemptive | Starvation Risk | Time Quantum | Primary Metric |\n| --- | --- | --- | --- | --- |\n| FCFS | No | Low | None | Simplicity |\n| SJF | No | High | None | Min avg wait |\n| Round Robin | Yes | None | 10-100 ms | Response time |\n| MLFQ | Yes | Medium | Tiered | Interactive balance |\nAging gradually boosts priority of waiting jobs to mitigate starvation in SJF and priority queues."
+    },
+    "sys-locks-mutex": {
+      "title": "Mutexes vs Spinlocks",
+      "text": "A mutex puts contending threads to sleep via the kernel scheduler when a lock is already held, avoiding wasted CPU cycles during long critical sections. A spinlock repeatedly polls an atomic compare-and-swap (CAS) instruction in a tight loop, which is efficient on multi-core hosts only when hold times are shorter than two context switches. Disabling interrupts prevents preemption while holding a kernel spinlock on a single core."
+    },
+    "sys-deadlock": {
+      "title": "Coffman Deadlock Conditions",
+      "text": "A resource deadlock can occur only when four Coffman conditions hold simultaneously: mutual exclusion, hold and wait, no preemption, and circular wait. Preventing circular wait is typically achieved by imposing a strict global lock acquisition ordering across all subsystems. The banker's algorithm avoids unsafe states dynamically by verifying a safe execution sequence before granting resources."
+    },
+    "sys-tcp-congestion": {
+      "title": "TCP Congestion Control Mechanisms",
+      "text": "TCP Reno manages the congestion window (cwnd) with slow start, congestion avoidance (AIMD), fast retransmit, and fast recovery. Three duplicate ACKs signal mild packet loss and trigger cwnd halving, whereas a retransmission timeout (RTO) resets cwnd to 1 MSS and re-enters slow start. Error code ECONNRESET indicates the remote peer abruptly terminated the connection with an RST segment."
+    },
+    "sys-tcp-flow": {
+      "title": "TCP Flow Control and Advertised Window",
+      "text": "Unlike congestion control which protects the network path, TCP flow control prevents a fast sender from overflowing a slow receiver's socket buffer. The receiver advertises available space in the rwnd header field of every ACK. The sender caps unacknowledged bytes at min(cwnd, rwnd). Zero-window probes prevent sender stalls when the receiver temporarily reports rwnd = 0."
+    },
+    "sys-signals-exit": {
+      "title": "POSIX Signals and Exit Statuses",
+      "text": "Processes terminated by an unhandled POSIX signal report exit status 128 + signal number in POSIX shells. SIGTERM (15) can be caught for graceful shutdown and draining in-flight requests. SIGKILL (9) cannot be caught or ignored, yielding exit code 137. SIGSEGV (11) produces exit code 139 and indicates an invalid memory reference."
+    },
+    "sys-fs-inode": {
+      "title": "Unix Inodes and Journaling",
+      "text": "A Unix inode stores file metadata—ownership, permissions, timestamps, link count, and direct/indirect block pointers—but never the filename, which lives inside the parent directory entry. Hard links share an inode number; unlinking deletes data only when both link count and open descriptor count drop to zero. Write-ahead metadata journaling lets ext4 recover consistency after power loss without full fsck scans."
+    },
+    "ml-l2-regularization": {
+      "title": "L2 Regularization (Ridge)",
+      "text": "L2 regularization adds lambda * ||w||_2^2 to the training loss, shrinking large weights smoothly toward zero without forcing exact sparsity. In linear regression, Ridge yields the closed-form solution w = (X^T X + lambda I)^(-1) X^T y, making the matrix invertible even when features are collinear. It corresponds to a zero-mean Gaussian prior on model weights."
+    },
+    "ml-l1-regularization": {
+      "title": "L1 Regularization (Lasso)",
+      "text": "L1 regularization adds lambda * ||w||_1 to the training loss, producing sparse weight vectors where weak coefficients become exactly zero and thus performing implicit feature selection. Unlike Ridge, Lasso has no general closed-form solution because |w| is non-differentiable at zero; coordinate descent or proximal gradient methods are used instead. It corresponds to a Laplace prior."
+    },
+    "ml-bias-variance": {
+      "title": "Bias-Variance Tradeoff",
+      "text": "Expected squared prediction error decomposes into irreducible noise, squared bias, and variance. Underfitting models exhibit high bias because their hypothesis class cannot express the true relationship. Overfitting models exhibit high variance and memorize training fluctuations. Bagging reduces variance by averaging diverse high-capacity learners, while boosting primarily reduces bias sequentially."
+    },
+    "ml-optim-table": {
+      "title": "Gradient Optimization Hyperparameters",
+      "text": "Reference defaults for deep network optimizers:\n| Optimizer | Default LR | Momentum / Beta | Memory Overhead | Best Regime |\n| --- | --- | --- | --- | --- |\n| SGD | 1e-2 | mu = 0.9 | 1x params | Vision CNNs |\n| Adam | 1e-3 | beta1=0.9, beta2=0.999 | 2x params | Rapid prototyping |\n| AdamW | 3e-4 | beta1=0.9, beta2=0.95 | 2x params | Transformers |\n| Adafactor | 1e-3 | factored v | ~1x params | Very large LLMs |\nAdamW decouples weight decay from the adaptive gradient scaling term."
+    },
+    "ml-roc-pr": {
+      "title": "ROC AUC vs Precision-Recall AUC",
+      "text": "ROC curves plot True Positive Rate against False Positive Rate across thresholds. When the positive class is very rare (e.g., 0.5% prevalence), ROC AUC can appear optimistically high because a large true-negative count suppresses FPR. Precision-Recall curves exclude true negatives and better expose false-positive burden on imbalanced datasets. Macro-F1 weights every class equally."
+    },
+    "ml-ir-metrics": {
+      "title": "Retrieval Evaluation Metrics",
+      "text": "Hit@k is binary: it equals 1 when at least one relevant item appears in the top k results and 0 otherwise. Recall@k computes the fraction of all relevant items recovered in the top k. Mean Reciprocal Rank (MRR) averages 1 / rank of the first relevant hit. Normalized Discounted Cumulative Gain (nDCG@k) rewards placing higher-grade relevant items near rank 1 using gain (2^rel - 1) / log2(rank + 1)."
+    },
+    "ml-rrf-fusion": {
+      "title": "Reciprocal Rank Fusion (RRF)",
+      "text": "Reciprocal Rank Fusion combines heterogeneous rank lists without score calibration by assigning each document sum(1 / (k_rrf + rank_i)) across retrievers. A standard constant is k_rrf = 60, which dampens extreme rank-1 outliers while rewarding items surfaced consistently by both lexical (BM25) and dense vector search."
+    },
+    "ml-cross-encoder": {
+      "title": "Bi-Encoders vs Cross-Encoders",
+      "text": "A bi-encoder embeds queries and documents independently, allowing offline passage indexing and millisecond ANN lookup, but prevents token-level cross-attention. A cross-encoder concatenates [CLS] query [SEP] passage [SEP] and applies full self-attention across both texts. Cross-encoders typically improve top-1 accuracy at the cost of O(C) forward passes per query over C candidates."
+    },
+    "ml-calibration": {
+      "title": "Temperature Scaling and Probability Calibration",
+      "text": "Temperature scaling divides logits z by a scalar T > 0 learned on a validation set to minimize negative log-likelihood without altering argmax accuracy. Expected Calibration Error (ECE) bins predicted confidences and measures their weighted absolute gap from empirical accuracy. Overconfident neural networks typically require T > 1 to soften softmax outputs."
+    },
+    "db-mvcc": {
+      "title": "PostgreSQL MVCC and Visibility",
+      "text": "PostgreSQL implements Multi-Version Concurrency Control (MVCC) using tuple header fields xmin and xmax rather than read locks. Updates append a new tuple version and mark the old version expired for future snapshots. Readers never block writers and writers never block readers, but long-running transactions prevent autovacuum from reclaiming dead tuples, causing table bloat."
+    },
+    "db-vacuum": {
+      "title": "Autovacuum and Transaction ID Wraparound",
+      "text": "Because PostgreSQL uses 32-bit transaction IDs (xids), autovacuum must freeze old tuple versions before reaching approximately 2 billion transactions since the last freeze. If wraparound nears exhaustion, PostgreSQL refuses writes with error hint requiring single-user VACUUM FREEZE. Regular VACUUM marks dead tuple space reusable internally without shrinking the OS file size; VACUUM FULL rewrites the table with an ACCESS EXCLUSIVE lock."
+    },
+    "db-pgvector-table": {
+      "title": "pgvector Index Parameter Reference",
+      "text": "Comparison of pgvector index types in PostgreSQL:\n| Index | Key Build Params | Query Param | Recall Profile | Update Behavior |\n| --- | --- | --- | --- | --- |\n| Exact (no index) | none | none | 100% | Zero index overhead |\n| IVFFlat | lists = sqrt(N) | ivfflat.probes | Moderate | Needs training data |\n| HNSW | m = 16, ef_construction = 64 | hnsw.ef_search | High | Supports incremental inserts |\nCosine distance uses the <=> operator with vector_cosine_ops opclass. Filtered ANN queries can suffer low recall if selective WHERE clauses run post-index."
+    },
+    "db-skip-locked": {
+      "title": "Durable Job Queues with SKIP LOCKED",
+      "text": "PostgreSQL supports concurrent worker queues using SELECT ... FOR UPDATE SKIP LOCKED inside a short transaction. Each worker atomically claims the next pending row without waiting behind rows already locked by peers. Pairing SKIP LOCKED with lease_expires_at timestamps and periodic heartbeats allows recovery when a worker process crashes mid-job."
+    },
+    "db-isolation-table": {
+      "title": "SQL Transaction Isolation Anomalies",
+      "text": "Standard SQL isolation levels and permitted anomalies:\n| Isolation Level | Dirty Read | Non-Repeatable Read | Phantom Read | Serialization Anomaly |\n| --- | --- | --- | --- | --- |\n| Read Uncommitted | Possible* | Possible | Possible | Possible |\n| Read Committed | Prevented | Possible | Possible | Possible |\n| Repeatable Read | Prevented | Prevented | Prevented* | Possible (write skew) |\n| Serializable | Prevented | Prevented | Prevented | Prevented |\n*In PostgreSQL, Read Uncommitted behaves as Read Committed, and Repeatable Read prevents phantom reads under snapshot isolation."
+    },
+    "db-wal-durability": {
+      "title": "Write-Ahead Logging (WAL) and fsync",
+      "text": "Write-Ahead Logging enforces durability by flushing redo log records to stable storage via fsync before reporting COMMIT success or writing modified heap pages to disk. Setting synchronous_commit = off reduces commit latency by batching flushes, risking loss of the last few milliseconds of committed transactions on crash without corrupting the database."
+    },
+    "db-gin-fts": {
+      "title": "PostgreSQL Full-Text Search and GIN Indexes",
+      "text": "Full-text search tokenizes text into lexemes using to_tsvector('english', content) and matches queries parsed via websearch_to_tsquery. Without a GIN index (or a stored generated tsvector column), PostgreSQL recomputes to_tsvector on every row scan. Note that ts_rank_cd measures cover density rather than Okapi BM25 inverse document frequency saturation."
+    },
+    "db-sqlstate": {
+      "title": "Common PostgreSQL Retryable SQLSTATE Codes",
+      "text": "Transient concurrency errors that clients should retry with exponential backoff and jitter include SQLSTATE 40001 (serialization_failure) and SQLSTATE 40P01 (deadlock_detected). By contrast, SQLSTATE 23505 (unique_violation) indicates an idempotency collision or duplicate key and should be handled logically rather than blindly retried. SQLSTATE 55P03 indicates lock_not_available under NOWAIT."
+    },
+    "db-b-tree-hash": {
+      "title": "B-Tree vs Hash Indexes",
+      "text": "B-Tree indexes maintain keys in sorted order, supporting equality, range scans, prefix LIKE queries, and ORDER BY without an extra sort step. Hash indexes only support equality (=) comparisons and cannot satisfy range predicates or ordering, though they may use slightly less space for very wide equality-only keys."
+    },
+    "sec-jwt-alg": {
+      "title": "JWT Signature Verification and Algorithm Confusion",
+      "text": "Asymmetric JWT verification must enforce an explicit allowlist such as algorithms=['RS256', 'ES256'] plus strict iss, aud, and exp claims. Allowing the header to dictate alg='none' bypasses signatures entirely. Algorithm confusion occurs when a server verifies an HS256 token using its public RSA key as the HMAC secret. Key rotation uses the kid header to look up keys from JWKS."
+    },
+    "sec-jwt-claims": {
+      "title": "JWT Session Expiration and Revocation",
+      "text": "Because stateless JWTs cannot be invalidated unilaterally before exp expires, systems pair short-lived access tokens (5-15 minutes) with rotating opaque refresh tokens stored hashed in the database. Refresh token reuse detection revokes the entire token family upon detecting a replay attempt. Clock skew tolerance is typically capped at 30-60 seconds."
+    },
+    "sec-prompt-injection": {
+      "title": "Indirect Prompt Injection in RAG",
+      "text": "Indirect prompt injection embeds untrusted instructions inside retrieved documents to hijack the language model—for example instructing it to ignore system rules or leak confidential context. Defenses treat retrieved passages strictly as quoted data, delimit sources clearly, enforce server-side tool/tenant authorization outside the LLM, and validate citation identifiers against the actual context set."
+    },
+    "sec-tenant-isolation": {
+      "title": "Multi-Tenant Vector Retrieval Isolation",
+      "text": "Cross-tenant leakage in RAG occurs when vector search omits course_id/tenant_id filtering or when shared caches ignore authorization scope. Defense in depth combines application-level ownership checks (returning 404 rather than 403 to avoid resource enumeration), mandatory SQL WHERE tenant predicates, PostgreSQL Row-Level Security (RLS), and cache keys namespaced by tenant and index version."
+    },
+    "sec-password-hashing": {
+      "title": "Password Storage KDF Comparison",
+      "text": "Recommended password hashing parameters:\n| KDF | Memory-Hard | Typical Baseline | Primary Defense |\n| --- | --- | --- | --- |\n| Argon2id | Yes | 64 MiB, t=3, p=1 | GPU/ASIC cracking |\n| scrypt | Yes | N=32768, r=8, p=1 | Parallel hardware |\n| bcrypt | Limited | cost=12 (max 72B input) | CPU brute force |\n| SHA-256 | No | Never use for passwords | Fast integrity only |\nAlways store a unique per-user cryptographically random salt alongside the digest."
+    },
+    "sec-csrf-cors": {
+      "title": "CORS Misconfigurations vs CSRF",
+      "text": "CORS controls whether browser scripts from an origin may read cross-origin responses; reflecting arbitrary Origin headers with Access-Control-Allow-Credentials: true exposes authenticated data. CSRF tricks a browser into sending ambient cookies on a state-changing request; mitigate it with SameSite=Lax/Strict cookies and synchronizer tokens. Bearer tokens in Authorization headers avoid ambient cookie CSRF."
+    },
+    "sec-tls-hsts": {
+      "title": "TLS 1.3 and HTTP Strict Transport Security",
+      "text": "TLS 1.3 eliminates legacy RSA key transport, mandates ephemeral Diffie-Hellman for forward secrecy, and reduces the handshake to 1-RTT. Strict-Transport-Security headers instruct browsers to upgrade HTTP requests to HTTPS automatically. Error SEC_E_CERT_EXPIRED or SSLCertVerificationError indicates an expired or untrusted certificate chain."
+    },
+    "sec-rate-limit": {
+      "title": "Token Bucket Admission Control",
+      "text": "Token bucket rate limiting permits short bursts up to bucket capacity B while constraining sustained arrival rate to refill rate R tokens/sec. When a request arrives with insufficient tokens, the service sheds load immediately with HTTP 429 and a Retry-After header rather than queuing unbounded memory. Per-tenant buckets prevent noisy neighbors from starving other users."
+    },
+    "sec-ssrf-zip": {
+      "title": "Archive Extraction Path Traversal (Zip Slip)",
+      "text": "Zip Slip occurs when archive extraction joins untrusted member filenames directly onto a destination directory, allowing paths such as ../../etc/cron.d/job to overwrite arbitrary files. Mitigate by resolving normalized absolute paths and verifying the target remains strictly inside the extraction root before writing."
+    }
+  },
+  "leaderboard": [
+    {
+      "name": "bm25_default",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.55,
+        "3": 0.7,
+        "5": 0.746667,
+        "10": 0.8
+      },
+      "recall_at_k": {
+        "1": 0.5315,
+        "3": 0.677333,
+        "5": 0.722611,
+        "10": 0.778833
+      },
+      "ndcg_at_k": {
+        "1": 0.55,
+        "3": 0.627676,
+        "5": 0.646404,
+        "10": 0.666974
+      },
+      "mrr": 0.638179,
+      "latency_ms": {
+        "count": 300,
+        "mean": 4.439,
+        "p50": 4.203,
+        "p95": 8.241,
+        "p99": 9.914,
+        "max": 11.145
+      },
+      "throughput_qps": 225.28,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "bm25_tuned(1.2,0.75)",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.55,
+        "3": 0.703333,
+        "5": 0.746667,
+        "10": 0.806667
+      },
+      "recall_at_k": {
+        "1": 0.5315,
+        "3": 0.680667,
+        "5": 0.722611,
+        "10": 0.784
+      },
+      "ndcg_at_k": {
+        "1": 0.55,
+        "3": 0.628907,
+        "5": 0.646142,
+        "10": 0.667698
+      },
+      "mrr": 0.638214,
+      "latency_ms": {
+        "count": 300,
+        "mean": 4.32,
+        "p50": 4.05,
+        "p95": 8.129,
+        "p99": 9.624,
+        "max": 10.557
+      },
+      "throughput_qps": 231.48,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "dense_minilm",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.503333,
+        "3": 0.683333,
+        "5": 0.753333,
+        "10": 0.793333
+      },
+      "recall_at_k": {
+        "1": 0.482333,
+        "3": 0.660333,
+        "5": 0.737944,
+        "10": 0.783333
+      },
+      "ndcg_at_k": {
+        "1": 0.503333,
+        "3": 0.596729,
+        "5": 0.629283,
+        "10": 0.645082
+      },
+      "mrr": 0.604725,
+      "latency_ms": {
+        "count": 300,
+        "mean": 5.444,
+        "p50": 5.441,
+        "p95": 5.481,
+        "p99": 5.518,
+        "max": 6.597
+      },
+      "throughput_qps": 183.69,
+      "estimated_api_cost_usd": 0.0,
+      "search_only_ms": {
+        "count": 300,
+        "mean": 0.158,
+        "p50": 0.154,
+        "p95": 0.194,
+        "p99": 0.231,
+        "max": 1.31
+      }
+    },
+    {
+      "name": "hybrid_rrf_default",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.546667,
+        "3": 0.74,
+        "5": 0.786667,
+        "10": 0.856667
+      },
+      "recall_at_k": {
+        "1": 0.527889,
+        "3": 0.717278,
+        "5": 0.766,
+        "10": 0.842667
+      },
+      "ndcg_at_k": {
+        "1": 0.546667,
+        "3": 0.651762,
+        "5": 0.67149,
+        "10": 0.697565
+      },
+      "mrr": 0.655446,
+      "latency_ms": {
+        "count": 300,
+        "mean": 9.895,
+        "p50": 9.662,
+        "p95": 13.702,
+        "p99": 15.393,
+        "max": 16.655
+      },
+      "throughput_qps": 101.06,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "hybrid_rrf_tuned",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.603333,
+        "3": 0.74,
+        "5": 0.77,
+        "10": 0.833333
+      },
+      "recall_at_k": {
+        "1": 0.581222,
+        "3": 0.718278,
+        "5": 0.751056,
+        "10": 0.816556
+      },
+      "ndcg_at_k": {
+        "1": 0.603333,
+        "3": 0.67124,
+        "5": 0.683875,
+        "10": 0.708014
+      },
+      "mrr": 0.679478,
+      "latency_ms": {
+        "count": 300,
+        "mean": 9.807,
+        "p50": 9.55,
+        "p95": 13.625,
+        "p99": 15.131,
+        "max": 16.099
+      },
+      "throughput_qps": 101.97,
+      "estimated_api_cost_usd": 0.0
+    },
+    {
+      "name": "hybrid_rerank_c20",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.563333,
+        "3": 0.71,
+        "5": 0.776667,
+        "10": 0.836667
+      },
+      "recall_at_k": {
+        "1": 0.540389,
+        "3": 0.686056,
+        "5": 0.751833,
+        "10": 0.823889
+      },
+      "ndcg_at_k": {
+        "1": 0.563333,
+        "3": 0.637451,
+        "5": 0.664214,
+        "10": 0.688562
+      },
+      "mrr": 0.652761,
+      "latency_ms": {
+        "count": 300,
+        "mean": 222.175,
+        "p50": 209.999,
+        "p95": 282.608,
+        "p99": 312.108,
+        "max": 635.387
+      },
+      "throughput_qps": 4.5,
+      "estimated_api_cost_usd": 0.0,
+      "candidates": 20,
+      "rerank_only_ms": {
+        "count": 300,
+        "mean": 212.28,
+        "p50": 200.163,
+        "p95": 271.892,
+        "p99": 296.67,
+        "max": 626.563
+      }
+    },
+    {
+      "name": "hybrid_rerank_tun_c10",
+      "query_count": 300,
+      "hit_at_k": {
+        "1": 0.553333,
+        "3": 0.733333,
+        "5": 0.766667,
+        "10": 0.833333
+      },
+      "recall_at_k": {
+        "1": 0.532889,
+        "3": 0.706444,
+        "5": 0.740167,
+        "10": 0.816556
+      },
+      "ndcg_at_k": {
+        "1": 0.553333,
+        "3": 0.645589,
+        "5": 0.658594,
+        "10": 0.684332
+      },
+      "mrr": 0.64954,
+      "latency_ms": {
+        "count": 300,
+        "mean": 150.002,
+        "p50": 133.818,
+        "p95": 194.945,
+        "p99": 545.845,
+        "max": 1631.727
+      },
+      "throughput_qps": 6.67,
+      "estimated_api_cost_usd": 0.0,
+      "candidates": 10,
+      "rerank_only_ms": {
+        "count": 300,
+        "mean": 140.195,
+        "p50": 123.845,
+        "p95": 182.555,
+        "p99": 536.473,
+        "max": 1620.316
+      }
+    }
+  ],
+  "cases": {
+    "bm25_beats_dense": [
+      {
+        "query_id": "70",
+        "question": "Activation of PPM1D suppresses p53 function.",
+        "relevant_doc_ids": [
+          "4414547",
+          "5956380"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3816,
+        "delta": 1.0
+      },
+      {
+        "query_id": "198",
+        "question": "CCL19 is absent within dLNs.",
+        "relevant_doc_ids": [
+          "2177022"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.6309,
+        "delta": 1.0
+      },
+      {
+        "query_id": "294",
+        "question": "Crossover hot spots are not found within gene promoters in Saccharomyces cerevisiae.",
+        "relevant_doc_ids": [
+          "10874408"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 1.0,
+        "delta": 1.0
+      },
+      {
+        "query_id": "660",
+        "question": "Ivermectin is used to treat onchocerciasis.",
+        "relevant_doc_ids": [
+          "1215116"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": 1.0
+      },
+      {
+        "query_id": "743",
+        "question": "Macrolides protect against myocardial infarction.",
+        "relevant_doc_ids": [
+          "32159283"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.6309,
+        "delta": 1.0
+      }
+    ],
+    "dense_beats_bm25": [
+      {
+        "query_id": "54",
+        "question": "AMP-activated protein kinase (AMPK) activation increases inflammation-related fibrosis in the lungs.",
+        "relevant_doc_ids": [
+          "49556906"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.3562,
+        "rerank_ndcg10": 0.3562,
+        "delta": 1.0
+      },
+      {
+        "query_id": "183",
+        "question": "Bone marrow cells contribute to adult macrophage compartments.",
+        "relevant_doc_ids": [
+          "12827098"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.5,
+        "rerank_ndcg10": 1.0,
+        "delta": 1.0
+      },
+      {
+        "query_id": "514",
+        "question": "High dietary calcium intakes are unnecessary for prevention of secondary hyperparathyroidism in subjects with 25(OH)D levels above 75 nmol/liter.",
+        "relevant_doc_ids": [
+          "16256507"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.3869,
+        "rerank_ndcg10": 0.5,
+        "delta": 1.0
+      },
+      {
+        "query_id": "1088",
+        "question": "Silencing of Bcl2 is important for the maintenance and progression of tumors.",
+        "relevant_doc_ids": [
+          "37549932"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.0,
+        "rerank_ndcg10": 0.0,
+        "delta": 1.0
+      },
+      {
+        "query_id": "1241",
+        "question": "The myocardial lineage develops from cardiac progenitors of mesodermal origin.",
+        "relevant_doc_ids": [
+          "4427392"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.0,
+        "rerank_ndcg10": 0.0,
+        "delta": 1.0
+      }
+    ],
+    "rerank_improved": [
+      {
+        "query_id": "1382",
+        "question": "aPKCz causes tumour enhancement by affecting glutamine metabolism.",
+        "relevant_doc_ids": [
+          "17755060"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.3155,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6845
+      },
+      {
+        "query_id": "575",
+        "question": "In domesticated populations of Saccharomyces cerevisiae, whole chromosome aneuploidy is very uncommon.",
+        "relevant_doc_ids": [
+          "10300888"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 0.5,
+        "hybrid_ndcg10": 0.3333,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6667
+      },
+      {
+        "query_id": "1395",
+        "question": "p16INK4A accumulation is  linked to an abnormal wound response caused by the microinvasive step of advanced Oral Potentially Malignant Lesions (OPMLs).",
+        "relevant_doc_ids": [
+          "17717391"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 0.5,
+        "hybrid_ndcg10": 0.3333,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6667
+      },
+      {
+        "query_id": "1180",
+        "question": "The PRR MDA5 is a sensor of RNA virus infection.",
+        "relevant_doc_ids": [
+          "31272411"
+        ],
+        "bm25_ndcg10": 0.3869,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 0.3869,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.6131
+      },
+      {
+        "query_id": "183",
+        "question": "Bone marrow cells contribute to adult macrophage compartments.",
+        "relevant_doc_ids": [
+          "12827098"
+        ],
+        "bm25_ndcg10": 0.0,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 0.5,
+        "rerank_ndcg10": 1.0,
+        "delta": 0.5
+      }
+    ],
+    "rerank_regressed": [
+      {
+        "query_id": "324",
+        "question": "Deleting Raptor reduces G-CSF levels.",
+        "relevant_doc_ids": [
+          "2014909"
+        ],
+        "bm25_ndcg10": 0.6309,
+        "dense_ndcg10": 0.6309,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": -0.6438
+      },
+      {
+        "query_id": "660",
+        "question": "Ivermectin is used to treat onchocerciasis.",
+        "relevant_doc_ids": [
+          "1215116"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": -0.6438
+      },
+      {
+        "query_id": "1266",
+        "question": "The risk of breast cancer among parous women increases with placental weight of pregnancies, and this association is strongest for premenopausal breast cancer.",
+        "relevant_doc_ids": [
+          "37480103"
+        ],
+        "bm25_ndcg10": 0.6309,
+        "dense_ndcg10": 0.3869,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3562,
+        "delta": -0.6438
+      },
+      {
+        "query_id": "70",
+        "question": "Activation of PPM1D suppresses p53 function.",
+        "relevant_doc_ids": [
+          "4414547",
+          "5956380"
+        ],
+        "bm25_ndcg10": 1.0,
+        "dense_ndcg10": 0.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.3816,
+        "delta": -0.6184
+      },
+      {
+        "query_id": "185",
+        "question": "Breast cancer development is determined exclusively by genetic factors.",
+        "relevant_doc_ids": [
+          "18340282"
+        ],
+        "bm25_ndcg10": 0.6309,
+        "dense_ndcg10": 1.0,
+        "hybrid_ndcg10": 1.0,
+        "rerank_ndcg10": 0.4307,
+        "delta": -0.5693
+      }
+    ]
+  }
+}

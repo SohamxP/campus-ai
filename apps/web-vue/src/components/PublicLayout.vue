@@ -278,7 +278,7 @@ function go(path: string) {
 
 .footer-note {
   font-size: 13px;
-  color: var(--ink-gray-5);
+  color: var(--ink-gray-6);
 }
 
 .footer-links {

@@ -19,3 +19,4 @@ import type { FunctionalComponent } from 'vue'
 import type { DropdownProps, DropdownEmits, DropdownSlots } from './node_modules/frappe-ui/src/components/Dropdown/types'
 export const Dropdown: FunctionalComponent<DropdownProps, DropdownEmits, DropdownSlots>
 export { useColorScheme } from './node_modules/frappe-ui/src/composables/useColorScheme'
+export { Checkbox } from './node_modules/frappe-ui/src/components/Checkbox'

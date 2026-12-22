@@ -1,0 +1,494 @@
+{
+  "schema_version": 1,
+  "retrieval_unpooled": {
+    "schema_version": 1,
+    "task": "8b-real-retrieval-saturation-and-recovery",
+    "timestamp_utc": "2026-12-22T01:17:26.593612+00:00",
+    "topology": "single-machine: local RS256 JWKS + 1 uvicorn process (campusai_app_login NOBYPASSRLS) + 2 OS worker processes + isolated PostgreSQL 17 + pgvector 1.0.0 HNSW + GIN FTS",
+    "corpus": "2,000 real SciFact c600 chunks (1,000 Tenant A + 1,000 Tenant B), all-MiniLM-L6-v2 offline",
+    "max_in_flight_requests": 4,
+    "slo_p95_ms": 100.0,
+    "runtime_role_isolation": {
+      "runtime_role": "campusai_app_login",
+      "rolsuper": false,
+      "rolbypassrls": false,
+      "tenant_a_only_results": true,
+      "tenant_b_only_results": true,
+      "cross_tenant_http_status": 404
+    },
+    "phases": [
+      {
+        "name": "steady_10rps",
+        "target_rps": 10,
+        "duration_s": 3.0,
+        "actual_wall_s": 2.97,
+        "total_requests": 30,
+        "ok_200": 30,
+        "slo_good_le_100ms": 30,
+        "throughput_rps": 10.1,
+        "goodput_200_rps": 10.1,
+        "slo_goodput_rps": 10.1,
+        "shed_429": 0,
+        "rejection_rate": 0.0,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 3,
+        "latency_ms": {
+          "count": 30,
+          "mean": 65.11,
+          "p50": 65.255,
+          "p95": 68.617,
+          "p99": 69.821,
+          "max": 70.194
+        }
+      },
+      {
+        "name": "ramp_40rps",
+        "target_rps": 40,
+        "duration_s": 3.0,
+        "actual_wall_s": 3.043,
+        "total_requests": 120,
+        "ok_200": 119,
+        "slo_good_le_100ms": 118,
+        "throughput_rps": 39.44,
+        "goodput_200_rps": 39.11,
+        "slo_goodput_rps": 38.78,
+        "shed_429": 1,
+        "rejection_rate": 0.0083,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 5,
+        "latency_ms": {
+          "count": 119,
+          "mean": 67.728,
+          "p50": 64.897,
+          "p95": 89.316,
+          "p99": 98.385,
+          "max": 103.226
+        }
+      },
+      {
+        "name": "overload_100rps",
+        "target_rps": 100,
+        "duration_s": 2.5,
+        "actual_wall_s": 2.553,
+        "total_requests": 250,
+        "ok_200": 78,
+        "slo_good_le_100ms": 70,
+        "throughput_rps": 97.94,
+        "goodput_200_rps": 30.56,
+        "slo_goodput_rps": 27.42,
+        "shed_429": 172,
+        "rejection_rate": 0.688,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 9,
+        "latency_ms": {
+          "count": 78,
+          "mean": 127.884,
+          "p50": 67.029,
+          "p95": 442.894,
+          "p99": 1054.749,
+          "max": 1102.021
+        }
+      },
+      {
+        "name": "recovery_10rps",
+        "target_rps": 10,
+        "duration_s": 3.0,
+        "actual_wall_s": 2.977,
+        "total_requests": 30,
+        "ok_200": 30,
+        "slo_good_le_100ms": 29,
+        "throughput_rps": 10.08,
+        "goodput_200_rps": 10.08,
+        "slo_goodput_rps": 9.74,
+        "shed_429": 0,
+        "rejection_rate": 0.0,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 0,
+        "latency_ms": {
+          "count": 30,
+          "mean": 64.897,
+          "p50": 62.87,
+          "p95": 71.875,
+          "p99": 93.479,
+          "max": 101.274
+        }
+      }
+    ],
+    "cancellation_and_db_fault": {
+      "in_flight_after_cancellations": 0,
+      "cancelled_leaks_detected": false,
+      "terminated_backends": 0,
+      "post_db_fault_status": 200,
+      "post_db_fault_recovery_ms": 520.28,
+      "post_db_fault_query_ms": 520.18
+    },
+    "cross_process_cache_invalidation": {
+      "initial_epoch": 0,
+      "bumped_epoch_by_other_process": 1,
+      "cache_hit_before_bump": true,
+      "stale_entries_purged": 1,
+      "cache_hit_after_bump": false
+    },
+    "ingestion_job_counts": {
+      "succeeded": 17
+    },
+    "server_metrics_snapshot": {
+      "requests_total": 442,
+      "requests_by_status": {
+        "2xx": 266,
+        "4xx": 176
+      },
+      "shed_429_total": 175,
+      "retrieval_latency_histogram_ms": {
+        "5.0": 176,
+        "10.0": 176,
+        "25.0": 176,
+        "50.0": 176,
+        "100.0": 429,
+        "250.0": 432,
+        "500.0": 434,
+        "1000.0": 437,
+        "+Inf": 440
+      },
+      "retrieval_latency_ms": {
+        "count": 440,
+        "p50": 61.137,
+        "p95": 87.36,
+        "p99": 617.073
+      },
+      "slo": {
+        "target_retrieval_p95_ms": 100.0,
+        "target_error_rate": 0.01,
+        "actual_error_rate": 0.0,
+        "retrieval_p95_ok": true,
+        "error_rate_ok": true
+      },
+      "in_flight": 0,
+      "max_in_flight": 4,
+      "cache": {
+        "hits": 0,
+        "misses": 0,
+        "invalidations": 0
+      }
+    },
+    "preserved_health_baseline": "benchmarks/eval_m8/load_and_reliability_report.json",
+    "limitations": [
+      "Single-machine loopback only; does not represent multi-node internet scale.",
+      "Local RSA-2048 JWKS stands in for Supabase Auth JWKS to avoid external/production calls.",
+      "Workers ran synthetic zero-ML ingestion processor alongside real MiniLM retrieval to avoid CPU contention blowing 16 GB passive-cooling budgets."
+    ]
+  },
+  "retrieval_pooled": {
+    "schema_version": 1,
+    "task": "8b-real-retrieval-saturation-and-recovery",
+    "timestamp_utc": "2026-12-22T08:47:41.598529+00:00",
+    "topology": "single-machine: local RS256 JWKS + 1 uvicorn process (campusai_app_login NOBYPASSRLS) + 2 OS worker processes + isolated PostgreSQL 17 + pgvector 1.0.0 HNSW + GIN FTS",
+    "corpus": "2,000 real SciFact c600 chunks (1,000 Tenant A + 1,000 Tenant B), all-MiniLM-L6-v2 offline",
+    "max_in_flight_requests": 4,
+    "slo_p95_ms": 100.0,
+    "runtime_role_isolation": {
+      "runtime_role": "campusai_app_login",
+      "rolsuper": false,
+      "rolbypassrls": false,
+      "tenant_a_only_results": true,
+      "tenant_b_only_results": true,
+      "cross_tenant_http_status": 404
+    },
+    "phases": [
+      {
+        "name": "steady_10rps",
+        "target_rps": 10,
+        "duration_s": 3.0,
+        "actual_wall_s": 2.963,
+        "total_requests": 30,
+        "ok_200": 30,
+        "slo_good_le_100ms": 30,
+        "throughput_rps": 10.12,
+        "goodput_200_rps": 10.12,
+        "slo_goodput_rps": 10.12,
+        "shed_429": 0,
+        "rejection_rate": 0.0,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 3,
+        "latency_ms": {
+          "count": 30,
+          "mean": 60.14,
+          "p50": 59.831,
+          "p95": 66.38,
+          "p99": 68.163,
+          "max": 68.873
+        }
+      },
+      {
+        "name": "ramp_40rps",
+        "target_rps": 40,
+        "duration_s": 3.0,
+        "actual_wall_s": 3.004,
+        "total_requests": 120,
+        "ok_200": 46,
+        "slo_good_le_100ms": 46,
+        "throughput_rps": 39.95,
+        "goodput_200_rps": 15.31,
+        "slo_goodput_rps": 15.31,
+        "shed_429": 74,
+        "rejection_rate": 0.6167,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 5,
+        "latency_ms": {
+          "count": 46,
+          "mean": 55.793,
+          "p50": 54.665,
+          "p95": 67.902,
+          "p99": 71.83,
+          "max": 72.924
+        }
+      },
+      {
+        "name": "overload_100rps",
+        "target_rps": 100,
+        "duration_s": 2.5,
+        "actual_wall_s": 2.54,
+        "total_requests": 250,
+        "ok_200": 42,
+        "slo_good_le_100ms": 42,
+        "throughput_rps": 98.41,
+        "goodput_200_rps": 16.53,
+        "slo_goodput_rps": 16.53,
+        "shed_429": 208,
+        "rejection_rate": 0.832,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 9,
+        "latency_ms": {
+          "count": 42,
+          "mean": 57.284,
+          "p50": 56.559,
+          "p95": 70.756,
+          "p99": 72.353,
+          "max": 72.475
+        }
+      },
+      {
+        "name": "recovery_10rps",
+        "target_rps": 10,
+        "duration_s": 3.0,
+        "actual_wall_s": 2.96,
+        "total_requests": 30,
+        "ok_200": 30,
+        "slo_good_le_100ms": 30,
+        "throughput_rps": 10.13,
+        "goodput_200_rps": 10.13,
+        "slo_goodput_rps": 10.13,
+        "shed_429": 0,
+        "rejection_rate": 0.0,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "enqueued_ingestion_jobs": 0,
+        "latency_ms": {
+          "count": 30,
+          "mean": 52.019,
+          "p50": 51.041,
+          "p95": 59.667,
+          "p99": 69.855,
+          "max": 73.939
+        }
+      }
+    ],
+    "cancellation_and_db_fault": {
+      "in_flight_after_cancellations": 0,
+      "cancelled_leaks_detected": false,
+      "terminated_backends": 2,
+      "post_db_fault_status": 200,
+      "post_db_fault_recovery_ms": 1108.73,
+      "post_db_fault_query_ms": 1108.59
+    },
+    "cross_process_cache_invalidation": {
+      "initial_epoch": 0,
+      "bumped_epoch_by_other_process": 1,
+      "cache_hit_before_bump": true,
+      "stale_entries_purged": 1,
+      "cache_hit_after_bump": false
+    },
+    "ingestion_job_counts": {
+      "succeeded": 17
+    },
+    "server_metrics_snapshot": {
+      "requests_total": 442,
+      "requests_by_status": {
+        "2xx": 154,
+        "4xx": 288
+      },
+      "shed_429_total": 287,
+      "retrieval_latency_histogram_ms": {
+        "5.0": 288,
+        "10.0": 288,
+        "25.0": 288,
+        "50.0": 328,
+        "100.0": 438,
+        "250.0": 438,
+        "500.0": 438,
+        "1000.0": 438,
+        "+Inf": 440
+      },
+      "retrieval_latency_ms": {
+        "count": 440,
+        "p50": 1.34,
+        "p95": 64.19,
+        "p99": 71.212
+      },
+      "slo": {
+        "target_retrieval_p95_ms": 100.0,
+        "target_error_rate": 0.01,
+        "actual_error_rate": 0.0,
+        "retrieval_p95_ok": true,
+        "error_rate_ok": true
+      },
+      "in_flight": 0,
+      "max_in_flight": 4,
+      "cache": {
+        "hits": 0,
+        "misses": 0,
+        "invalidations": 0
+      }
+    },
+    "preserved_health_baseline": "benchmarks/eval_m8/load_and_reliability_report.json",
+    "limitations": [
+      "Single-machine loopback only; does not represent multi-node internet scale.",
+      "Local RSA-2048 JWKS stands in for Supabase Auth JWKS to avoid external/production calls.",
+      "Workers ran synthetic zero-ML ingestion processor alongside real MiniLM retrieval to avoid CPU contention blowing 16 GB passive-cooling budgets."
+    ]
+  },
+  "health_baseline": {
+    "schema_version": 1,
+    "milestone": "8-distributed-reliability-and-load-testing",
+    "timestamp_utc": "2026-12-22T01:08:02.729763+00:00",
+    "topology": "single-machine: 1 uvicorn FastAPI process + 2 OS worker processes + isolated PostgreSQL 17",
+    "phases": [
+      {
+        "target_rps": 25,
+        "duration_s": 3.0,
+        "actual_wall_s": 2.975,
+        "total_requests": 75,
+        "goodput_2xx": 75,
+        "goodput_rps": 25.21,
+        "throughput_rps": 25.21,
+        "shed_429": 0,
+        "rejection_rate": 0.0,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "ingested_jobs_enqueued": 8,
+        "latency_ms": {
+          "count": 75,
+          "mean": 8.495,
+          "p50": 8.833,
+          "p95": 11.532,
+          "p99": 11.956,
+          "max": 12.395
+        },
+        "name": "sustained_25rps"
+      },
+      {
+        "target_rps": 90,
+        "duration_s": 2.0,
+        "actual_wall_s": 1.993,
+        "total_requests": 180,
+        "goodput_2xx": 180,
+        "goodput_rps": 90.32,
+        "throughput_rps": 90.32,
+        "shed_429": 0,
+        "rejection_rate": 0.0,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "ingested_jobs_enqueued": 9,
+        "latency_ms": {
+          "count": 180,
+          "mean": 2.154,
+          "p50": 1.967,
+          "p95": 3.357,
+          "p99": 4.888,
+          "max": 17.559
+        },
+        "name": "overload_90rps"
+      },
+      {
+        "target_rps": 25,
+        "duration_s": 2.0,
+        "actual_wall_s": 1.974,
+        "total_requests": 50,
+        "goodput_2xx": 50,
+        "goodput_rps": 25.32,
+        "throughput_rps": 25.32,
+        "shed_429": 0,
+        "rejection_rate": 0.0,
+        "errors_5xx_or_timeout": 0,
+        "error_rate": 0.0,
+        "ingested_jobs_enqueued": 0,
+        "latency_ms": {
+          "count": 50,
+          "mean": 9.701,
+          "p50": 7.832,
+          "p95": 16.034,
+          "p99": 52.505,
+          "max": 69.941
+        },
+        "name": "post_fault_25rps"
+      }
+    ],
+    "fault_injection": {
+      "event": "SIGKILL worker-0 during active queue workload",
+      "fault_job_status": "succeeded",
+      "recovery_window_ms": 1983.5,
+      "final_job_counts": {
+        "succeeded": 18
+      }
+    },
+    "server_metrics_snapshot": {
+      "requests_total": 306,
+      "requests_by_status": {
+        "2xx": 306
+      },
+      "shed_429_total": 0,
+      "retrieval_latency_histogram_ms": {
+        "5.0": 0,
+        "10.0": 0,
+        "25.0": 0,
+        "50.0": 0,
+        "100.0": 0,
+        "250.0": 0,
+        "500.0": 0,
+        "1000.0": 0,
+        "+Inf": 0
+      },
+      "retrieval_latency_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "slo": {
+        "target_retrieval_p95_ms": 100.0,
+        "target_error_rate": 0.01,
+        "actual_error_rate": 0.0,
+        "retrieval_p95_ok": true,
+        "error_rate_ok": true
+      },
+      "in_flight": 0,
+      "max_in_flight": 8,
+      "cache": {
+        "hits": 0,
+        "misses": 0,
+        "invalidations": 0
+      }
+    },
+    "limitations": [
+      "Single-machine loopback network only; does not claim multi-node or production internet scale.",
+      "Load generator targeted /health/ready (DB round-trip) to avoid JWKS external auth calls; real retrieval latency measured in M4/M4b."
+    ]
+  }
+}
