@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     enable_reranker: bool = True
     ingestion_mode: str = "in_process"  # "in_process" | "queue"
+    lifecycle_enabled: bool = False
 
     frontend_url: str = "http://localhost:3000"
 

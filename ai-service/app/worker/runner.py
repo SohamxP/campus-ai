@@ -106,6 +106,8 @@ def process_claimed_job(
                 course_id=job["course_id"],
                 chunks=chunks,
                 page_count=page_count,
+                document_version_id=job.get("document_version_id"),
+                index_version_id=job.get("index_version_id"),
             )
             return "succeeded" if ok else "lease_lost"
     except NonRetryableJobError as exc:
@@ -239,9 +241,10 @@ def _synthetic_processor(job: dict, progress_cb: Callable[[str, int, int], None]
     progress_cb("chunking", 40, 2)
     vec = np.zeros(384, dtype=np.float32)
     vec[0] = 1.0
+    label = payload if payload else f"synthetic for {job['document_id']}"
     chunks = [
-        {"page_number": 1, "chunk_index": 0, "content": f"synthetic chunk 0 for {job['document_id']}", "embedding": vec},
-        {"page_number": 1, "chunk_index": 1, "content": f"synthetic chunk 1 for {job['document_id']}", "embedding": vec},
+        {"page_number": 1, "chunk_index": 0, "content": f"{label} chunk 0", "embedding": vec},
+        {"page_number": 1, "chunk_index": 1, "content": f"{label} chunk 1", "embedding": vec},
     ]
     progress_cb("writing_chunks", 90, 2)
     return chunks, 1

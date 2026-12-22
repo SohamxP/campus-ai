@@ -51,37 +51,74 @@ def enqueue_job(
     filename: str = "document.pdf",
     idempotency_key: str | None = None,
     max_attempts: int = 3,
+    document_version_id: str | None = None,
+    index_version_id: str | None = None,
 ) -> dict:
     """Insert a job idempotently; returns existing row if idempotency_key matches."""
     if idempotency_key is None:
-        idempotency_key = compute_idempotency_key(
-            course_id, filename, payload_bytes or b""
-        )
+        base_key = compute_idempotency_key(course_id, filename, payload_bytes or b"")
+        if document_version_id or index_version_id:
+            idempotency_key = compute_idempotency_key(
+                f"{course_id}:{document_version_id or ''}:{index_version_id or ''}",
+                filename,
+                payload_bytes or b"",
+            )
+        else:
+            idempotency_key = base_key
 
     with conn.cursor() as cur:
-        cur.execute(
-            """
-            INSERT INTO ingestion_jobs (
-                document_id,
-                course_id,
-                idempotency_key,
-                payload_bytes,
-                payload_path,
-                max_attempts
+        if document_version_id is not None or index_version_id is not None:
+            cur.execute(
+                """
+                INSERT INTO ingestion_jobs (
+                    document_id,
+                    course_id,
+                    document_version_id,
+                    index_version_id,
+                    idempotency_key,
+                    payload_bytes,
+                    payload_path,
+                    max_attempts
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (idempotency_key) DO NOTHING
+                RETURNING id, document_id, status, attempt_count
+                """,
+                (
+                    document_id,
+                    course_id,
+                    document_version_id,
+                    index_version_id,
+                    idempotency_key,
+                    payload_bytes,
+                    payload_path,
+                    max_attempts,
+                ),
             )
-            VALUES (%s, %s, %s, %s, %s, %s)
-            ON CONFLICT (idempotency_key) DO NOTHING
-            RETURNING id, document_id, status, attempt_count
-            """,
-            (
-                document_id,
-                course_id,
-                idempotency_key,
-                payload_bytes,
-                payload_path,
-                max_attempts,
-            ),
-        )
+        else:
+            cur.execute(
+                """
+                INSERT INTO ingestion_jobs (
+                    document_id,
+                    course_id,
+                    idempotency_key,
+                    payload_bytes,
+                    payload_path,
+                    max_attempts
+                )
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (idempotency_key) DO NOTHING
+                RETURNING id, document_id, status, attempt_count
+                """,
+                (
+                    document_id,
+                    course_id,
+                    idempotency_key,
+                    payload_bytes,
+                    payload_path,
+                    max_attempts,
+                ),
+            )
         row = cur.fetchone()
         deduplicated = False
         if row is None:
@@ -198,6 +235,25 @@ def claim_next_job(
             (worker_id, lease_seconds),
         )
         row = cur.fetchone()
+        ver_id = None
+        idx_ver_id = None
+        if row is not None:
+            # Read optional lifecycle columns only when schema migration 004 is applied.
+            cur.execute(
+                """
+                SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'ingestion_jobs' AND column_name = 'document_version_id'
+                """
+            )
+            if cur.fetchone() is not None:
+                cur.execute(
+                    "SELECT document_version_id, index_version_id FROM ingestion_jobs WHERE id = %s",
+                    (row[0],),
+                )
+                lrow = cur.fetchone()
+                if lrow:
+                    ver_id = str(lrow[0]) if lrow[0] is not None else None
+                    idx_ver_id = str(lrow[1]) if lrow[1] is not None else None
     conn.commit()
     if row is None:
         return None
@@ -210,6 +266,8 @@ def claim_next_job(
         "attempt_count": row[5],
         "max_attempts": row[6],
         "created_at": row[7],
+        "document_version_id": ver_id,
+        "index_version_id": idx_ver_id,
     }
 
 
@@ -263,15 +321,19 @@ def write_chunks_and_complete_job(
     course_id: str,
     chunks: Sequence[dict],
     page_count: int,
+    document_version_id: str | None = None,
+    index_version_id: str | None = None,
 ) -> bool:
     """Atomically upsert chunks, mark document ready, and complete the job.
 
     Fenced on `(id, status='running', lease_owner)` so a stale zombie worker
-    after lease expiry cannot overwrite state or duplicate chunks.
+    after lease expiry cannot overwrite state or duplicate chunks. When
+    `document_version_id` and `index_version_id` are provided, publishes
+    atomically into the versioned lifecycle schema and aborts cleanly if the
+    document was deleted during ingestion.
     """
     register_vector(conn)
     with conn.cursor() as cur:
-        # Lock and verify ownership first before mutating document state.
         cur.execute(
             """
             SELECT 1
@@ -287,44 +349,121 @@ def write_chunks_and_complete_job(
             conn.rollback()
             return False
 
-        # Idempotent replace inside the same transaction prevents duplicate or stale chunks.
-        cur.execute(
-            "DELETE FROM document_chunks WHERE document_id = %s",
-            (document_id,),
-        )
-        for chunk in chunks:
+        if document_version_id is not None and index_version_id is not None:
+            cur.execute("SELECT dimensions FROM index_versions WHERE id = %s", (index_version_id,))
+            idx_row = cur.fetchone()
+            if idx_row is None:
+                conn.rollback()
+                raise ValueError(f"Index version {index_version_id} not found")
+            expected_dim = int(idx_row[0])
+            for chunk in chunks:
+                if len(chunk["embedding"]) != expected_dim:
+                    conn.rollback()
+                    raise ValueError(
+                        f"Embedding dimension mismatch: got {len(chunk['embedding'])}, expected {expected_dim}"
+                    )
+
+            cur.execute(
+                "SELECT active_version_id, status, deleted_at FROM documents WHERE id = %s FOR UPDATE",
+                (document_id,),
+            )
+            doc_row = cur.fetchone()
+            if doc_row is None or doc_row[1] == "deleted" or doc_row[2] is not None:
+                cur.execute(
+                    "UPDATE document_versions SET status = 'deleted' WHERE id = %s",
+                    (document_version_id,),
+                )
+                cur.execute(
+                    """
+                    UPDATE ingestion_jobs
+                    SET status = 'succeeded', lease_owner = NULL, lease_expires_at = NULL,
+                        progress_stage = 'aborted_deleted', progress_pct = 100,
+                        completed_at = now(), updated_at = now()
+                    WHERE id = %s
+                    """,
+                    (job_id,),
+                )
+                conn.commit()
+                return False
+
+            old_active_id = doc_row[0]
+            cur.execute(
+                "DELETE FROM document_chunks WHERE document_version_id = %s AND index_version_id = %s",
+                (document_version_id, index_version_id),
+            )
+            for chunk in chunks:
+                cur.execute(
+                    """
+                    INSERT INTO document_chunks (
+                        document_id, course_id, document_version_id, index_version_id,
+                        page_number, chunk_index, content, content_sha256, embedding
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        document_id,
+                        course_id,
+                        document_version_id,
+                        index_version_id,
+                        chunk["page_number"],
+                        chunk["chunk_index"],
+                        chunk["content"],
+                        compute_chunk_sha256(chunk["content"]),
+                        chunk.get("embedding"),
+                    ),
+                )
+            if old_active_id is not None and str(old_active_id) != document_version_id:
+                cur.execute(
+                    "UPDATE document_versions SET status = 'superseded' WHERE id = %s",
+                    (old_active_id,),
+                )
+            cur.execute(
+                "UPDATE document_versions SET status = 'ready', page_count = %s, published_at = now() WHERE id = %s",
+                (page_count, document_version_id),
+            )
+            cur.execute(
+                "UPDATE documents SET active_version_id = %s, status = 'ready', page_count = %s WHERE id = %s",
+                (document_version_id, page_count, document_id),
+            )
+        else:
+            # Legacy unversioned idempotent replace inside the same transaction.
+            cur.execute(
+                "DELETE FROM document_chunks WHERE document_id = %s",
+                (document_id,),
+            )
+            for chunk in chunks:
+                cur.execute(
+                    """
+                    INSERT INTO document_chunks (
+                        document_id,
+                        course_id,
+                        page_number,
+                        chunk_index,
+                        content,
+                        content_sha256,
+                        embedding
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        document_id,
+                        course_id,
+                        chunk["page_number"],
+                        chunk["chunk_index"],
+                        chunk["content"],
+                        compute_chunk_sha256(chunk["content"]),
+                        chunk.get("embedding"),
+                    ),
+                )
             cur.execute(
                 """
-                INSERT INTO document_chunks (
-                    document_id,
-                    course_id,
-                    page_number,
-                    chunk_index,
-                    content,
-                    content_sha256,
-                    embedding
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                UPDATE documents
+                SET status = 'ready', page_count = %s
+                WHERE id = %s
                 """,
-                (
-                    document_id,
-                    course_id,
-                    chunk["page_number"],
-                    chunk["chunk_index"],
-                    chunk["content"],
-                    compute_chunk_sha256(chunk["content"]),
-                    chunk.get("embedding"),
-                ),
+                (page_count, document_id),
             )
 
-        cur.execute(
-            """
-            UPDATE documents
-            SET status = 'ready', page_count = %s
-            WHERE id = %s
-            """,
-            (page_count, document_id),
-        )
         cur.execute(
             """
             UPDATE ingestion_jobs

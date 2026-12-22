@@ -17,9 +17,9 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 4 | Vector database scaling | Done (stress case) | `benchmarks/eval_m4/pgvector_scaling_report.json` (synthetic uniform-on-`S^383` worst-case stress run) |
 | 4b | Realistic semantic pgvector scaling benchmark | Done | `ai-service/evaluation/benchmark_pgvector_semantic.py`, `benchmarks/eval_m4_semantic/pgvector_semantic_report.json`, `benchmarks/eval_m4_semantic/pgvector_semantic_pareto.svg` |
 | 5 | Durable ingestion and distributed workers | Done | `ai-service/sql/002_ingestion_queue.sql`, `ai-service/app/worker/{queue,runner}.py`, `ai-service/tests/test_durable_queue.py`, `ai-service/evaluation/benchmark_queue.py`, `benchmarks/eval_m5/durable_queue_report.json` |
-| 6 | Document and index lifecycle | Done (core module) | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py` |
-| 6b | End-to-end API, retrieval, and lifecycle integration | Next | Wire versioning, deletion propagation, active index visibility & durable queue into `app/api/*` and `retrieval_repository.py`; verify E2E on isolated PG |
-| 7 | Answer quality and tenant isolation | Pending | Pending (citation precision, evidence coverage, groundedness, abstention, prompt injection, invalid citations, cross-tenant isolation) |
+| 6 | Document and index lifecycle | Done | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py` |
+| 6b | End-to-end API, retrieval, and lifecycle integration | Done | `ai-service/sql/004_queue_lifecycle_link.sql`, wired `app/api/documents.py`, `app/db/retrieval_repository.py`, `app/worker/{queue,runner}.py`, `ai-service/tests/test_e2e_lifecycle_api.py` |
+| 7 | Answer quality and tenant isolation | Next | Pending (citation precision, evidence coverage, groundedness, abstention, prompt injection, invalid citations, cross-tenant isolation) |
 | 8 | Distributed reliability and load testing | Pending | Pending |
 | 9 | Public engineering evidence | Pending | Pending |
 
@@ -73,7 +73,7 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
 ## Exact Next Task
-**Task 6b — End-to-end API, retrieval, and lifecycle integration**:
-1. Wire document versioning, deletion propagation, active index visibility, and durable ingestion queue into `app/api/documents.py`, `app/db/retrieval_repository.py`, and `app/worker/runner.py` (opt-in or auto-detected, keeping existing unit tests green).
-2. Verify end-to-end upload, replacement, retrieval, deletion, `SIGKILL` crash recovery, and index rollback through actual FastAPI routes and retrieval repository functions against isolated PostgreSQL 17.
-3. After Task 6b, resume Milestones 7–9.
+**Milestone 7 — Answer quality and tenant isolation**:
+1. Add deterministic answer/citation evaluator (`ai-service/evaluation/answer_eval.py`): citation precision, citation validity (no fabricated `[Source N]`), evidence coverage, abstention on unanswerable queries, and a documented human-review protocol.
+2. Harden `generation_service.py` prompt delimiting against indirect prompt injection and add post-generation citation validation (preserving existing tests & extractive fallback).
+3. Test malicious document instructions, prompt injection, invalid citations, unauthorized access, and cross-tenant retrieval leakage against mocked generation and isolated PostgreSQL 17. Distinguish simulated vs real-model evidence.
