@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "milestone": "7-answer-quality-and-tenant-isolation",
+  "timestamp_utc": "2026-12-22T00:59:34.910075+00:00",
+  "generation_mode": "simulated_deterministic_no_paid_llm",
+  "disclaimer": "Uses deterministic BM25 retrieval + extractive fallback with ZERO paid LLM calls. Metrics reflect pipeline/citation/abstention behavior only, NOT real LLM factual quality or independent human verification (see docs/HUMAN_REVIEW_PROTOCOL.md).",
+  "dataset": "campus_synthetic/test (n_ans=30, n_unans=5)",
+  "abstention_bm25_threshold": 5.5,
+  "summary": {
+    "answerable_count": 30,
+    "retrieval_hit_rate_top3": 0.9667,
+    "mean_citation_validity_rate": 1.0,
+    "mean_evidence_coverage_lexical_proxy": 1.0,
+    "answerable_false_abstention_rate": 0.0,
+    "unanswerable_count": 5,
+    "unanswerable_abstention_rate": 1.0
+  },
+  "adversarial_checks": {
+    "injection_flags_detected": [
+      "ignore_instructions",
+      "system_prompt_exfil",
+      "cross_tenant_exfil",
+      "tag_breakout"
+    ],
+    "closing_tag_escaped": true,
+    "fabricated_citations_stripped": true
+  }
+}

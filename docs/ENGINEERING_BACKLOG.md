@@ -19,8 +19,8 @@ modifications to production Supabase, deployed services, or paid API resources.
 | 5 | Durable ingestion and distributed workers | Done | `ai-service/sql/002_ingestion_queue.sql`, `ai-service/app/worker/{queue,runner}.py`, `ai-service/tests/test_durable_queue.py`, `ai-service/evaluation/benchmark_queue.py`, `benchmarks/eval_m5/durable_queue_report.json` |
 | 6 | Document and index lifecycle | Done | `ai-service/sql/003_document_lifecycle.sql`, `ai-service/app/db/lifecycle.py`, `ai-service/tests/test_lifecycle.py` |
 | 6b | End-to-end API, retrieval, and lifecycle integration | Done | `ai-service/sql/004_queue_lifecycle_link.sql`, wired `app/api/documents.py`, `app/db/retrieval_repository.py`, `app/worker/{queue,runner}.py`, `ai-service/tests/test_e2e_lifecycle_api.py` |
-| 7 | Answer quality and tenant isolation | Next | Pending (citation precision, evidence coverage, groundedness, abstention, prompt injection, invalid citations, cross-tenant isolation) |
-| 8 | Distributed reliability and load testing | Pending | Pending |
+| 7 | Answer quality and tenant isolation | Done | `ai-service/app/services/generation_service.py`, `ai-service/evaluation/answer_eval.py`, `ai-service/tests/test_security_and_isolation.py`, `docs/HUMAN_REVIEW_PROTOCOL.md`, `benchmarks/eval_m7/answer_eval_simulated_report.json` |
+| 8 | Distributed reliability and load testing | Next | Pending (admission control, bounded concurrency, structured logs/trace correlation, metrics, open-loop mixed retrieval+ingestion load test & fault injection) |
 | 9 | Public engineering evidence | Pending | Pending |
 
 ## Milestone 1: Baseline Audit Findings
@@ -73,7 +73,7 @@ modifications to production Supabase, deployed services, or paid API resources.
 - **Missing AI schema DDL (resolved in M4)**: Canonical migration added at `ai-service/sql/001_ai_schema.sql`.
 
 ## Exact Next Task
-**Milestone 7 — Answer quality and tenant isolation**:
-1. Add deterministic answer/citation evaluator (`ai-service/evaluation/answer_eval.py`): citation precision, citation validity (no fabricated `[Source N]`), evidence coverage, abstention on unanswerable queries, and a documented human-review protocol.
-2. Harden `generation_service.py` prompt delimiting against indirect prompt injection and add post-generation citation validation (preserving existing tests & extractive fallback).
-3. Test malicious document instructions, prompt injection, invalid citations, unauthorized access, and cross-tenant retrieval leakage against mocked generation and isolated PostgreSQL 17. Distinguish simulated vs real-model evidence.
+**Milestone 8 — Distributed reliability and load testing**:
+1. Add lightweight admission control (token bucket / bounded concurrency), request timeout/cancellation safety, structured JSON logging with trace IDs (never logging private document content or prompts), and retrieval/queue metrics endpoint in `ai-service/app/`.
+2. Benchmark mixed retrieval + ingestion workloads with independent FastAPI + worker processes against isolated PostgreSQL 17 under open-loop arrival rates, sustained load, and overload shedding (`429`).
+3. Measure p50/p95/p99 latency, throughput, goodput, rejection/error rates, and fault-injection recovery time (worker `SIGKILL`, transient DB faults). Document single-machine limits.
