@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 import type { Session, User } from '@supabase/supabase-js'
 import { isSupabaseConfigured } from '@/lib/env'
 import { getSupabase } from '@/lib/supabase'
-import { courseSnapshot } from '@/lib/course-snapshot.mjs'
+import { clearCoursesState } from '@/stores/courses'
 
 type AuthState = {
   ready: boolean
@@ -29,8 +29,8 @@ let unsubscribe: (() => void) | null = null
 function applySession(session: Session | null) {
   const nextOwner = session?.user?.id || ''
   if (activeOwnerId !== nextOwner) {
-    // Always drop cached user-scoped course data on account change or sign-out.
-    courseSnapshot.clear()
+    // Always drop cached user-scoped course data and in-flight requests on account change or sign-out.
+    clearCoursesState()
     activeOwnerId = nextOwner
   }
   authState.session = session
