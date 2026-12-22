@@ -77,7 +77,7 @@ async def reliability_middleware(request: Request, call_next):
         return JSONResponse(
             status_code=429,
             content={"detail": "Service overloaded; please retry."},
-            headers={"Retry-After": "1", "X-Trace-ID": tid},
+            headers={"Retry-After": "5", "X-Trace-ID": tid},
         )
 
     try:

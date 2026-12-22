@@ -33,7 +33,6 @@ jobs:
       SUPABASE_URL: https://example.supabase.co
       SUPABASE_ANON_KEY: test-anon-key
       DATABASE_URL: postgresql://user:password@localhost:5432/testdb
-      CAMPUSAI_LOCAL_TEST_DB_URL: postgresql://campusai_eval:campusai_eval@127.0.0.1:55432/campusai_eval
       GEMINI_API_KEY: test-gemini-key
       GEMINI_FREE_TIER_CONFIRMED: "true"
       GEMINI_MODEL: gemini-3.5-flash-lite
@@ -60,9 +59,14 @@ jobs:
           python -m compileall -q app tests evaluation
 
       - name: Run CI-safe and isolated PostgreSQL integration tests
+        env:
+          CAMPUSAI_LOCAL_TEST_DB_URL: postgresql://campusai_eval:campusai_eval@127.0.0.1:55432/campusai_pytest
         run: |
-          pytest -q \
-            --ignore=tests/test_database.py
+          python -c "import psycopg; conn=psycopg.connect('postgresql://campusai_eval:campusai_eval@127.0.0.1:55432/campusai_eval', autocommit=True); conn.execute('DROP DATABASE IF EXISTS campusai_pytest WITH (FORCE)'); conn.execute('CREATE DATABASE campusai_pytest OWNER campusai_eval'); conn.close()"
+          status=0
+          pytest -q --ignore=tests/test_database.py || status=$?
+          python -c "import psycopg; conn=psycopg.connect('postgresql://campusai_eval:campusai_eval@127.0.0.1:55432/campusai_eval', autocommit=True); conn.execute('DROP DATABASE IF EXISTS campusai_pytest WITH (FORCE)'); conn.close()"
+          exit $status
 
       - name: Verify pool transactions and automatic topics on isolated PostgreSQL
         run: python -m evaluation.phase3.check_pool
