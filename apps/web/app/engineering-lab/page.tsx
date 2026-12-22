@@ -6,7 +6,7 @@ export const metadata = { title: "Engineering Lab" };
 
 const source = "https://github.com/SohamxP/campus-ai/blob/2337e6e";
 const experiments = [
-  ["Retrieval and ranking", "Compare lexical, dense and hybrid rankings on held-out queries.", "benchmarks/eval_m3/retrieval_optimization_report.json"],
+  ["Retrieval and ranking", "Compare lexical, dense and hybrid rankings on held-out queries.", "/engineering-lab/retrieval"],
   ["Vector search", "Inspect the agreement between approximate and exact nearest neighbors on semantic passages.", "benchmarks/eval_m4_semantic/pgvector_semantic_report.json"],
   ["Durable ingestion", "Follow queue throughput and worker recovery in the local ingestion experiments.", "benchmarks/eval_m5/durable_queue_report.json"],
   ["Retrieval under load", "Examine accepted requests, overload rejection and recovery during authenticated retrieval.", "benchmarks/eval_m8b/retrieval_saturation_report.json"],
@@ -21,10 +21,10 @@ export default function EngineeringLab() {
     <main className="mx-auto w-full max-w-3xl px-5 py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Engineering Lab</h1>
       <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--muted)]">Explore how CampusAI finds course passages, processes documents and handles concurrent questions through recorded local experiments.</p>
-      <h2 className="mt-8 mb-2 text-sm font-semibold">Experiment reports</h2>
+      <h2 className="mt-8 mb-2 text-sm font-semibold">Experiments</h2>
       <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
         {experiments.map(([title, description, path]) => <li key={path} className="py-4">
-          <a className="lab-link font-semibold" href={source + "/" + path}>{title} <span aria-hidden="true">↗</span></a>
+          {path.startsWith("/")?<Link className="lab-link font-semibold" href={path}>{title} →</Link>:<a className="lab-link font-semibold" href={source + "/" + path}>{title} <span aria-hidden="true">↗</span></a>}
           <p className="mt-1 text-sm text-[var(--muted)]">{description}</p>
         </li>)}
       </ul>

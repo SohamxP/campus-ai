@@ -90,7 +90,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 
 - [x] Workspace foundation, keyboard navigation, connection feedback and public Engineering Lab entry.
 - [x] Grounded study workflows and citation inspection.
-- [ ] Interactive retrieval and ranking comparisons.
+- [x] Interactive retrieval and ranking comparisons.
 - [ ] Vector index configuration and workload explorer.
 - [ ] Durable ingestion and version lifecycle scenarios.
 - [ ] Reliability, isolation and saturation experiments.
@@ -109,3 +109,9 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 
 - Inline citations and retrieved passage rows open a keyboard-accessible dialog with the filename and PDF page. The authenticated path uses the existing course-scoped excerpt endpoint. The preview uses a labeled fictional passage. The source list distinguishes cited passages from other retrieved passages and explains the scope of citation checks.
 - Production build, TypeScript and 20 frontend tests passed. Desktop Chrome used synthetic session and API fixtures to exercise a streamed answer containing a bold citation, bearer-authenticated excerpt requests, failure and retry. Mobile Chrome exercised the fictional study preview. Both verified the source list, page reference, Escape dismissal and focus restoration. Live model output and production services were outside these checks.
+
+### Frontend milestone 3 verification
+
+- The public retrieval route compares five ranking methods across four selected synthetic test queries. The replay stores up to ten passage IDs per method and shows the first five. Expand any result or the relevance judgments to inspect the underlying text.
+- Regenerate the fixture from the repository root with `cd ai-service && .venv/bin/python -m evaluation.export_ranking_lab`. The script uses cached CPU models at the revisions in the original report. Two independent exports produced identical bytes. The SciFact leaderboard and per-query examples match the committed report exactly. SciFact examples expose recorded scores and judged IDs only.
+- Production build, TypeScript, route lint and all 20 frontend tests passed. Anonymous Chrome checks at 375px and 1280px verified all four queries across five methods, passage expansion, benchmark sorting, claim selection, raw data and evidence targets. Neither browser session made external or authenticated requests.
