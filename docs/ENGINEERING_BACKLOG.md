@@ -89,7 +89,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 ## Frontend implementation checklist
 
 - [x] Workspace foundation, keyboard navigation, connection feedback and public Engineering Lab entry.
-- [ ] Grounded study workflows and citation inspection.
+- [x] Grounded study workflows and citation inspection.
 - [ ] Interactive retrieval and ranking comparisons.
 - [ ] Vector index configuration and workload explorer.
 - [ ] Durable ingestion and version lifecycle scenarios.
@@ -104,3 +104,8 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - All 20 frontend tests passed. The Next.js production build, including TypeScript, passed in an isolated copy using loopback service URLs and a dummy key. The existing Google Fonts integration required network access at build time.
 - Tested the built app in fresh anonymous Chrome contexts at 1280 and 375 pixels wide. Verified Lab entry, theme switching, workspace redirect to sign-in, return to Lab, and denial of anonymous course access. The checked pages fit both viewports. With synthetic preview routes enabled locally, keyboard skip links moved focus to the dashboard and study content, Flashcards navigation worked, and the mobile materials link focused the materials panel.
 - The browser checks recorded no external or bearer-authenticated requests. All six report and documentation targets exist at the pinned commit and returned HTTP 200 to separate anonymous GitHub requests. Authenticated tenant isolation was outside this frontend-only check.
+
+### Frontend milestone 2 verification
+
+- Inline citations and retrieved passage rows open a keyboard-accessible dialog with the filename and PDF page. The authenticated path uses the existing course-scoped excerpt endpoint. The preview uses a labeled fictional passage. The source list distinguishes cited passages from other retrieved passages and explains the scope of citation checks.
+- Production build, TypeScript and 20 frontend tests passed. Desktop Chrome used synthetic session and API fixtures to exercise a streamed answer containing a bold citation, bearer-authenticated excerpt requests, failure and retry. Mobile Chrome exercised the fictional study preview. Both verified the source list, page reference, Escape dismissal and focus restoration. Live model output and production services were outside these checks.
