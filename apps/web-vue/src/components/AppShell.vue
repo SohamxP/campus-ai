@@ -16,11 +16,13 @@ import {
 } from '@lucide/vue'
 import { authState, signOut } from '@/stores/auth'
 import { coursesState, markCourseOpened } from '@/stores/courses'
+import type { Course } from '@/lib/api'
 import { courseTone } from '@/lib/dashboard.mjs'
 import ConnectionNotice from './ConnectionNotice.vue'
 
 const props = defineProps<{
   breadcrumb?: string
+  activeCourse?: Course
   activeSection?: 'all' | 'recent'
 }>()
 
@@ -50,11 +52,14 @@ const currentSection = computed<'all' | 'recent'>(() => {
 const sidebarCourses = computed(() => {
   if (!authState.user) return []
   const byId = new Map(coursesState.courses.map(c => [c.id, c]))
+  if (props.activeCourse?.user_id === authState.user.id) {
+    byId.set(props.activeCourse.id, props.activeCourse)
+  }
   const ordered = coursesState.recentIds
     .map(id => byId.get(id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
   const seen = new Set(ordered.map(c => c.id))
-  for (const c of coursesState.courses) {
+  for (const c of byId.values()) {
     if (!seen.has(c.id)) ordered.push(c)
   }
   return ordered.slice(0, 8)
@@ -202,7 +207,7 @@ function toneDotClass(courseId: string) {
               </span>
             </button>
           </nav>
-          <p v-else-if="!coursesState.loading" class="nav-empty">
+          <p v-else-if="isDashboard && !coursesState.loading" class="nav-empty">
             No courses yet
           </p>
         </div>
@@ -360,7 +365,7 @@ function toneDotClass(courseId: string) {
         />
       </nav>
 
-      <main id="main-content" tabindex="-1" class="shell-content">
+      <main id="main-content" tabindex="-1" class="shell-content" :class="{ 'shell-content--study': route.name === 'course' }">
         <ConnectionNotice />
         <slot />
       </main>
@@ -637,5 +642,8 @@ function toneDotClass(courseId: string) {
   .shell-content {
     padding: 18px 14px 40px;
   }
+}
+.shell-content--study {
+  padding-bottom: 0;
 }
 </style>

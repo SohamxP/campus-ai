@@ -45,6 +45,9 @@ async function checkDashboard(page, width, theme) {
       overviewCalls++
       return route.fulfill({ json: { courses, metrics } })
     }
+    if (url.href === api + '/query/courses/c0/conversations') {
+      return route.fulfill({ json: { conversations: [] } })
+    }
     if (url.href === api + '/courses/c0/workspace') {
       return route.fulfill({ json: { course: courses[0], documents: [] } })
     }

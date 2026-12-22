@@ -3,6 +3,7 @@
 export { Avatar } from './node_modules/frappe-ui/src/components/Avatar'
 export { Button } from './node_modules/frappe-ui/src/components/Button'
 export { Badge } from './node_modules/frappe-ui/src/components/Badge'
+export { Textarea } from './node_modules/frappe-ui/src/components/Textarea'
 export { TextInput } from './node_modules/frappe-ui/src/components/TextInput'
 export { Password } from './node_modules/frappe-ui/src/components/Password'
 export { Progress } from './node_modules/frappe-ui/src/components/Progress'

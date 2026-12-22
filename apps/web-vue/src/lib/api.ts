@@ -1,5 +1,6 @@
 import { AI_API_URL } from './env'
 import { getSupabase } from './supabase'
+import { conversationBody, validateReply } from './study'
 import { readSse } from './stream-events.mjs'
 
 export type Course = {
@@ -25,7 +26,7 @@ export type Source = {
   filename: string
   page_number: number
   rrf_score: number
-  reranker_score: number
+  reranker_score: number | null
 }
 
 export type CourseMetrics = {
@@ -202,27 +203,30 @@ export async function getDocuments(courseId: string, signal?: AbortSignal, acces
   })
   if (!response.ok) throw new Error('Failed to load documents')
   const data = await response.json()
+  if (data.documents.some((doc: DocumentItem) => doc.course_id !== courseId)) throw new Error('Course ownership mismatch.')
   return data.documents
 }
 
-export async function uploadDocument(courseId: string, file: File, accessToken?: string): Promise<unknown> {
+export async function uploadDocument(courseId: string, file: File, accessToken?: string, signal?: AbortSignal): Promise<{ document_id: string; course_id: string; status: string }> {
   const formData = new FormData()
-  formData.append('file', file)
+  formData.append('file', file.type ? file : new File([file], file.name, { type: 'application/pdf' }))
   const response = await fetch(`${AI_API_URL}/courses/${encodeURIComponent(courseId)}/documents`, {
     method: 'POST',
     headers: await authHeaders(accessToken),
+    signal,
     body: formData,
   })
-  if (!response.ok) throw new Error('Failed to upload document')
+  if (!response.ok) return studyError(response, 'Could not upload this PDF')
   return response.json()
 }
 
-export async function deleteDocument(documentId: string, accessToken?: string): Promise<void> {
+export async function deleteDocument(documentId: string, accessToken?: string, signal?: AbortSignal): Promise<void> {
   const response = await fetch(`${AI_API_URL}/documents/${encodeURIComponent(documentId)}`, {
     method: 'DELETE',
+    signal,
     headers: await authHeaders(accessToken),
   })
-  if (!response.ok) throw new Error('Failed to delete document')
+  if (!response.ok) return studyError(response, 'Could not delete this document')
 }
 
 export async function getMastery(courseId: string, signal?: AbortSignal, accessToken?: string): Promise<MasteryItem[]> {
@@ -279,7 +283,7 @@ export async function getCourseWorkspace(
 export async function streamConversation(
   courseId: string,
   question: string,
-  history: ConversationTurn[],
+  turns: ConversationReply[],
   mode: 'auto' | 'standalone' | 'followup',
   ownerId: string,
   saved: SavedChat | undefined,
@@ -289,20 +293,13 @@ export async function streamConversation(
   accessToken?: string,
 ): Promise<ConversationReply> {
   const headers = await ownedHeaders(ownerId, accessToken)
+  const body = JSON.stringify(conversationBody(courseId, question, mode, turns, saved))
   const response = await fetch(`${AI_API_URL}/query/conversation/stream`, {
     method: 'POST',
     signal,
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', ...headers },
-    body: JSON.stringify({
-      course_id: courseId,
-      question,
-      limit: 5,
-      mode,
-      ...(saved
-        ? { conversation_id: saved.id, expected_revision: saved.revision }
-        : { history: history.slice(-3).map(t => ({ question: t.question.slice(0, 2000), answer: t.answer.slice(0, 1500), mode: t.mode })) }),
-    }),
+    body,
   })
   if (response.status === 404 || response.status === 405) {
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
@@ -314,33 +311,24 @@ export async function streamConversation(
       method: 'POST',
       signal,
       headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify({
-        course_id: courseId,
-        question,
-        limit: 5,
-        mode,
-        ...(saved
-          ? { conversation_id: saved.id, expected_revision: saved.revision }
-          : { history: history.slice(-3).map(t => ({ question: t.question.slice(0, 2000), answer: t.answer.slice(0, 1500), mode: t.mode })) }),
-      }),
+      body,
     })
     if (!fallbackRes.ok) return studyError(fallbackRes, 'Could not generate conversation answer')
-    return fallbackRes.json()
+    return validateReply(await fallbackRes.json(), saved)
   }
   if (!response.ok) return studyError(response, 'Could not start answer')
   if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {
     throw new Error('Streaming response unavailable.')
   }
   let result: ConversationReply | undefined
-  await readSse(response.body, (kind: string, data: Record<string, unknown>) => {
-    if (kind === 'status' && typeof data.stage === 'string') onStatus(data.stage)
-    if (kind === 'delta' && typeof data.text === 'string') onDelta(data.text)
+  await readSse(response.body, (kind, data) => {
+    if (!data || typeof data !== 'object' || result) throw new Error('Invalid answer stream.')
+    if (kind === 'status' && typeof data.stage === 'string') return onStatus(data.stage)
+    if (kind === 'delta' && typeof data.text === 'string') return onDelta(data.text)
     if (kind === 'error') throw new Error(typeof data.message === 'string' ? data.message : 'Answer interrupted.')
-    if (kind === 'complete') {
-      if (typeof data.answer !== 'string' || !Array.isArray(data.sources)) throw new Error('Invalid completed answer.')
-      result = data as unknown as ConversationReply
-    }
-  })
+    if (kind !== 'complete') throw new Error('Unexpected answer event.')
+    result = validateReply(data as unknown as ConversationReply, saved)
+  }, signal)
   if (!result) throw new Error('Answer interrupted before completion.')
   return result
 }
@@ -435,20 +423,20 @@ export async function getStudyPlan(courseId: string, accessToken?: string): Prom
   return response.json()
 }
 
-async function savedChatRequest<T>(courseId: string, ownerId: string, method: string, id?: string, accessToken?: string): Promise<T> {
+async function savedChatRequest<T>(courseId: string, ownerId: string, method: string, id: string | undefined, accessToken?: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(
     `${AI_API_URL}/query/courses/${encodeURIComponent(courseId)}/conversations${id ? '/' + encodeURIComponent(id) : ''}`,
-    { method, cache: 'no-store', headers: await ownedHeaders(ownerId, accessToken) },
+    { method, signal, cache: 'no-store', headers: await ownedHeaders(ownerId, accessToken) },
   )
   if (!response.ok) return studyError(response, 'Saved conversations unavailable')
   return response.json()
 }
 
-export const listSavedChats = (courseId: string, ownerId: string, accessToken?: string) =>
-  savedChatRequest<{ conversations: SavedChat[] }>(courseId, ownerId, 'GET', undefined, accessToken)
-export const createSavedChat = (courseId: string, ownerId: string, accessToken?: string) =>
-  savedChatRequest<SavedChat>(courseId, ownerId, 'POST', undefined, accessToken)
-export const loadSavedChat = (courseId: string, ownerId: string, id: string, accessToken?: string) =>
-  savedChatRequest<SavedChat & { turns: ConversationReply[] }>(courseId, ownerId, 'GET', id, accessToken)
-export const deleteSavedChat = (courseId: string, ownerId: string, id: string, accessToken?: string) =>
-  savedChatRequest<{ deleted: boolean }>(courseId, ownerId, 'DELETE', id, accessToken)
+export const listSavedChats = (courseId: string, ownerId: string, accessToken?: string, signal?: AbortSignal) =>
+  savedChatRequest<{ conversations: SavedChat[] }>(courseId, ownerId, 'GET', undefined, accessToken, signal)
+export const createSavedChat = (courseId: string, ownerId: string, accessToken?: string, signal?: AbortSignal) =>
+  savedChatRequest<SavedChat>(courseId, ownerId, 'POST', undefined, accessToken, signal)
+export const loadSavedChat = (courseId: string, ownerId: string, id: string, accessToken?: string, signal?: AbortSignal) =>
+  savedChatRequest<SavedChat & { turns: ConversationReply[] }>(courseId, ownerId, 'GET', id, accessToken, signal)
+export const deleteSavedChat = (courseId: string, ownerId: string, id: string, accessToken?: string, signal?: AbortSignal) =>
+  savedChatRequest<{ deleted: boolean }>(courseId, ownerId, 'DELETE', id, accessToken, signal)
