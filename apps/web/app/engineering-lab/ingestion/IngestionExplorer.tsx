@@ -511,7 +511,7 @@ export default function IngestionExplorer() {
             <span className="inline-block rounded border border-[var(--border)] bg-[var(--panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--foreground)]">
               Recorded · eval_m5
             </span>
-            <p className="mt-1.5">{raw.workload}. Measures queue/DB coordination overhead only — not real PDF extraction or ML embedding throughput.</p>
+            <p className="mt-1.5">{raw.workload[0].toUpperCase() + raw.workload.slice(1)}. Measures queue/DB coordination overhead only — not real PDF extraction or ML embedding throughput.</p>
           </div>
           <div>
             <span className="inline-block rounded border border-[var(--border)] bg-[var(--panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">

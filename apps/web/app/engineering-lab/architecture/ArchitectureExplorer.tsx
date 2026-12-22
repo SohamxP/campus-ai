@@ -538,7 +538,7 @@ export default function ArchitectureExplorer() {
           </table>
         </div>
         <p className="text-xs leading-5 text-[var(--muted)]">
-          Note on doc drift found during code verification: <code className="font-mono text-[11px]">MIGRATION_AND_ROLLOUT.md</code> still lists <code className="font-mono text-[11px]">Retry-After: 1</code> and unpooled RLS connections, whereas the current implementation emits <code className="font-mono text-[11px]">Retry-After: 5</code> and supports RLS with <code className="font-mono text-[11px]">psycopg_pool.ConnectionPool</code>.
+          Verified against <code className="font-mono text-[11px]">main.py</code> (<code className="font-mono text-[11px]">Retry-After: 5</code>), <code className="font-mono text-[11px]">database.py</code> (pooled RLS with transaction-local <code className="font-mono text-[11px]">set_config</code> and return reset), and <code className="font-mono text-[11px]">MIGRATION_AND_ROLLOUT.md</code>.
         </p>
       </section>
 

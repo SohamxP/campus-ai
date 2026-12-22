@@ -126,6 +126,25 @@ The December 2 reference CI run passed 86 backend tests, isolated database check
 - [Reliability and evaluation](ai-service/evaluation/RELIABILITY.md)
 - [Authentication setup](docs/authentication.md)
 
+## Engineering Lab
+
+Public, zero-credential interactive showcase of CampusAI's retrieval, vector search, durable ingestion, reliability and architecture — backed verbatim by committed local benchmark artifacts:
+
+- **Landing page** (`/engineering-lab`): headline metrics and navigation across all five labs.
+- **Architecture & case study** (`/engineering-lab/architecture`): interactive component explorer, 4 end-to-end flows, negative results and `core_config.py` rollout matrix.
+- **Retrieval & ranking** (`/engineering-lab/retrieval`): offline replay across 5 methods on 36 synthetic passages plus held-out SciFact leaderboard.
+- **Vector search** (`/engineering-lab/vectors`): exact scan, IVFFlat and HNSW recall-latency Pareto explorer, course-scoped filtering, write overhead and 1M projection.
+- **Durable ingestion** (`/engineering-lab/ingestion`): recorded `eval_m5` queue throughput and SIGKILL recovery plus deterministic lifecycle simulations.
+- **Reliability & security** (`/engineering-lab/reliability`): authenticated hybrid-retrieval saturation, SLO goodput, non-controlled policy contrast, pooling, cache epochs and RLS isolation.
+
+| Engineering Lab | Vector Search (Dark) |
+| --- | --- |
+| ![Engineering Lab desktop](docs/screenshots/engineering-lab-desktop.png) | ![Vector search lab dark mode](docs/screenshots/vectors-lab-dark.png) |
+
+| Reliability & Saturation | Architecture Explorer |
+| --- | --- |
+| ![Reliability lab desktop](docs/screenshots/reliability-lab-desktop.png) | ![Architecture explorer desktop](docs/screenshots/architecture-lab-desktop.png) |
+
 ## Engineering & Retrieval Benchmarks
 
 All retrieval, vector scaling, durable queue, lifecycle, isolation, and load

@@ -95,7 +95,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - [x] Durable ingestion and version lifecycle scenarios.
 - [x] Reliability, isolation and saturation experiments.
 - [x] Architecture explorer and case study.
-- [ ] Release audit, screenshots and reproducibility checks.
+- [x] Release audit, screenshots and reproducibility checks.
 
 ### Frontend milestone 1 verification
 
@@ -141,3 +141,12 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - Upgraded `/engineering-lab` landing page with a 4-metric headline proof strip computed directly from committed `/public/lab/*.json` snapshots plus direct links to all five interactive labs.
 - Noted doc drift found during source verification (`MIGRATION_AND_ROLLOUT.md` lists `Retry-After: 1` and unpooled RLS, while `main.py` emits `Retry-After: 5` and `database.py` supports pooled RLS).
 - Verified source path existence and `core_config.py` defaults via `apps/web/tests/architecture-lab.test.mjs`, all 25 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 8 verification (Final Release Audit)
+
+- Resolved all 3 remaining inherited ESLint warnings (`CourseConversation.tsx`, `ProgressPanel.tsx`, `ReviewQueue.tsx`). Full `npm --prefix apps/web run lint` now reports **0 errors and 0 warnings**.
+- Fixed doc drift in `docs/MIGRATION_AND_ROLLOUT.md` to match current code (`Retry-After: 5` in `main.py` / `admission.py`; pooled RLS support in `database.py` via `psycopg_pool.ConnectionPool`).
+- Added release screenshots under `docs/screenshots/` and updated `README.md` with Engineering Lab navigation and screenshots.
+- Verification results: frontend **25/25 tests**, **0 lint errors/warnings**, `tsc --noEmit` passed, `next build` passed (12/12 static pages), backend `tsc` passed, `ai-service` CI-safe pytest **123 passed, 18 skipped (DB-gated), 1 Starlette/anyio deprecation warning**.
+- Headless Chrome CDP audit verified **27/27 route × viewport checks** (`375px`, `768px`, `1440px`) across all 5 Engineering Lab routes, `/engineering-lab`, `/auth`, `/design-preview`, and `/design-preview/course`: HTTP 200, 0 horizontal overflows, 0 console/page errors, 0 broken internal links, theme toggle, and all interactive controls (including delayed-flush check confirming ingestion step buttons advance to `Step 3 / 6` and `Step 4 / 5`).
+- Branch `feat/engineering-showcase` is fast-forward clean from `origin/main` (0 merge conflicts). Remaining notes: `next/font/google` (`Geist`/`Geist Mono`) requires HTTPS during build; 18 DB-gated pytest cases require local PostgreSQL; 1M-vector scale remains projected only; pool-acquire wait time was not instrumented separately; production flags (`INGESTION_MODE=queue`, `LIFECYCLE_ENABLED=true`, `ENFORCE_DB_RLS=true`) remain opt-in.

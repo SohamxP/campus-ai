@@ -25,6 +25,7 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
   const active=useRef(true);
   useEffect(()=>{
     active.current=true;
+    epoch.current++;
     if(demo)return;
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
       const next=session?.user.id||null;
@@ -33,7 +34,7 @@ export default function CourseConversation({courseId,demo=false,ready}:{courseId
         setAnswerOwner(next);owner.current=next;epoch.current++;pending.current=false;setTurns([]);setQuestion("");setBusy(false);setError("");setMode("auto");setSaved(null);setSavedList([]);setShowSaved(false);
       }
     });
-    return ()=>{active.current=false;epoch.current++;streamAbort.current?.abort();subscription.unsubscribe();};
+    return ()=>{active.current=false;streamAbort.current?.abort();subscription.unsubscribe();};
   },[demo,courseId]);
   function reset(){
     streamAbort.current?.abort();setPartial("");setStage("");
