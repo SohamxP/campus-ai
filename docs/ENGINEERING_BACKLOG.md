@@ -93,7 +93,7 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - [x] Interactive retrieval and ranking comparisons.
 - [x] Vector index configuration and workload explorer.
 - [x] Durable ingestion and version lifecycle scenarios.
-- [ ] Reliability, isolation and saturation experiments.
+- [x] Reliability, isolation and saturation experiments.
 - [ ] Architecture explorer and case study.
 - [ ] Release audit, screenshots and reproducibility checks.
 
@@ -128,3 +128,9 @@ Preserve all existing CampusAI functionality and UI style. Implement a responsiv
 - Clearly separates recorded PostgreSQL 17 OS-worker throughput/SIGKILL recovery data from deterministic step-through simulations covering `FOR UPDATE SKIP LOCKED` claiming, leases, fencing (`lease_owner`), idempotency keys, exponential backoff retries, dead-letter isolation, atomic version swaps, failed staging, soft delete, and resumable index backfill/switch/rollback.
 - Left authenticated course workspace unchanged because job-progress and version-history GET endpoints are not exposed and production feature flags remain off (`POST /documents/{id}/replace` requires `ingestion_mode=queue` and `lifecycle_enabled=true`).
 - Verified verbatim artifact fidelity via `apps/web/tests/ingestion-lab.test.mjs`, all 22 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.
+
+### Frontend milestone 6 verification
+
+- Added public `/engineering-lab/reliability` explorer backed by `apps/web/public/lab/reliability.json` (verbatim bundle of `benchmarks/eval_m8b/retrieval_saturation_report.json`, `benchmarks/eval_m8b_pooled/retrieval_saturation_report.json` and `benchmarks/eval_m8/load_and_reliability_report.json`) and updated `/engineering-lab` to link directly to it.
+- Includes interactive offered-vs-goodput-vs-SLO-goodput and latency percentile charts (log/linear toggle, keyboard-selectable phases), admission policy contrast explicitly labeled non-controlled (no per-user cap vs `per_user=1`), connection pooling summary noting pool-acquire latency was not separately timed, cross-process cache epoch invalidation, active DB backend kill recovery, `campusai_app_login` RLS tenant isolation, and a clearly separated `/health/ready` baseline.
+- Verified verbatim artifact fidelity via `apps/web/tests/reliability-lab.test.mjs`, all 23 frontend tests, zero lint errors/warnings on touched files, TypeScript check and Next.js production build.

@@ -9,7 +9,7 @@ const experiments = [
   ["Retrieval and ranking", "Compare lexical, dense and hybrid rankings on held-out queries.", "/engineering-lab/retrieval"],
   ["Vector search", "Inspect the agreement between approximate and exact nearest neighbors on semantic passages.", "/engineering-lab/vectors"],
   ["Durable ingestion", "Follow queue throughput and worker recovery in the local ingestion experiments.", "/engineering-lab/ingestion"],
-  ["Retrieval under load", "Examine accepted requests, overload rejection and recovery during authenticated retrieval.", "benchmarks/eval_m8b/retrieval_saturation_report.json"],
+  ["Retrieval under load", "Examine accepted requests, overload rejection and recovery during authenticated retrieval.", "/engineering-lab/reliability"],
 ];
 
 export default function EngineeringLab() {
